@@ -1,0 +1,320 @@
+"""
+Live training jobs: truth table -> random-init network -> backprop -> discovered circuit.
+
+Two interfaces over the same loop (no LLM anywhere):
+  train_job(payload)   -> blocking, returns the final discovered circuit
+  stream_events(D)     -> generator of live SSE events (start/prog/out/done/error)
+
+payload:
+  problem: "xor" | ...            -> builtin truth table
+  or custom: {n_inputs, bitstrings: ["0110", ...], input_names?}
+  degree, epochs, lr, l1, seed    -> hyperparameters (seed None = random)
+"""
+
+import itertools
+import queue
+import random
+import threading
+import time
+from typing import Any, Callable, Dict, Iterator, List, Optional
+
+import torch
+
+from neural_circuits.core.benchmarks import ALL_PROBLEMS
+from neural_circuits.core.circuit import LinearPerceptron, StandardMLP
+from neural_circuits.core.polynomial_neuron import (
+    get_multilinear_subsets,
+    train_polynomial_circuit,
+)
+
+MAX_INPUTS = 10  # 2^10 = 1024 rows x 1023 monomials is the practical torch limit here
+
+
+def list_problems() -> List[Dict[str, Any]]:
+    """Metadata only (no tensors) for the quick-start chips."""
+    out = []
+    for key, factory in ALL_PROBLEMS.items():
+        p = factory()
+        out.append({
+            "key": key,
+            "name": p["name"],
+            "description": p["description"],
+            "n_inputs": p["n_inputs"],
+            "n_outputs": p["n_outputs"],
+            "input_names": p["input_names"],
+            "output_names": p["output_names"],
+            "min_degree": p.get("min_poly_degree", p["n_inputs"]),
+        })
+    return out
+
+
+def _table_from_bits(n_inputs: int, bitstrings: List[str], input_names: Optional[List[str]] = None):
+    """bitstrings[i] is the truth table of output i, index order = itertools.product order."""
+    rows = list(itertools.product([0, 1], repeat=n_inputs))
+    names = input_names or [chr(97 + i) for i in range(n_inputs)]
+    if not bitstrings:
+        raise ValueError("at least one output bitstring is required")
+    for b in bitstrings:
+        if len(b) != 2 ** n_inputs or any(ch not in "01" for ch in b):
+            raise ValueError(
+                f"bitstring must be {2 ** n_inputs} characters of 0/1 (got '{b}')"
+            )
+    X = torch.tensor(rows, dtype=torch.float32)
+    cols = [[float(bits[i]) for bits in bitstrings] for i in range(len(rows))]
+    Y = torch.tensor(cols, dtype=torch.float32)
+    if Y.shape[1] == 1:
+        Y = Y.squeeze(-1)
+    onames = [f"out{j}" if len(bitstrings) > 1 else "out" for j in range(len(bitstrings))]
+    return X, Y, names, onames
+
+
+def prepare(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Validate payload and build tensors. Raises KeyError/ValueError on bad input."""
+    degree = payload.get("degree")
+    degree = int(degree) if degree else None
+    epochs = max(50, min(2000, int(payload.get("epochs", 400))))
+    lr = float(payload.get("lr", 0.05))
+    l1 = float(payload.get("l1", 0.02))
+    seed = payload.get("seed")
+    seed = int(seed) if seed is not None else random.randrange(2 ** 31)
+
+    problem_key = payload.get("problem")
+    if problem_key:
+        if problem_key not in ALL_PROBLEMS:
+            raise KeyError(problem_key)
+        prob = ALL_PROBLEMS[problem_key]()
+        X, Y = prob["X"], prob["Y"]
+        n_in, n_out = prob["n_inputs"], prob["n_outputs"]
+        names, onames = prob["input_names"], prob["output_names"]
+        name, description = prob["name"], prob["description"]
+        degree = degree or prob.get("min_poly_degree", n_in)
+    else:
+        custom = payload.get("custom") or {}
+        n_in = int(custom.get("n_inputs", 2))
+        if not 1 <= n_in <= MAX_INPUTS:
+            raise ValueError(f"n_inputs must be between 1 and {MAX_INPUTS}")
+        X, Y, names, onames = _table_from_bits(
+            n_in, list(custom.get("bitstrings") or ["01"]),
+            custom.get("input_names"),
+        )
+        n_out = len(onames)
+        name = custom.get("name") or f"custom {n_in}-input function"
+        description = f"custom truth table · 2^{n_in} = {2 ** n_in} rows · {n_out} output(s)"
+        degree = degree or n_in
+
+    degree = max(1, min(degree, n_in))
+    return {
+        "X": X, "Y": Y, "n_in": n_in, "n_out": n_out,
+        "names": names, "onames": onames, "name": name,
+        "description": description, "degree": degree, "epochs": epochs,
+        "lr": lr, "l1": l1, "seed": seed,
+    }
+
+
+def _skeleton_outputs(D: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Zero-weight output shells so the UI can draw structure before training lands."""
+    outs = []
+    for oname in D["onames"]:
+        monos = [{
+            "subset": list(s),
+            "name": "*".join(D["names"][i] for i in s),
+            "degree": len(s),
+            "weight": 0.0,
+            "active": False,
+        } for s in get_multilinear_subsets(D["n_in"], D["degree"])]
+        outs.append({
+            "name": oname, "symbolic_expr": "training…", "boolean_ring": "training…",
+            "bias": 0.0, "monomials": monos, "accuracy": 0.0, "verified": False,
+            "history": {"epoch": [], "loss": [], "accuracy": [], "active": []},
+        })
+    return outs
+
+
+def _snapshot(model, hist, oname, X, y_j) -> Dict[str, Any]:
+    with torch.no_grad():
+        preds = model.forward_discrete(X)
+        acc = float((preds == y_j).float().mean().item())
+    monomials = []
+    for s in model.subsets:
+        w = model.discrete_weights.get(s, 0.0)
+        monomials.append({
+            "subset": list(s),
+            "name": "*".join(model.var_names[i] for i in s),
+            "degree": len(s),
+            "weight": float(w),
+            "active": abs(w) > 1e-4,
+        })
+    return {
+        "name": oname,
+        "symbolic_expr": model.get_symbolic_expression(),
+        "boolean_ring": model.get_boolean_ring_form(),
+        "bias": float(model.discrete_bias),
+        "monomials": monomials,
+        "accuracy": round(acc * 100, 1),
+        "verified": bool((preds == y_j).all().item()),
+        "history": {
+            "epoch": hist["epoch"], "loss": hist["loss"],
+            "accuracy": [round(a * 100, 1) for a in hist["accuracy"]],
+            "active": hist["active"],
+        },
+    }
+
+
+def _truth_table(X, Y, names, onames, n_out) -> List[Dict[str, Any]]:
+    tt = []
+    for i, row in enumerate(X.tolist()):
+        inputs = dict(zip(names, [int(v) for v in row]))
+        if n_out == 1:
+            tt.append({"inputs": inputs, "output": int(Y[i].item())})
+        else:
+            tt.append({
+                "inputs": inputs,
+                "outputs": {onames[k]: int(Y[i][k].item()) for k in range(n_out)},
+            })
+    return tt
+
+
+def _baselines(X, Y, n_in, n_out, epochs):
+    """Linear perceptron + small MLP on the same truth table (comparison)."""
+    Yt = Y if n_out > 1 else Y.unsqueeze(-1)
+    epochs = min(epochs, 350)
+
+    def acc_of(model):
+        return round((model.forward_discrete(X) == Yt).float().mean().item() * 100, 1)
+
+    lp = LinearPerceptron(n_in, n_out)
+    lp_opt = torch.optim.Adam(lp.parameters(), lr=0.08)
+    lp_bce = torch.nn.BCELoss()
+    for _ in range(epochs):
+        lp_opt.zero_grad()
+        loss = lp_bce(lp(X), Yt)
+        loss.backward()
+        lp_opt.step()
+        if acc_of(lp) == 100.0:
+            break
+
+    mlp = StandardMLP(n_in, max(4, n_in * 2), n_out)
+    mlp_opt = torch.optim.Adam(mlp.parameters(), lr=0.05)
+    mlp_bce = torch.nn.BCELoss()
+    for _ in range(epochs):
+        mlp_opt.zero_grad()
+        loss = mlp_bce(mlp(X), Yt)
+        loss.backward()
+        mlp_opt.step()
+        if acc_of(mlp) == 100.0 and loss.item() < 0.01:
+            break
+
+    return {"perceptron": acc_of(lp), "mlp": acc_of(mlp)}
+
+
+def _train_outputs(D: Dict[str, Any], sample_every: int,
+                   on_sample: Optional[Callable] = None) -> List[Dict[str, Any]]:
+    """Train one polynomial neuron per output bit from seeded random init."""
+    X, Y = D["X"], D["Y"]
+    outs = []
+    for j, oname in enumerate(D["onames"]):
+        y_j = Y if D["n_out"] == 1 else Y[:, j]
+        model, hist = train_polynomial_circuit(
+            X_train=X, Y_train=y_j, n_inputs=D["n_in"], max_degree=D["degree"],
+            var_names=D["names"], epochs=D["epochs"], lr=D["lr"],
+            lambda_l1=D["l1"], verbose=False, seed=D["seed"] + j,
+            sample_every=sample_every,
+            on_sample=(lambda ep, info, _j=j: on_sample(_j, ep, info)) if on_sample else None,
+        )
+        outs.append(_snapshot(model, hist, oname, X, y_j))
+    return outs
+
+
+def _finalize(D: Dict[str, Any], outputs_res: List[Dict[str, Any]],
+              baselines: Dict[str, float], train_ms: float) -> Dict[str, Any]:
+    circuit_acc = round(sum(o["accuracy"] for o in outputs_res) / D["n_out"], 1)
+    return {
+        "name": D["name"],
+        "description": D["description"],
+        "n_inputs": D["n_in"],
+        "n_outputs": D["n_out"],
+        "input_names": D["names"],
+        "output_names": D["onames"],
+        "outputs": outputs_res,
+        "truth_table": _truth_table(D["X"], D["Y"], D["names"], D["onames"], D["n_out"]),
+        "accuracy": circuit_acc,
+        "verified": all(o["verified"] for o in outputs_res),
+        "verify_mode": f"exhaustive check of all 2^{D['n_in']} = {2 ** D['n_in']} rows",
+        "baselines": {**baselines, "circuit": circuit_acc},
+        "degree": D["degree"],
+        "epochs": D["epochs"],
+        "l1": D["l1"],
+        "seed": D["seed"],
+        "train_ms": round(train_ms),
+    }
+
+
+def train_job(payload: Dict[str, Any]) -> Dict[str, Any]:
+    D = prepare(payload)
+    t0 = time.time()
+    outputs_res = _train_outputs(D, sample_every=25)
+    baselines = _baselines(D["X"], D["Y"], D["n_in"], D["n_out"], D["epochs"])
+    return _finalize(D, outputs_res, baselines, (time.time() - t0) * 1000)
+
+
+def stream_events(D: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
+    """
+    Live event stream for one prepared job. Events:
+      start {meta..., outputs: skeleton, truth_table}
+      prog  {out, epoch, epochs, loss, accuracy, active, weights, bias}
+      out   {index, output: discretized snapshot}
+      done  {result: full train_job-style dict}
+      error {message}
+    Training runs in a worker thread; snapshots flow through a queue.
+    """
+    q: "queue.Queue" = queue.Queue()
+
+    yield {
+        "t": "start",
+        "name": D["name"], "description": D["description"],
+        "n_inputs": D["n_in"], "n_outputs": D["n_out"],
+        "input_names": D["names"], "output_names": D["onames"],
+        "degree": D["degree"], "epochs": D["epochs"], "l1": D["l1"],
+        "seed": D["seed"],
+        "outputs": _skeleton_outputs(D),
+        "truth_table": _truth_table(D["X"], D["Y"], D["names"], D["onames"], D["n_out"]),
+    }
+
+    def run():
+        try:
+            t0 = time.time()
+            outputs_res = _train_outputs(
+                D, sample_every=5,
+                on_sample=lambda j, ep, info: q.put(("prog", j, ep, info)),
+            )
+            for j, snap in enumerate(outputs_res):
+                q.put(("out", j, snap))
+            baselines = _baselines(D["X"], D["Y"], D["n_in"], D["n_out"], D["epochs"])
+            q.put(("done", _finalize(D, outputs_res, baselines, (time.time() - t0) * 1000)))
+        except Exception as e:  # noqa: BLE001 - must surface to the stream
+            q.put(("error", str(e)))
+
+    threading.Thread(target=run, daemon=True).start()
+
+    while True:
+        msg = q.get()
+        kind = msg[0]
+        if kind == "prog":
+            _, j, ep, info = msg
+            yield {
+                "t": "prog", "out": j, "epoch": ep, "epochs": D["epochs"],
+                "loss": round(info["loss"], 4),
+                "accuracy": round(info["accuracy"] * 100, 1),
+                "active": info["active"],
+                "weights": [round(float(w), 4) for w in info["weights"]],
+                "bias": round(info["bias"], 4),
+            }
+        elif kind == "out":
+            _, j, snap = msg
+            yield {"t": "out", "index": j, "output": snap}
+        elif kind == "done":
+            yield {"t": "done", "result": msg[1]}
+            return
+        else:
+            yield {"t": "error", "message": msg[1]}
+            return

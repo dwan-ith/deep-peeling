@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>neural circuit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+
+<body>
+  <svg class="topo" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1200 800">
+    <g fill="none" stroke="rgba(20,28,110,.35)" stroke-width="1.2">
+      <path d="M-20,80 C200,60 320,140 520,110 S900,60 1220,120" />
+      <path d="M-20,110 C200,90 330,170 530,140 S910,90 1220,150" />
+      <path d="M-20,140 C210,120 340,200 540,170 S920,120 1220,180" />
+      <path d="M-20,180 C220,160 360,240 560,210 S930,160 1220,220" />
+      <path d="M-20,230 C230,210 380,290 580,260 S940,210 1220,270" />
+      <path d="M-20,290 C240,270 400,350 600,320 S950,270 1220,330" />
+      <path d="M-20,350 C250,330 420,410 620,380 S960,330 1220,390" />
+      <path d="M-20,420 C260,400 440,480 640,450 S970,400 1220,460" />
+      <path d="M-20,490 C270,470 460,550 660,520 S980,470 1220,530" />
+      <path d="M-20,560 C280,540 480,620 680,590 S990,540 1220,600" />
+      <path d="M-20,630 C290,610 500,690 700,660 S1000,610 1220,670" />
+      <path d="M-20,700 C300,680 520,760 720,730 S1010,680 1220,740" />
+      <path d="M-20,760 C310,740 540,810 740,785 S1020,740 1220,795" />
+    </g>
+    <g fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1">
+      <path d="M-20,95 C200,75 325,155 525,125 S905,75 1220,135" />
+      <path d="M-20,315 C245,295 405,375 605,345 S955,295 1220,355" />
+      <path d="M-20,585 C285,565 485,645 685,615 S995,565 1220,625" />
+    </g>
+  </svg>
+
+  <header class="top">
+    <div>
+      <h1>neural circuit</h1>
+      <p>define a boolean function · train a polynomial neuron from random weights · inspect what it discovers</p>
+    </div>
+    <div class="top-right">
+      <details class="about">
+        <summary>how it works</summary>
+        <div class="about-body">
+          <p><b>1.</b> random gaussian weights over all monomials <span class="mono-s">a, b, a·b, …</span></p>
+          <p><b>2.</b> gradient descent on the truth table + L1 — useless terms shrink to exactly 0</p>
+          <p><b>3.</b> weights snapped to small rationals; every 2ⁿ row checked exhaustively</p>
+          <p><b>4.</b> perceptron & MLP trained on the same rows for comparison</p>
+          <p class="mono">z(x) = b + Σ w<sub>S</sub>·∏x<sub>i</sub> → y = 1[z &gt; 0]</p>
+          <p class="dim">no llm anywhere in this loop.</p>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <nav id="chips" class="chips" aria-label="functions"></nav>
+
+  <main class="grid">
+    <!-- define & train -->
+    <section class="card">
+      <h2>function</h2>
+      <div id="def-info" class="def-info">loading…</div>
+
+      <div id="custom-form" class="custom-form hidden">
+        <label>inputs <select id="cf-n">
+            <option>1</option>
+            <option selected>2</option>
+            <option>3</option>
+            <option>4</option>
+            <option>5</option>
+            <option>6</option>
+            <option>7</option>
+            <option>8</option>
+          </select></label>
+        <label>output bitstring <input id="cf-bits" value="0110" placeholder="0110" spellcheck="false"></label>
+        <label>optional 2nd output <input id="cf-bits2" placeholder="leave empty" spellcheck="false"></label>
+        <div class="preset-row">
+          <button type="button" id="pf-random">random</button>
+          <button type="button" id="pf-parity">parity</button>
+          <button type="button" id="pf-zeros">zeros</button>
+          <span id="cf-need" class="hint">needs 4 chars</span>
+        </div>
+        <p class="hint">row order = 000, 001, 010, 011, … (last input fastest)</p>
+      </div>
+
+      <h2 class="mt">training</h2>
+      <label class="slider">degree <b id="v-degree">auto</b>
+        <input type="range" id="s-degree" min="1" max="4" step="1" value="4">
+      </label>
+      <label class="slider">L1 sparsity <b id="v-l1">0.02</b>
+        <input type="range" id="s-l1" min="0" max="100" step="5" value="20">
+      </label>
+      <label class="slider">epochs <b id="v-epochs">400</b>
+        <input type="range" id="s-epochs" min="100" max="1200" step="50" value="400">
+      </label>
+      <label class="seed-row">seed <input id="s-seed" placeholder="random" spellcheck="false"></label>
+
+      <button id="btn-train" class="train" type="button">train from scratch</button>
+      <div id="status" class="status">random weights · untrained</div>
+
+      <h2 class="mt">truth table</h2>
+      <div id="tt" class="tt"></div>
+    </section>
+
+    <!-- discovered circuit -->
+    <section class="card stage-card">
+      <div class="stage-head">
+        <div>
+          <div id="cname" class="cname">—</div>
+          <div id="cdesc" class="cdesc">choose a function or write your own truth table.</div>
+        </div>
+        <div id="out-tabs" class="out-tabs"></div>
+      </div>
+
+      <div class="chart-block">
+        <div class="chart-head"><span>training curve</span><span id="curve-note" class="dim">loss · accuracy · active
+            terms</span></div>
+        <canvas id="curve" height="130"></canvas>
+      </div>
+
+      <div class="stage">
+        <div class="chart-head stage-legend"><span>discovered circuit</span><span class="dim">inputs → product gates →
+            threshold · filled = 1</span></div>
+        <canvas id="cv" height="360"></canvas>
+      </div>
+
+      <div class="formula">
+        <div><span class="k">poly</span> <code id="f-poly">—</code></div>
+        <div><span class="k">ring</span> <code id="f-ring">—</code></div>
+        <div class="sparse" id="f-sparse">—</div>
+      </div>
+    </section>
+
+    <!-- live inspection -->
+    <section class="card">
+      <h2>inputs <span class="hint">(click to poke the learned circuit)</span></h2>
+      <div id="inputs" class="inputs"></div>
+      <div class="row">
+        <button id="btn-rand" type="button">random</button>
+        <button id="btn-zero" type="button">all 0</button>
+        <button id="btn-flip" type="button">invert</button>
+      </div>
+
+      <h2 class="mt">accumulator</h2>
+      <div id="zval" class="z">+0.00</div>
+      <div class="meter">
+        <div id="zfill"></div>
+        <div class="zero"></div>
+      </div>
+      <div id="zbadge" class="badge">inhibit · z ≤ 0</div>
+
+      <h2 class="mt">outputs</h2>
+      <div id="outs" class="outs"></div>
+
+      <h2 class="mt">comparison</h2>
+      <table class="cmp" id="cmp">
+        <tbody></tbody>
+      </table>
+
+      <h2 class="mt">term breakdown <span class="hint">(z = Σ w·x)</span></h2>
+      <div id="terms-box" class="terms-card"></div>
+      <div class="margin-box">
+        <span>decision margin |z|</span>
+        <b id="term-margin">+0.00</b>
+      </div>
+    </section>
+  </main>
+
+  <footer>neural circuits · live prototype · <span id="foot-info">—</span></footer>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>

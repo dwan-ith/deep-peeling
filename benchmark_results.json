@@ -1,0 +1,310 @@
+[
+  {
+    "problem_name": "XOR Gate (2-input)",
+    "n_inputs": 2,
+    "n_outputs": 1,
+    "description": "The classic non-linearly separable benchmark that defeated Minsky & Papert's linear perceptron in 1969. Solved by 1 single Neural Circuit neuron!",
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "depth": 1,
+        "parameters": 3,
+        "converged": false,
+        "converged_epoch": null,
+        "discrete_accuracy": 50.0,
+        "train_time_ms": 4953.61,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Non-separable"
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (Depth 2, 4 Hidden Units)",
+        "depth": 2,
+        "parameters": 17,
+        "converged": true,
+        "converged_epoch": 20,
+        "discrete_accuracy": 100.0,
+        "train_time_ms": 763.61,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Continuous float weights in R^(hidden x inputs)"
+      },
+      "neural_circuit": {
+        "name": "Neural Circuit (Polynomial Unit, Degree 2)",
+        "depth": 1,
+        "parameters": 4,
+        "active_sparse_terms": 3,
+        "converged": true,
+        "converged_epoch": 300,
+        "discrete_accuracy": 100.0,
+        "train_time_ms": 584.21,
+        "discretizable_to_exact_logic": true,
+        "exact_formula": "1[ 2*a + 2*b - 4.5*a*b - 1 > 0 ]",
+        "boolean_ring_anf": "a \u2295 b",
+        "z3_formally_verified": true
+      }
+    }
+  },
+  {
+    "problem_name": "Parity-3 (3-input XOR)",
+    "n_inputs": 3,
+    "n_outputs": 1,
+    "description": "Odd parity function. Completely non-linear across all dimensions.",
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "depth": 1,
+        "parameters": 4,
+        "converged": false,
+        "converged_epoch": null,
+        "discrete_accuracy": 50.0,
+        "train_time_ms": 348.98,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Non-separable"
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (Depth 2, 6 Hidden Units)",
+        "depth": 2,
+        "parameters": 31,
+        "converged": false,
+        "converged_epoch": null,
+        "discrete_accuracy": 62.5,
+        "train_time_ms": 442.44,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Continuous float weights in R^(hidden x inputs)"
+      },
+      "neural_circuit": {
+        "name": "Neural Circuit (Polynomial Unit, Degree 3)",
+        "depth": 1,
+        "parameters": 8,
+        "active_sparse_terms": 7,
+        "converged": true,
+        "converged_epoch": 349,
+        "discrete_accuracy": 100.0,
+        "train_time_ms": 641.92,
+        "discretizable_to_exact_logic": true,
+        "exact_formula": "1[ 2.5*a + 2.5*b + 2.5*c - 5.5*a*b - 5.5*a*c - 5.5*b*c + 12*a*b*c - 1 > 0 ]",
+        "boolean_ring_anf": "1[ 2.5*a + 2.5*b + 2.5*c - 5.5*a*b - 5.5*a*c - 5.5*b*c + 12*a*b*c - 1 > 0 ]",
+        "z3_formally_verified": true
+      }
+    }
+  },
+  {
+    "problem_name": "Full Adder (1-bit)",
+    "n_inputs": 3,
+    "n_outputs": 2,
+    "description": "Standard arithmetic core: Sum = A \u2295 B \u2295 Cin; Carry = AB + BCin + ACin.",
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "depth": 1,
+        "parameters": 8,
+        "converged": false,
+        "converged_epoch": null,
+        "discrete_accuracy": 75.0,
+        "train_time_ms": 327.25,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Non-separable"
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (Depth 2, 6 Hidden Units)",
+        "depth": 2,
+        "parameters": 38,
+        "converged": false,
+        "converged_epoch": null,
+        "discrete_accuracy": 87.5,
+        "train_time_ms": 533.24,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Continuous float weights in R^(hidden x inputs)"
+      },
+      "neural_circuit": {
+        "name": "Neural Circuit (Polynomial Unit, Degree 3)",
+        "depth": 1,
+        "parameters": 16,
+        "active_sparse_terms": 13,
+        "converged": true,
+        "converged_epoch": 350,
+        "discrete_accuracy": 100.0,
+        "train_time_ms": 980.29,
+        "discretizable_to_exact_logic": true,
+        "exact_formula": "Sum = 1[ 2.5*A + 2.5*B + 2.5*Cin - 5.5*A*B - 5.5*A*Cin - 5.5*B*Cin + 12*A*B*Cin - 1 > 0 ]; Cout = 1[ A + B + Cin + A*B + A*Cin + B*Cin - 2 > 0 ]",
+        "boolean_ring_anf": "Sum: 1[ 2.5*A + 2.5*B + 2.5*Cin - 5.5*A*B - 5.5*A*Cin - 5.5*B*Cin + 12*A*B*Cin - 1 > 0 ]; Cout: 1[ A + B + Cin + A*B + A*Cin + B*Cin - 2 > 0 ]",
+        "z3_formally_verified": true
+      }
+    }
+  },
+  {
+    "problem_name": "Multiplexer 2-to-1",
+    "n_inputs": 3,
+    "n_outputs": 1,
+    "description": "Data selector: Y = A(1 - S) + B*S = A - S*A + S*B. Discovered by degree-2 polynomial neuron.",
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "depth": 1,
+        "parameters": 4,
+        "converged": false,
+        "converged_epoch": null,
+        "discrete_accuracy": 75.0,
+        "train_time_ms": 200.11,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Non-separable"
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (Depth 2, 6 Hidden Units)",
+        "depth": 2,
+        "parameters": 31,
+        "converged": false,
+        "converged_epoch": null,
+        "discrete_accuracy": 87.5,
+        "train_time_ms": 291.6,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Continuous float weights in R^(hidden x inputs)"
+      },
+      "neural_circuit": {
+        "name": "Neural Circuit (Polynomial Unit, Degree 2)",
+        "depth": 1,
+        "parameters": 7,
+        "active_sparse_terms": 4,
+        "converged": true,
+        "converged_epoch": 250,
+        "discrete_accuracy": 100.0,
+        "train_time_ms": 288.89,
+        "discretizable_to_exact_logic": true,
+        "exact_formula": "1[ 18.5*A + B - 16*S*A + 19*S*B - 10 > 0 ]",
+        "boolean_ring_anf": "1[ 18.5*A + B - 16*S*A + 19*S*B - 10 > 0 ]",
+        "z3_formally_verified": true
+      }
+    }
+  },
+  {
+    "problem_name": "Majority-3 Gate",
+    "n_inputs": 3,
+    "n_outputs": 1,
+    "description": "Threshold logic: 1 if at least 2 inputs are 1. Regularization prunes all non-linear terms to 0, demonstrating minimal discovery!",
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "depth": 1,
+        "parameters": 4,
+        "converged": true,
+        "converged_epoch": 21,
+        "discrete_accuracy": 100.0,
+        "train_time_ms": 13.41,
+        "discretizable_to_exact_logic": true,
+        "exact_formula": "Linear hyperplane"
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (Depth 2, 6 Hidden Units)",
+        "depth": 2,
+        "parameters": 31,
+        "converged": true,
+        "converged_epoch": 18,
+        "discrete_accuracy": 100.0,
+        "train_time_ms": 331.82,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Continuous float weights in R^(hidden x inputs)"
+      },
+      "neural_circuit": {
+        "name": "Neural Circuit (Polynomial Unit, Degree 1)",
+        "depth": 1,
+        "parameters": 4,
+        "active_sparse_terms": 3,
+        "converged": true,
+        "converged_epoch": 150,
+        "discrete_accuracy": 100.0,
+        "train_time_ms": 145.04,
+        "discretizable_to_exact_logic": true,
+        "exact_formula": "1[ A + B + C - 1.5 > 0 ]",
+        "boolean_ring_anf": "1[ A + B + C - 1.5 > 0 ]",
+        "z3_formally_verified": true
+      }
+    }
+  },
+  {
+    "problem_name": "2-bit Equality Comparator",
+    "n_inputs": 4,
+    "n_outputs": 1,
+    "description": "Tests equality between two 2-bit words: (a0 == b0) AND (a1 == b1).",
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "depth": 1,
+        "parameters": 5,
+        "converged": false,
+        "converged_epoch": null,
+        "discrete_accuracy": 75.0,
+        "train_time_ms": 210.11,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Non-separable"
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (Depth 2, 8 Hidden Units)",
+        "depth": 2,
+        "parameters": 49,
+        "converged": true,
+        "converged_epoch": 39,
+        "discrete_accuracy": 100.0,
+        "train_time_ms": 578.66,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Continuous float weights in R^(hidden x inputs)"
+      },
+      "neural_circuit": {
+        "name": "Neural Circuit (Polynomial Unit, Degree 4)",
+        "depth": 1,
+        "parameters": 16,
+        "active_sparse_terms": 7,
+        "converged": true,
+        "converged_epoch": 349,
+        "discrete_accuracy": 100.0,
+        "train_time_ms": 974.08,
+        "discretizable_to_exact_logic": true,
+        "exact_formula": "1[ -3.5*a0 - 3.5*a1 - 3.5*b0 - 3.5*b1 + 7.5*a0*b0 + 7.5*a1*b1 + a0*a1*b0*b1 + 1.5 > 0 ]",
+        "boolean_ring_anf": "1[ -3.5*a0 - 3.5*a1 - 3.5*b0 - 3.5*b1 + 7.5*a0*b0 + 7.5*a1*b1 + a0*a1*b0*b1 + 1.5 > 0 ]",
+        "z3_formally_verified": true
+      }
+    }
+  },
+  {
+    "problem_name": "SAT 3-CNF Sub-clause Gadget",
+    "n_inputs": 3,
+    "n_outputs": 1,
+    "description": "A 3-SAT clause conjunction. Neural circuits find the exact algebraic polynomial characterization without SAT search.",
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "depth": 1,
+        "parameters": 4,
+        "converged": false,
+        "converged_epoch": null,
+        "discrete_accuracy": 75.0,
+        "train_time_ms": 330.39,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Non-separable"
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (Depth 2, 6 Hidden Units)",
+        "depth": 2,
+        "parameters": 31,
+        "converged": true,
+        "converged_epoch": 63,
+        "discrete_accuracy": 100.0,
+        "train_time_ms": 572.0,
+        "discretizable_to_exact_logic": false,
+        "exact_formula": "Continuous float weights in R^(hidden x inputs)"
+      },
+      "neural_circuit": {
+        "name": "Neural Circuit (Polynomial Unit, Degree 3)",
+        "depth": 1,
+        "parameters": 8,
+        "active_sparse_terms": 4,
+        "converged": true,
+        "converged_epoch": 300,
+        "discrete_accuracy": 100.0,
+        "train_time_ms": 803.03,
+        "discretizable_to_exact_logic": true,
+        "exact_formula": "1[ -1.5*x2 + 2*x1*x2 - 2*x1*x3 + 2*x2*x3 + 1 > 0 ]",
+        "boolean_ring_anf": "1[ -1.5*x2 + 2*x1*x2 - 2*x1*x3 + 2*x2*x3 + 1 > 0 ]",
+        "z3_formally_verified": true
+      }
+    }
+  }
+]
