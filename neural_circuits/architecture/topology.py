@@ -12,12 +12,16 @@ Signals are numbered: inputs occupy ``0 .. n_inputs-1``; the ``k``-th neuron
 produces signal ``n_inputs + k``.  Neurons are stored in topological order,
 so a neuron may only reference strictly earlier signals.
 
-A neuron computes
+A neuron computes a sparse integer polynomial over its incoming signals:
 
-    z = bias + sum_{S in weights} w_S * prod_{i in S} x[inputs[i]]
-    out = 1[z > 0]
+    P(x) = bias + sum_{S in weights} w_S * prod_{i in S} x[inputs[i]]
 
-where ``inputs`` maps *local* positions to *global* signal indices and the
+and one of two predicates of ``P(x)``:
+
+    op="thr"   out = 1[P(x) > 0]                  (polynomial-threshold unit)
+    op="mod"   out = 1[P(x) ≡ residue (mod m)]    (modular predicate unit)
+
+``inputs`` maps *local* positions to *global* signal indices and the
 monomial ``S`` refers to local positions.  Coefficients are integers, so the
 discrete circuit is exact -- no floating point ambiguity.
 """
@@ -34,7 +38,20 @@ __all__ = [
     "DiscreteNeuron",
     "DiscreteCircuit",
     "signal_name",
+    "OP_TYPES",
+    "canonicalise_residue",
 ]
+
+#: Unit predicates supported by the intermediate representation.
+OP_TYPES = ("thr", "mod")
+
+
+def canonicalise_residue(residue: int, modulus: int) -> int:
+    """Normalise a residue into ``[0, m)``; rejects invalid moduli."""
+    modulus = int(modulus)
+    if modulus < 2:
+        raise ValueError(f"modulus must be >= 2, got {modulus}")
+    return int(residue) % modulus
 
 
 def signal_name(index: int, n_inputs: int, names: Sequence[str]) -> str:
@@ -45,13 +62,29 @@ def signal_name(index: int, n_inputs: int, names: Sequence[str]) -> str:
 
 @dataclass
 class DiscreteNeuron:
-    """A single threshold unit over a selected set of incoming signals."""
+    """A single algebraic unit over a selected set of incoming signals.
+
+    ``op="thr"``  : out = 1[P(x) > 0]
+    ``op="mod"``  : out = 1[P(x) ≡ residue (mod modulus)]
+    """
 
     name: str
     inputs: List[int]                       # local position -> global signal index
     weights: Dict[Monomial, int]            # local monomial -> integer coefficient
     bias: int = 0
     role: str = "hidden"                    # "hidden" | "output"
+    op: str = "thr"                         # "thr" | "mod"
+    modulus: int = 2                        # for op="mod"
+    residue: int = 0                        # for op="mod"
+
+    def __post_init__(self) -> None:
+        if self.op not in OP_TYPES:
+            raise ValueError(f"unknown op {self.op!r} (expected one of {OP_TYPES})")
+        self.inputs = list(self.inputs)
+        self.weights = dict(self.weights)
+        self.bias = int(self.bias)
+        self.modulus = int(self.modulus)
+        self.residue = canonicalise_residue(self.residue, self.modulus)
 
     # -- evaluation --------------------------------------------------------- #
     def preactivation(self, signals: Sequence[int]) -> int:
@@ -67,8 +100,13 @@ class DiscreteNeuron:
             z += w * prod
         return z
 
+    def _predicate(self, z: int) -> int:
+        if self.op == "mod":
+            return 1 if (z % self.modulus) == self.residue else 0
+        return 1 if z > 0 else 0
+
     def output(self, signals: Sequence[int]) -> int:
-        return 1 if self.preactivation(signals) > 0 else 0
+        return self._predicate(self.preactivation(signals))
 
     def output_from_local(self, local_values: Sequence[int]) -> int:
         """Output given the neuron's incoming values in *local* order."""
@@ -82,7 +120,7 @@ class DiscreteNeuron:
                     prod = 0
                     break
             z += w * prod
-        return 1 if z > 0 else 0
+        return self._predicate(z)
 
     # -- structure ---------------------------------------------------------- #
     def n_active_terms(self) -> int:
@@ -97,12 +135,22 @@ class DiscreteNeuron:
         return max(mags) if mags else 0
 
     def copy(self) -> "DiscreteNeuron":
-        return replace(self, inputs=list(self.inputs), weights=dict(self.weights))
+        return replace(
+            self,
+            inputs=list(self.inputs),
+            weights=dict(self.weights),
+            op=self.op,
+            modulus=self.modulus,
+            residue=self.residue,
+        )
 
     def signature(self) -> Tuple:
         """Hashable identity used for structural comparisons."""
         return (
             self.name,
+            self.op,
+            self.modulus,
+            self.residue,
             tuple(self.inputs),
             tuple(sorted((m, w) for m, w in self.weights.items() if w != 0)),
             self.bias,
@@ -218,7 +266,13 @@ class DiscreteCircuit:
                 names = "*".join(labels[neuron.inputs[i]] for i in mon)
                 terms.append(f"{w:+d}*{names}")
             body = " ".join(terms) if terms else "0"
-            out.append(f"{neuron.name} = 1[ {body} + {neuron.bias:+d} > 0 ]")
+            inner = f"{body} + {neuron.bias:+d}" if body != "0" else f"{neuron.bias:+d}"
+            if neuron.op == "mod":
+                out.append(
+                    f"{neuron.name} = 1[ {inner} ≡ {neuron.residue} (mod {neuron.modulus}) ]"
+                )
+            else:
+                out.append(f"{neuron.name} = 1[ {inner} > 0 ]")
         return out
 
     def summary(self) -> Dict[str, object]:

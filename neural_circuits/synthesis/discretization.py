@@ -186,6 +186,93 @@ def candidate_supports(
 # --------------------------------------------------------------------------- #
 # exact extraction
 # --------------------------------------------------------------------------- #
+def solve_predicate_coefficients(
+    input_values: Sequence[Sequence[int]],
+    target_bits: Sequence[int],
+    support: Sequence[Monomial],
+    op: str = "thr",
+    modulus: int = 2,
+    residue: int = 0,
+    max_coeff_abs: int = 64,
+    timeout_ms: int = 0,
+    hints: Optional[Dict[Monomial, int]] = None,
+    hint_bias: Optional[int] = None,
+    hint_slack: int = 1,
+) -> Optional[Tuple[int, Dict[Monomial, int]]]:
+    """Exactly solve integer coefficients for a *committed* unit predicate.
+
+    ``op="thr"``  : sign of ``bias + w.x`` must match ``target_bits``
+    ``op="mod"``  : ``bias + w.x ≡ residue (mod modulus)`` iff target
+
+    This generalises :func:`solve_integer_coefficients` to modular units.
+    """
+    if not Z3_AVAILABLE:  # pragma: no cover - depends on environment
+        return None
+    if not support:
+        return None
+
+    w = {m: z3.Int(f"w_{'_'.join(map(str, m)) or 'c'}") for m in support}
+    bias = z3.Int("bias")
+
+    solver = z3.Solver()
+    if timeout_ms:
+        solver.set("timeout", int(timeout_ms))
+
+    for row_idx, values in enumerate(input_values):
+        terms = []
+        for mon in support:
+            prod = 1
+            for local in mon:
+                if not values[local]:
+                    prod = 0
+                    break
+            if prod:
+                terms.append(w[mon])
+        z = bias + (z3.Sum(terms) if terms else 0)
+        if op == "thr":
+            formula = z > 0
+        else:
+            formula = z % modulus == residue
+        if target_bits[row_idx]:
+            solver.add(formula)
+        else:
+            solver.add(z3.Not(formula))
+
+    for var in list(w.values()) + [bias]:
+        solver.add(var >= -max_coeff_abs, var <= max_coeff_abs)
+    if hints:
+        for mon, var in w.items():
+            target = hints.get(mon, 0)
+            solver.add(var >= target - hint_slack, var <= target + hint_slack)
+    if hint_bias is not None:
+        solver.add(bias >= hint_bias - hint_slack, bias <= hint_bias + hint_slack)
+
+    try:
+        if solver.check() != z3.sat:
+            return None
+        model = solver.model()
+    except z3.Z3Exception:  # pragma: no cover - solver hiccups
+        return None
+
+    out: Dict[Monomial, int] = {}
+    for mon, var in w.items():
+        value = model.eval(var, model_completion=True)
+        if not z3.is_int_value(value):
+            return None
+        ival = value.as_long()
+        if ival != 0:
+            out[mon] = ival
+    bias_value = model.eval(bias, model_completion=True)
+    if not z3.is_int_value(bias_value):
+        return None
+    return int(bias_value.as_long()), out
+
+
+# --------------------------------------------------------------------------- #
+# Known good shims for backwards compatibility.
+# --------------------------------------------------------------------------- #
+
+
 def _monomial_value(mon: Monomial, assignment: Sequence[int]) -> int:
     for i in mon:
         if not assignment[i]:

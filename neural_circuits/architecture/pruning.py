@@ -136,6 +136,19 @@ def _remove_monomials(
     return changed
 
 
+def _constant_zero_settings(neuron: DiscreteNeuron):
+    """Weights/bias that make a unit's output identically 0.
+
+    Works for either predicate: for ``thr`` any non-positive bias works; for
+    ``mod`` the bias must fall on a residue other than ``residue``.
+    """
+    if neuron.op == "mod":
+        alternatives = [(neuron.residue + 1) % neuron.modulus]
+        # the listed value has residue != residue by construction
+        return {}, alternatives[0]
+    return {}, -1
+
+
 def _silence_neurons(
     circuit: DiscreteCircuit,
     rows: Sequence[Sequence[int]],
@@ -151,8 +164,9 @@ def _silence_neurons(
             continue
         saved_weights = dict(neuron.weights)
         saved_bias = neuron.bias
-        neuron.weights = {}
-        neuron.bias = -1  # constant 0
+        zero_weights, zero_bias = _constant_zero_settings(neuron)
+        neuron.weights = zero_weights
+        neuron.bias = zero_bias
         report.checks += 1
         if is_exact(circuit, rows, assignments):
             report.removed_neurons += 1

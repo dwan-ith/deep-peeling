@@ -50,7 +50,25 @@ The project asks how far that goes.  It has three layers:
 
 ---
 
-## 2. Repository layout
+## 2. Recent research direction: the mixed-modulus algebraic network
+
+The repository then grew a second architecture, implemented from the same
+exact discrete IR — the "modular predicate" unit beside the
+polynomial-threshold unit:
+
+```
+y = 1[P(x) > 0]                  THR  (polynomial-threshold unit)
+y = 1[P(x) ≡ r (mod m)]        MOD-m (modular predicate unit)
+```
+
+The current state of that work, in one line: **the wiring works, the unit
+semantics are exact, the ops are selectable — but the modular units are not
+yet discovered preferentially.** Cp. Section 5.3 for the honest negative
+result and `docs/RESEARCH_SPEC.md` for the collaboration contract.
+
+Objective of that branch is not XOR, but RNS residue-checker synthesis and a
+measured comparison against classical synthesis under a mapped-cost model.
+
 
 ```
 neural_circuits/

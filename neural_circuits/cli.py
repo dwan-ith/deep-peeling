@@ -351,6 +351,56 @@ def cmd_minimal(args: argparse.Namespace) -> None:
             print(f"    degree {degree}: infeasible")
 
 
+def cmd_mixed(args: argparse.Namespace) -> None:
+    from neural_circuits.benchmarks.mixed import MIXED_PROBLEMS, get_mixed_problem
+    from neural_circuits.architecture.mixed import MixedAlgebraicCircuit
+    from neural_circuits.architecture.pruning import reduce_circuit
+    from neural_circuits.synthesis.hardware_cost import circuit_cost, circuit_cost_breakdown
+
+    key = args.problem
+    if key not in MIXED_PROBLEMS:
+        raise SystemExit(f"unknown mixed problem '{key}'. Available: {sorted(MIXED_PROBLEMS)}")
+    spec = get_mixed_problem(key)
+    X, Y = spec.truth_table()
+    hidden = tuple(int(h) for h in str(args.hidden).split(",") if h.strip())
+
+    print(f"\n[+] Training a MIXED-MODULUS algebraic circuit for: {spec.name}")
+    print(f"    hidden: {hidden} | degree: {args.degree} | fan_in: {args.fan_in}")
+    print(f"    epochs: {args.epochs} | pos_weight: {args.pos_weight} | seed: {args.seed}")
+
+    torch.manual_seed(args.seed)
+    model = MixedAlgebraicCircuit(
+        spec.n_inputs, spec.n_outputs, hidden_sizes=hidden, max_degree=args.degree,
+        input_names=spec.input_names, output_names=spec.output_names,
+        lambda_l1=args.l1, warmup_epochs=args.warmup, max_fan_in=args.fan_in,
+    )
+    hist = model.train_circuit(
+        X, Y, epochs=args.epochs, lr=args.lr, verbose=args.verbose,
+        pos_weight=args.pos_weight, op_warmup_epochs=args.op_warmup,
+    )
+    print(f"\n  training accuracy: {hist.get('final_accuracy', 0.0) * 100:.1f}%")
+    print("  learned ops per layer:", [
+        [s[0] for s in layer.selected_op_specs()] for layer in model.layers
+    ])
+
+    discrete_raw = model.to_discrete_circuit()
+    print(f"  exported {discrete_raw.n_neurons()} neurons: "
+          f"ops={[n.op + ('/' + str(n.modulus) if n.op == 'mod' else '') for n in discrete_raw.neurons]}")
+
+    raw_cost = circuit_cost(discrete_raw)
+    reduced, report = reduce_circuit(discrete_raw, spec.func)
+    ver = verify_exhaustive(reduced, spec.func)
+    smt = verify_circuit_z3(reduced, spec.func)
+    print(f"  reduction: {report.to_dict()}")
+    print(f"  exhaustive : {'EQUIVALENT' if ver.equivalent else 'MISMATCH'} ({ver.detail})")
+    print(f"  z3 miter   : {smt.solver_status}")
+    print(f"  hw cost    : raw {raw_cost} -> reduced {circuit_cost(reduced)} NAND2")
+    print(f"  circuit    : {reduced.summary()}")
+    print("  structure:")
+    for line in reduced.symbolic():
+        print(f"    {line}")
+
+
 def cmd_cegis(args: argparse.Namespace) -> None:
     from neural_circuits.training.cegis import run_cegis
 
@@ -458,6 +508,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-p", "--problem", default="xor2")
     p.add_argument("--max-degree", type=int, default=None)
     p.set_defaults(func=cmd_minimal)
+
+    p = sub.add_parser("mixed", help="Train a mixed-modulus algebraic circuit")
+    p.add_argument("-p", "--problem", default="xor_majority4")
+    p.add_argument("--hidden", default="4,4")
+    p.add_argument("-d", "--degree", type=int, default=2)
+    p.add_argument("--fan-in", type=int, default=None)
+    p.add_argument("-e", "--epochs", type=int, default=600)
+    p.add_argument("--lr", type=float, default=0.1)
+    p.add_argument("--l1", type=float, default=0.002)
+    p.add_argument("--warmup", type=int, default=60)
+    p.add_argument("--op-warmup", type=int, default=300, help="epochs where only THR units may be active")
+    p.add_argument("--pos-weight", type=float, default=None, help="class-imbalance correction for sparse positives")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("-v", "--verbose", action="store_true")
+    p.set_defaults(func=cmd_mixed)
 
     p = sub.add_parser("cegis", help="Counterexample-guided synthesis of an exact circuit")
     p.add_argument("-p", "--problem", default="full_adder")

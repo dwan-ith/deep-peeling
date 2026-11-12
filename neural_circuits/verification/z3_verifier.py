@@ -91,7 +91,10 @@ def _circuit_z3_expr(circuit: DiscreteCircuit, vars_: Sequence["z3.BoolRef"]):
                 conj = z3.BoolVal(True)
             terms.append(z3.IntVal(int(w)) * z3.If(conj, 1, 0))
         z = z3.IntVal(int(neuron.bias)) + z3.Sum(terms) if terms else z3.IntVal(int(neuron.bias))
-        signals.append(z > 0)
+        if neuron.op == "mod":
+            signals.append(z % neuron.modulus == neuron.residue)
+        else:
+            signals.append(z > 0)
     return [signals[i] for i in circuit.outputs]
 
 
