@@ -1,31 +1,59 @@
-import sys
+"""
+Run the whole benchmark suite and print a report.
+
+Run directly (``python test_evaluator.py``) or under pytest.
+"""
+
 import json
-sys.stdout.reconfigure(encoding='utf-8')
+import sys
 
-from neural_circuits.core.evaluator import run_full_suite
+from neural_circuits.benchmarks.boolean_functions import BOOLEAN_PROBLEMS
+from neural_circuits.benchmarks.comparisons import evaluate_problem
 
-print("Running full benchmark suite...", flush=True)
-results = run_full_suite()
+SEEDS = (0, 1, 2)
+EPOCHS = 300
 
-print("\n" + "="*80)
-print(f"{'PROBLEM':<25} | {'PERCEPTRON':<12} | {'MLP (2-LAYER)':<14} | {'NEURAL CIRCUIT':<20} | {'EXACT FORMULA'}")
-print("="*80)
 
-for r in results:
-    pname = r["problem_name"]
-    lp_acc = f"{r['models']['linear_perceptron']['discrete_accuracy']:.0f}%"
-    mlp_acc = f"{r['models']['standard_mlp']['discrete_accuracy']:.0f}%"
-    nc_acc = f"{r['models']['neural_circuit']['discrete_accuracy']:.0f}%"
-    nc_verified = " [Z3 OK]" if r['models']['neural_circuit']['z3_formally_verified'] else ""
-    formula = r['models']['neural_circuit']['exact_formula']
-    if len(formula) > 35:
-        formula = formula[:32] + "..."
-    print(f"{pname:<25} | {lp_acc:<12} | {mlp_acc:<14} | {nc_acc + nc_verified:<20} | {formula}")
+def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print("Running the full benchmark suite...", flush=True)
 
-print("="*80)
+    results = []
+    for spec in BOOLEAN_PROBLEMS.values():
+        results.append(evaluate_problem(spec, seeds=SEEDS, epochs=EPOCHS))
 
-# Save JSON report
-with open("benchmark_results.json", "w", encoding="utf-8") as f:
-    json.dump(results, f, indent=2)
+    print("\n" + "=" * 96)
+    print(
+        f"{'PROBLEM':<28} | {'PERCEPTRON':>10} | {'MLP':>8} | "
+        f"{'POLY NEURON':>11} | {'COMPOSITIONAL':>13} | {'MINIMAL':>8}"
+    )
+    print("=" * 96)
 
-print("\nSaved benchmark_results.json successfully!")
+    for r in results:
+        models = r["models"]
+        name = r["problem"]["name"][:28]
+
+        def rate(key):
+            entry = models.get(key, {})
+            value = entry.get("success_rate")
+            return f"{value * 100:.0f}%" if value is not None else "-"
+
+        minimal = models.get("minimal_threshold", {})
+        min_terms = minimal.get("min_terms")
+        print(
+            f"{name:<28} | {rate('linear_perceptron'):>10} | {rate('standard_mlp'):>8} | "
+            f"{rate('polynomial_neuron'):>11} | {rate('compositional_circuit'):>13} | "
+            f"{(str(min_terms) if min_terms else '-'):>8}"
+        )
+    print("=" * 96)
+    print("Success rate = fraction of seeds whose circuit was *proved* equivalent.")
+
+    with open("benchmark_results.json", "w", encoding="utf-8") as f:
+        json.dump(results, f, indent=2)
+    print("\nSaved benchmark_results.json successfully!")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

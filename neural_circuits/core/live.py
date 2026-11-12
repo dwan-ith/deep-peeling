@@ -22,12 +22,13 @@ import torch
 
 from neural_circuits.core.benchmarks import ALL_PROBLEMS
 from neural_circuits.core.circuit import LinearPerceptron, StandardMLP
-from neural_circuits.core.polynomial_neuron import (
+from neural_circuits.neurons.polynomial import (
     get_multilinear_subsets,
     train_polynomial_circuit,
 )
+from neural_circuits.verification.z3_verifier import Z3_AVAILABLE
 
-MAX_INPUTS = 10  # 2^10 = 1024 rows x 1023 monomials is the practical torch limit here
+MAX_INPUTS = 10  # 2^10 = 1024 truth-table rows; larger problems use the CEGIS driver
 
 
 def list_problems() -> List[Dict[str, Any]]:
@@ -152,6 +153,8 @@ def _snapshot(model, hist, oname, X, y_j) -> Dict[str, Any]:
         "monomials": monomials,
         "accuracy": round(acc * 100, 1),
         "verified": bool((preds == y_j).all().item()),
+        "active_terms": model.active_terms(),
+        "active_degree": model.active_degree(),
         "history": {
             "epoch": hist["epoch"], "loss": hist["loss"],
             "accuracy": [round(a * 100, 1) for a in hist["accuracy"]],
@@ -228,6 +231,7 @@ def _train_outputs(D: Dict[str, Any], sample_every: int,
 def _finalize(D: Dict[str, Any], outputs_res: List[Dict[str, Any]],
               baselines: Dict[str, float], train_ms: float) -> Dict[str, Any]:
     circuit_acc = round(sum(o["accuracy"] for o in outputs_res) / D["n_out"], 1)
+    exact = all(o["verified"] for o in outputs_res)
     return {
         "name": D["name"],
         "description": D["description"],
@@ -238,8 +242,11 @@ def _finalize(D: Dict[str, Any], outputs_res: List[Dict[str, Any]],
         "outputs": outputs_res,
         "truth_table": _truth_table(D["X"], D["Y"], D["names"], D["onames"], D["n_out"]),
         "accuracy": circuit_acc,
-        "verified": all(o["verified"] for o in outputs_res),
-        "verify_mode": f"exhaustive check of all 2^{D['n_in']} = {2 ** D['n_in']} rows",
+        "verified": exact,
+        "verify_mode": (
+            f"exhaustive check of all 2^{D['n_in']} = {2 ** D['n_in']} rows"
+            + (" (SMT proof also available)" if Z3_AVAILABLE else "")
+        ),
         "baselines": {**baselines, "circuit": circuit_acc},
         "degree": D["degree"],
         "epochs": D["epochs"],

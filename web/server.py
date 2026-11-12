@@ -1,14 +1,19 @@
 """
 FastAPI server for Neural Circuits — live training, not a static atlas.
 
-  GET  /api/problems   -> builtin function metadata (chips)
-  POST /api/train      -> train from scratch on demand, return discovered circuit
-  /                    -> minimalist prototype UI
+  GET  /api/problems        -> builtin function metadata (chips)
+  POST /api/train           -> train from scratch on demand, return discovered circuit
+  GET  /api/train_stream    -> server-sent live training events
+  POST /api/compose         -> learn a COMPOSITIONAL circuit (neurons consuming neurons)
+  GET  /api/minimal         -> the provably minimal threshold representation
+  GET  /api/degree          -> the minimum degree a function needs
+  GET  /                    -> the studio UI
 """
 
 import json as _json
 import os
 from typing import List, Optional
+
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, StreamingResponse
@@ -64,6 +69,56 @@ def train_stream(
             yield "data: " + _json.dumps(evt) + "\n\n"
 
     return StreamingResponse(gen(), media_type="text/event-stream")
+
+
+@app.post("/api/compose")
+def post_compose(payload: dict):
+    """Learn a compositional circuit and return the verified result."""
+    try:
+        from neural_circuits.core.composition import compose_job
+    except ImportError as e:  # pragma: no cover - defensive
+        raise HTTPException(status_code=500, detail=str(e))
+    try:
+        return compose_job(payload)
+    except KeyError as e:
+        raise HTTPException(status_code=400, detail=f"unknown problem {e}")
+    except (ValueError, TypeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/minimal")
+def get_minimal(problem: str, max_degree: Optional[int] = None):
+    """The provably minimal threshold representation of a builtin problem."""
+    from neural_circuits.core.benchmarks import SPEC_REGISTRY
+    from neural_circuits.synthesis.minimality import minimal_degree_threshold
+
+    if problem not in SPEC_REGISTRY:
+        raise HTTPException(status_code=400, detail=f"unknown problem {problem}")
+    result = minimal_degree_threshold(SPEC_REGISTRY[problem], max_degree=max_degree)
+    return result.to_dict()
+
+
+@app.get("/api/degree")
+def get_degree(problem: str, epochs: int = 300, seeds: int = 1):
+    """The minimum polynomial degree that reaches an exact circuit."""
+    from neural_circuits.core.benchmarks import SPEC_REGISTRY
+    from neural_circuits.training.architecture_learning import degree_sweep
+
+    if problem not in SPEC_REGISTRY:
+        raise HTTPException(status_code=400, detail=f"unknown problem {problem}")
+    spec = SPEC_REGISTRY[problem]
+    X, Y = spec.truth_table()
+    sweep = degree_sweep(
+        X,
+        Y,
+        spec.func,
+        spec.n_inputs,
+        max_degree=spec.min_poly_degree,
+        epochs=epochs,
+        seeds=tuple(range(seeds)),
+        var_names=spec.input_names,
+    )
+    return sweep.to_dict()
 
 
 static_dir = os.path.join(os.path.dirname(__file__), "static")

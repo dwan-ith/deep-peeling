@@ -13,3 +13,6 @@ ENV/
 *.swo
 .DS_Store
 Thumbs.db
+
+# generated benchmark artefacts
+bench_results.json

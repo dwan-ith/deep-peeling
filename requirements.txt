@@ -1,0 +1,11 @@
+# Core runtime dependencies for Neural Circuits.
+torch>=2.0
+z3-solver>=4.12
+numpy>=1.24
+
+# Web studio (optional)
+fastapi>=0.110
+uvicorn>=0.27
+
+# Tests (optional)
+pytest>=7.4

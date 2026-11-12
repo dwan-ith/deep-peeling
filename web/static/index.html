@@ -56,118 +56,244 @@
     </div>
   </header>
 
-  <nav id="chips" class="chips" aria-label="functions"></nav>
+  <nav class="mode-nav">
+    <button id="mode-atlas" class="mode-tab active" type="button" onclick="switchMode('atlas')">
+      circuit atlas & training
+    </button>
+    <button id="mode-sat" class="mode-tab" type="button" onclick="switchMode('sat')">
+      boolean sat neural solver
+    </button>
+  </nav>
 
-  <main class="grid">
-    <!-- define & train -->
-    <section class="card">
-      <h2>function</h2>
-      <div id="def-info" class="def-info">loading…</div>
+  <!-- ═══════════════════════════════════════════════════════════════════
+       VIEW 1: CIRCUIT ATLAS & LIVE TRAINER
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="view-atlas">
+    <nav id="chips" class="chips" aria-label="functions"></nav>
 
-      <div id="custom-form" class="custom-form hidden">
-        <label>inputs <select id="cf-n">
-            <option>1</option>
-            <option selected>2</option>
-            <option>3</option>
-            <option>4</option>
-            <option>5</option>
-            <option>6</option>
-            <option>7</option>
-            <option>8</option>
-          </select></label>
-        <label>output bitstring <input id="cf-bits" value="0110" placeholder="0110" spellcheck="false"></label>
-        <label>optional 2nd output <input id="cf-bits2" placeholder="leave empty" spellcheck="false"></label>
-        <div class="preset-row">
-          <button type="button" id="pf-random">random</button>
-          <button type="button" id="pf-parity">parity</button>
-          <button type="button" id="pf-zeros">zeros</button>
-          <span id="cf-need" class="hint">needs 4 chars</span>
+    <main class="grid">
+      <!-- define & train -->
+      <section class="card">
+        <h2>function</h2>
+        <div id="def-info" class="def-info">loading…</div>
+
+        <div id="custom-form" class="custom-form hidden">
+          <label>inputs <select id="cf-n">
+              <option>1</option>
+              <option selected>2</option>
+              <option>3</option>
+              <option>4</option>
+              <option>5</option>
+              <option>6</option>
+              <option>7</option>
+              <option>8</option>
+            </select></label>
+          <label>output bitstring <input id="cf-bits" value="0110" placeholder="0110" spellcheck="false"></label>
+          <label>optional 2nd output <input id="cf-bits2" placeholder="leave empty" spellcheck="false"></label>
+          <div class="preset-row">
+            <button type="button" id="pf-random">random</button>
+            <button type="button" id="pf-parity">parity</button>
+            <button type="button" id="pf-zeros">zeros</button>
+            <span id="cf-need" class="hint">needs 4 chars</span>
+          </div>
+          <p class="hint">row order = 000, 001, 010, 011, … (last input fastest)</p>
         </div>
-        <p class="hint">row order = 000, 001, 010, 011, … (last input fastest)</p>
-      </div>
 
-      <h2 class="mt">training</h2>
-      <label class="slider">degree <b id="v-degree">auto</b>
-        <input type="range" id="s-degree" min="1" max="4" step="1" value="4">
-      </label>
-      <label class="slider">L1 sparsity <b id="v-l1">0.02</b>
-        <input type="range" id="s-l1" min="0" max="100" step="5" value="20">
-      </label>
-      <label class="slider">epochs <b id="v-epochs">400</b>
-        <input type="range" id="s-epochs" min="100" max="1200" step="50" value="400">
-      </label>
-      <label class="seed-row">seed <input id="s-seed" placeholder="random" spellcheck="false"></label>
+        <h2 class="mt">training</h2>
+        <label class="slider">degree <b id="v-degree">auto</b>
+          <input type="range" id="s-degree" min="1" max="4" step="1" value="4">
+        </label>
+        <label class="slider">L1 sparsity <b id="v-l1">0.02</b>
+          <input type="range" id="s-l1" min="0" max="100" step="5" value="20">
+        </label>
+        <label class="slider">epochs <b id="v-epochs">400</b>
+          <input type="range" id="s-epochs" min="100" max="1200" step="50" value="400">
+        </label>
+        <label class="seed-row">seed <input id="s-seed" placeholder="random" spellcheck="false"></label>
 
-      <button id="btn-train" class="train" type="button">train from scratch</button>
-      <div id="status" class="status">random weights · untrained</div>
+        <button id="btn-train" class="train" type="button">train from scratch</button>
+        <div id="status" class="status">random weights · untrained</div>
 
-      <h2 class="mt">truth table</h2>
-      <div id="tt" class="tt"></div>
-    </section>
+        <h2 class="mt">truth table</h2>
+        <div id="tt" class="tt"></div>
+      </section>
 
-    <!-- discovered circuit -->
-    <section class="card stage-card">
-      <div class="stage-head">
-        <div>
-          <div id="cname" class="cname">—</div>
-          <div id="cdesc" class="cdesc">choose a function or write your own truth table.</div>
+      <!-- discovered circuit -->
+      <section class="card stage-card">
+        <div class="stage-head">
+          <div>
+            <div id="cname" class="cname">—</div>
+            <div id="cdesc" class="cdesc">choose a function or write your own truth table.</div>
+          </div>
+          <div id="out-tabs" class="out-tabs"></div>
         </div>
-        <div id="out-tabs" class="out-tabs"></div>
-      </div>
 
-      <div class="chart-block">
-        <div class="chart-head"><span>training curve</span><span id="curve-note" class="dim">loss · accuracy · active
-            terms</span></div>
-        <canvas id="curve" height="130"></canvas>
-      </div>
+        <div class="chart-block">
+          <div class="chart-head"><span>training curve</span><span id="curve-note" class="dim">loss · accuracy · active
+              terms</span></div>
+          <canvas id="curve" height="130"></canvas>
+        </div>
 
-      <div class="stage">
-        <div class="chart-head stage-legend"><span>discovered circuit</span><span class="dim">inputs → product gates →
-            threshold · filled = 1</span></div>
-        <canvas id="cv" height="360"></canvas>
-      </div>
+        <div class="stage">
+          <div class="chart-head stage-legend"><span>discovered circuit</span><span class="dim">inputs → product gates →
+              threshold · filled = 1</span></div>
+          <canvas id="cv" height="360"></canvas>
+        </div>
 
-      <div class="formula">
-        <div><span class="k">poly</span> <code id="f-poly">—</code></div>
-        <div><span class="k">ring</span> <code id="f-ring">—</code></div>
-        <div class="sparse" id="f-sparse">—</div>
-      </div>
-    </section>
+        <div class="formula">
+          <div><span class="k">poly</span> <code id="f-poly">—</code></div>
+          <div><span class="k">ring</span> <code id="f-ring">—</code></div>
+          <div class="sparse" id="f-sparse">—</div>
+        </div>
+      </section>
 
-    <!-- live inspection -->
-    <section class="card">
-      <h2>inputs <span class="hint">(click to poke the learned circuit)</span></h2>
-      <div id="inputs" class="inputs"></div>
-      <div class="row">
-        <button id="btn-rand" type="button">random</button>
-        <button id="btn-zero" type="button">all 0</button>
-        <button id="btn-flip" type="button">invert</button>
-      </div>
+      <!-- live inspection -->
+      <section class="card">
+        <h2>inputs <span class="hint">(click to poke the learned circuit)</span></h2>
+        <div id="inputs" class="inputs"></div>
+        <div class="row">
+          <button id="btn-rand" type="button">random</button>
+          <button id="btn-zero" type="button">all 0</button>
+          <button id="btn-flip" type="button">invert</button>
+        </div>
 
-      <h2 class="mt">accumulator</h2>
-      <div id="zval" class="z">+0.00</div>
-      <div class="meter">
-        <div id="zfill"></div>
-        <div class="zero"></div>
-      </div>
-      <div id="zbadge" class="badge">inhibit · z ≤ 0</div>
+        <h2 class="mt">accumulator</h2>
+        <div id="zval" class="z">+0.00</div>
+        <div class="meter">
+          <div id="zfill"></div>
+          <div class="zero"></div>
+        </div>
+        <div id="zbadge" class="badge">inhibit · z ≤ 0</div>
 
-      <h2 class="mt">outputs</h2>
-      <div id="outs" class="outs"></div>
+        <h2 class="mt">outputs</h2>
+        <div id="outs" class="outs"></div>
 
-      <h2 class="mt">comparison</h2>
-      <table class="cmp" id="cmp">
-        <tbody></tbody>
-      </table>
+        <h2 class="mt">comparison</h2>
+        <table class="cmp" id="cmp">
+          <tbody></tbody>
+        </table>
 
-      <h2 class="mt">term breakdown <span class="hint">(z = Σ w·x)</span></h2>
-      <div id="terms-box" class="terms-card"></div>
-      <div class="margin-box">
-        <span>decision margin |z|</span>
-        <b id="term-margin">+0.00</b>
-      </div>
-    </section>
-  </main>
+        <h2 class="mt">term breakdown <span class="hint">(z = Σ w·x)</span></h2>
+        <div id="terms-box" class="terms-card"></div>
+        <div class="margin-box">
+          <span>decision margin |z|</span>
+          <b id="term-margin">+0.00</b>
+        </div>
+      </section>
+    </main>
+  </div><!-- /view-atlas -->
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       VIEW 2: BOOLEAN SAT NEURAL SOLVER & FACTOR GRAPH
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="view-sat" class="sat-workspace">
+    <nav id="sat-presets" class="chips" aria-label="sat-instances"></nav>
+
+    <main class="sat-grid">
+      <!-- Left: Instance & Relaxation Controls -->
+      <section class="card">
+        <h2>sat problem instance</h2>
+        <div id="sat-info" class="def-info">loading problem…</div>
+
+        <div id="sat-custom-box" class="custom-form hidden">
+          <label style="display:block; margin-bottom:4px;">enter cnf formula:</label>
+          <textarea id="sat-cnf-input" class="custom-cnf-area" spellcheck="false"
+            placeholder="(x1 | ~x2 | x3) & (~x1 | x2 | ~x4) & (x2 | x3 | x4)"></textarea>
+          <div class="preset-row" style="margin-top:6px;">
+            <button type="button" id="btn-sat-parse">parse & load</button>
+            <button type="button" id="btn-sat-rand3">random 3-sat</button>
+            <span id="sat-cnf-hint" class="hint">e.g. (x1 | ~x2 | x3)</span>
+          </div>
+        </div>
+
+        <h2 class="mt">continuous neural flow</h2>
+        <label class="slider">learning rate η <b id="v-sat-lr">0.18</b>
+          <input type="range" id="s-sat-lr" min="5" max="50" step="1" value="18">
+        </label>
+        <label class="slider">thermal noise ξ <b id="v-sat-noise">0.04</b>
+          <input type="range" id="s-sat-noise" min="0" max="15" step="1" value="4">
+        </label>
+        <label class="slider">integrality snap λ <b id="v-sat-lam">0.08</b>
+          <input type="range" id="s-sat-lam" min="0" max="30" step="2" value="8">
+        </label>
+
+        <div class="sat-btn-row">
+          <button type="button" id="btn-sat-run" class="btn-solve">▶ run flow</button>
+          <button type="button" id="btn-sat-step">step</button>
+          <button type="button" id="btn-sat-reset">randomize</button>
+        </div>
+
+        <div id="sat-status" class="sat-status relaxing">initializing neural state…</div>
+
+        <h2 class="mt">continuous boolean energy</h2>
+        <div class="def-info" style="font-size:11.5px; line-height: 1.5; color: var(--ink-dim); margin-top: 4px;">
+          For clause <code style="color:#fff">C_j = l₁ ∨ l₂ ∨ l₃</code>, the continuous violation energy is:
+          <div
+            style="font-family:var(--mono); background:rgba(0,0,0,.25); border:1px solid var(--line); padding:6px 8px; border-radius:6px; margin:6px 0; color:#a5ffc9;">
+            E_j(x) = ∏_{l ∈ C_j} (1 - l)
+          </div>
+          <code style="color:#fff">E(x) = Σ E_j(x)</code>. All clauses satisfied ⟺ <b style="color:#7bf5b0">E(x) =
+            0.00</b>.
+        </div>
+      </section>
+
+      <!-- Center: Factor Graph & Energy Timeline -->
+      <section class="card stage-card">
+        <div class="stage-head">
+          <div>
+            <div id="sat-name" class="cname">3-SAT Neural Factor Graph</div>
+            <div id="sat-desc" class="cdesc">continuous neural relaxation solving boolean satisfiability</div>
+          </div>
+          <div class="out-tabs" style="align-items:center;">
+            <span id="sat-step-count"
+              style="font-family:var(--mono); font-size:11.5px; color:var(--ink-dim); background:rgba(255,255,255,.1); padding:4px 8px; border-radius:6px;">step
+              0</span>
+          </div>
+        </div>
+
+        <div class="chart-block">
+          <div class="chart-head"><span>energy relaxation timeline</span><span class="dim">E(t) = Σ ∏(1 - l_k) →
+              0.00</span></div>
+          <canvas id="sat-curve" height="120"></canvas>
+        </div>
+
+        <div class="sat-stage">
+          <div class="chart-head stage-legend" style="padding:6px 16px 2px;">
+            <span>neural bipartite factor graph</span>
+            <span class="dim">variables x_i (left) → clause units C_j (right) · glowing green = satisfied</span>
+          </div>
+          <canvas id="sat-canvas" height="370"></canvas>
+        </div>
+
+        <div class="formula">
+          <div><span class="k">cnf</span> <code id="sat-f-cnf">—</code></div>
+          <div><span class="k">energy</span> <code id="sat-f-energy">E(x) = Σ ∏(1 - l_k)</code></div>
+        </div>
+      </section>
+
+      <!-- Right: Variables & Clauses Inspector -->
+      <section class="card">
+        <h2>variable activations <span class="hint">(continuous voltage)</span></h2>
+        <div id="sat-vars-list" class="var-slider-list"></div>
+        <div class="row">
+          <button id="btn-sat-all-zero" type="button">all 0</button>
+          <button id="btn-sat-all-half" type="button">all 0.5</button>
+          <button id="btn-sat-all-one" type="button">all 1</button>
+        </div>
+
+        <h2 class="mt">master energy & model</h2>
+        <div id="sat-eval" class="z" style="font-size: 26px;">E = 0.00</div>
+        <div class="meter">
+          <div id="sat-efill"></div>
+          <div class="zero"></div>
+        </div>
+        <div id="sat-ebadge" class="badge">checking…</div>
+
+        <h2 class="mt">clause resolution <span class="hint" id="sat-clause-count">(0/0 sat)</span></h2>
+        <div id="sat-clauses-box" class="sat-clauses-box"></div>
+      </section>
+    </main>
+  </div><!-- /view-sat -->
 
   <footer>neural circuits · live prototype · <span id="foot-info">—</span></footer>
 
