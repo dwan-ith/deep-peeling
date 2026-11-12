@@ -20,7 +20,7 @@ from typing import Any, Callable, Dict, Iterator, List, Optional
 
 import torch
 
-from neural_circuits.core.benchmarks import ALL_PROBLEMS
+from neural_circuits.core.benchmarks import ALL_PROBLEMS, resolve_key
 from neural_circuits.core.circuit import LinearPerceptron, StandardMLP
 from neural_circuits.neurons.polynomial import (
     get_multilinear_subsets,
@@ -29,6 +29,16 @@ from neural_circuits.neurons.polynomial import (
 from neural_circuits.verification.z3_verifier import Z3_AVAILABLE
 
 MAX_INPUTS = 10  # 2^10 = 1024 truth-table rows; larger problems use the CEGIS driver
+MAX_ROWS = 1 << MAX_INPUTS
+# A polynomial unit over n inputs needs sum_k C(n, k) monomials, so the dense
+# monomial matrix is (2**n) x (2**n - 1).  Beyond 12 inputs that is tens of
+# gigabytes, so such problems are offered by the CLI but not by the live
+# studio -- the CEGIS driver is the right tool for them.
+MAX_STUDIO_INPUTS = 12
+
+
+def _is_studio_sizable(problem: Dict[str, Any]) -> bool:
+    return problem["n_inputs"] <= MAX_STUDIO_INPUTS
 
 
 def list_problems() -> List[Dict[str, Any]]:
@@ -45,6 +55,12 @@ def list_problems() -> List[Dict[str, Any]]:
             "input_names": p["input_names"],
             "output_names": p["output_names"],
             "min_degree": p.get("min_poly_degree", p["n_inputs"]),
+            "available": _is_studio_sizable(p),
+            "unavailable_reason": (
+                "" if _is_studio_sizable(p)
+                else f"{p['n_inputs']} inputs need a {2 ** p['n_inputs']}-row truth table; "
+                     "use the CLI or the CEGIS driver instead"
+            ),
         })
     return out
 
@@ -81,9 +97,17 @@ def prepare(payload: Dict[str, Any]) -> Dict[str, Any]:
 
     problem_key = payload.get("problem")
     if problem_key:
+        problem_key = resolve_key(problem_key)
         if problem_key not in ALL_PROBLEMS:
             raise KeyError(problem_key)
         prob = ALL_PROBLEMS[problem_key]()
+        if not _is_studio_sizable(prob):
+            raise ValueError(
+                f"{prob['name']} has {prob['n_inputs']} inputs, which needs a "
+                f"{2 ** prob['n_inputs']}-row truth table. Use the CLI "
+                f"(`python -m neural_circuits.cli train -p {problem_key}`) or the "
+                f"CEGIS driver instead."
+            )
         X, Y = prob["X"], prob["Y"]
         n_in, n_out = prob["n_inputs"], prob["n_outputs"]
         names, onames = prob["input_names"], prob["output_names"]

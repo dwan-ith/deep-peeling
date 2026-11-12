@@ -23,6 +23,22 @@ from neural_circuits.core.live import list_problems, prepare, stream_events, tra
 app = FastAPI(title="Neural Circuits")
 
 
+class NoCacheStaticFiles(StaticFiles):
+    """Static files without caching.
+
+    The studio is a development tool: a stale ``app.js`` silently breaks
+    the UI in ways that look like application bugs.  The server therefore
+    asks the browser to revalidate every asset.
+    """
+
+    async def get_response(self, path, scope):  # type: ignore[override]
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+        return response
+
+
 @app.get("/api/problems")
 def get_problems():
     return list_problems()
@@ -123,12 +139,14 @@ def get_degree(problem: str, epochs: int = 300, seeds: int = 1):
 
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 if os.path.exists(static_dir):
-    app.mount("/static", StaticFiles(directory=static_dir), name="static")
+    app.mount("/static", NoCacheStaticFiles(directory=static_dir), name="static")
 
 
 @app.get("/")
 def read_root():
     index_file = os.path.join(static_dir, "index.html")
     if os.path.exists(index_file):
-        return FileResponse(index_file)
+        response = FileResponse(index_file)
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        return response
     return {"message": "Neural Circuits — static index.html missing."}

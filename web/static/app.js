@@ -1,5 +1,5 @@
 /* neural circuits — live: define -> train from random weights -> inspect discovery */
-let problems = [], selKey = 'xor', customOpen = false;
+let problems = [], selKey = 'xor2', customOpen = false;
 let cur = null, outIdx = 0, sig = {};
 let autoDegree = true;
 
@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initSatSolver();
   await loadProblems();
   renderChips();
-  selectBuiltin('xor', true);   // auto-train XOR so the page demonstrates the loop
+  selectBuiltin('xor2', true);   // auto-train XOR so the page demonstrates the loop
 });
 
 
@@ -31,7 +31,14 @@ function renderChips() {
     const b = document.createElement('button');
     b.className = 'chip' + (!customOpen && selKey === p.key ? ' on' : '');
     b.innerHTML = `${p.name}<small>${p.n_inputs}→${p.n_outputs}</small>`;
-    b.onclick = () => selectBuiltin(p.key, true);
+    if (p.available === false) {
+      b.disabled = true;
+      b.title = p.unavailable_reason || 'too large for the live studio';
+      b.style.opacity = '.4';
+      b.style.cursor = 'not-allowed';
+    } else {
+      b.onclick = () => selectBuiltin(p.key, true);
+    }
     nav.appendChild(b);
   });
   const c = document.createElement('button');
