@@ -18,6 +18,8 @@ import threading
 import time
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
+_TRAINING_SEMAPHORE = threading.Semaphore(2)  # at most two concurrent training streams
+
 import torch
 
 from neural_circuits.core.benchmarks import ALL_PROBLEMS, resolve_key
@@ -288,9 +290,14 @@ def train_job(payload: Dict[str, Any]) -> Dict[str, Any]:
     return _finalize(D, outputs_res, baselines, (time.time() - t0) * 1000)
 
 
+HEARTBEAT_INTERVAL = 10.0  # seconds between keep-alives so the client never stalls
+IDLE_TIMEOUT = 180.0       # abandon a stream that has produced nothing for this long
+
+
 def stream_events(D: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
     """
     Live event stream for one prepared job. Events:
+      heartbeat {n}                               (send immediately, then every HEARTBEAT_INTERVAL sec)
       start {meta..., outputs: skeleton, truth_table}
       prog  {out, epoch, epochs, loss, accuracy, active, weights, bias}
       out   {index, output: discretized snapshot}
@@ -299,6 +306,9 @@ def stream_events(D: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
     Training runs in a worker thread; snapshots flow through a queue.
     """
     q: "queue.Queue" = queue.Queue()
+
+    # immediate sentinel so the client sees the first byte at once
+    yield {"t": "heartbeat", "n": 0}
 
     yield {
         "t": "start",
@@ -312,6 +322,9 @@ def stream_events(D: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
     }
 
     def run():
+        if not _TRAINING_SEMAPHORE.acquire(timeout=1.0):
+            q.put(("error", "another training is running; try again in a moment"))
+            return
         try:
             t0 = time.time()
             outputs_res = _train_outputs(
@@ -324,11 +337,27 @@ def stream_events(D: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
             q.put(("done", _finalize(D, outputs_res, baselines, (time.time() - t0) * 1000)))
         except Exception as e:  # noqa: BLE001 - must surface to the stream
             q.put(("error", str(e)))
+        finally:
+            _TRAINING_SEMAPHORE.release()
 
     threading.Thread(target=run, daemon=True).start()
 
+    # ``q.get`` blocks forever on a hung worker; instead poll on a short
+    # cadence so we can interleave heartbeats and enforce a hard timeout.
+    last_event = time.time()
+    heartbeat_n = 0
     while True:
-        msg = q.get()
+        try:
+            msg = q.get(timeout=1.0)
+            last_event = time.time()
+        except queue.Empty:
+            if time.time() - last_event > IDLE_TIMEOUT:
+                yield {"t": "error", "message": "training timed out or client disconnected"}
+                return
+            heartbeat_n += 1
+            if heartbeat_n % 2 == 0:  # emit a keep-alive every ~2 seconds of silence
+                yield {"t": "heartbeat", "n": heartbeat_n}
+            continue
         kind = msg[0]
         if kind == "prog":
             _, j, ep, info = msg

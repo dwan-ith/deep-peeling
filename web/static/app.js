@@ -6,14 +6,29 @@ let autoDegree = true;
 const $ = id => document.getElementById(id);
 const activeObj = () => (cur.n_outputs > 1 && cur.outputs) ? cur.outputs[outIdx] : cur.outputs[0];
 
-document.addEventListener('DOMContentLoaded', async () => {
+// Boot callback: must run exactly once.  Some browser builds fire
+// DOMContentLoaded before this script is parsed, so we trigger via
+// readyState too.
+let booted = false;
+const boot = async () => {
+  if (booted) return;
+  booted = true;
+  await start_boot();
+};
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot, { once: true });
+} else {
+  boot();
+}
+
+async function start_boot() {
   bindControls();
   initModeNav();
   initSatSolver();
   await loadProblems();
   renderChips();
   selectBuiltin('xor2', true);   // auto-train XOR so the page demonstrates the loop
-});
+}
 
 
 async function loadProblems() {
