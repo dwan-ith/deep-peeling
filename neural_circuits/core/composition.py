@@ -91,6 +91,42 @@ def compose_job(payload: Dict[str, Any]) -> Dict[str, Any]:
         "reduction": reduction.to_dict(),
         "circuit": reduced.summary(),
         "structure": reduced.symbolic(),
+        "graph": _graph_from_circuit(reduced),
         "gates": netlist.summary() if netlist else None,
         "architecture": model.describe(),
+    }
+
+
+def _graph_from_circuit(circuit) -> Dict[str, Any]:
+    """Node/edge graph of the final discrete circuit for the UI."""
+    labels = circuit.signal_labels()
+    nodes = []
+    for idx, neuron in enumerate(circuit.neurons):
+        node = {
+            "name": neuron.name,
+            "op": neuron.op,
+            "modulus": neuron.modulus if neuron.op == "mod" else None,
+            "residue": neuron.residue if neuron.op == "mod" else None,
+            "role": neuron.role,
+            "inputs": list(neuron.inputs),
+            "n_terms": neuron.n_active_terms(),
+            "degree": neuron.degree(),
+            "max_abs_coeff": neuron.max_abs_coeff(),
+            "bias": neuron.bias,
+            "monomials": [
+                {"monomial": list(mon), "weight": w}
+                for mon, w in sorted(neuron.weights.items())
+                if w != 0
+            ],
+        }
+        nodes.append(node)
+    outputs = [
+        {"name": name, "signal": s}
+        for s, name in zip(circuit.outputs, circuit.output_names)
+    ]
+    return {
+        "input_names": list(circuit.input_names),
+        "nodes": nodes,
+        "outputs": outputs,
+        "signal_labels": labels[circuit.n_inputs:],
     }

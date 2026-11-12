@@ -87,6 +87,19 @@ def train_stream(
     return StreamingResponse(gen(), media_type="text/event-stream")
 
 
+@app.post("/api/benchmark")
+def post_benchmark(payload: dict):
+    """Multi-seed comparison across builtin benchmarks for the studio."""
+    try:
+        from neural_circuits.core.webbench import ALL_SUITES, run_web_benchmark
+    except ImportError as e:  # pragma: no cover
+        raise HTTPException(status_code=500, detail=str(e))
+    problems = payload.get("problems")
+    seeds = int(payload.get("seeds", 2))
+    epochs = max(50, min(800, int(payload.get("epochs", 250))))
+    return run_web_benchmark(problems, seeds=seeds, epochs=epochs)
+
+
 @app.post("/api/compose")
 def post_compose(payload: dict):
     """Learn a compositional circuit and return the verified result."""
