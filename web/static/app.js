@@ -16,7 +16,6 @@ const boot = async () => {
   booted = true;
   await start_boot();
 };
-window.addEventListener('resize', () => { if (cur) draw(); });
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', boot, { once: true });
 } else {
