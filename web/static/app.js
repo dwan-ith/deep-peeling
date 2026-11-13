@@ -16,6 +16,7 @@ const boot = async () => {
   booted = true;
   await start_boot();
 };
+window.addEventListener('resize', () => { if (cur) draw(); });
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', boot, { once: true });
 } else {
@@ -494,20 +495,6 @@ function prod(m) {
   return v;
 }
 
-function wire(x, pts, live) {
-  x.beginPath();
-  x.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]);
-  x.strokeStyle = live ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.16)';
-  x.lineWidth = 1.4;
-  x.stroke();
-}
-
-function dot(x, cx, cy, r) {
-  x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
-  x.fillStyle = 'rgba(255,255,255,.75)'; x.fill();
-}
-
 function andGate(x, left, cy, w, h, fired) {
   const r = h / 2;
   x.beginPath();
@@ -565,51 +552,56 @@ function draw() {
   const sumTop = cy - sumH / 2;
   const sumInY = k => sumTop + (k + 1) * sumH / (m + 1);
 
-  /* input rails with taps, input → product gates */
-  const conns = [];
-  ms.forEach((mo, j) => mo.subset.forEach(idx => conns.push({ idx, j, y: moY[j] })));
-  const K = conns.length;
-  const tapSpan = xGate - (xIn + rIn) - 26;
-  conns.forEach((c, k) => {
-    c.tx = (xIn + rIn + 12) + (K > 1 ? k * tapSpan / (K - 1) : tapSpan / 2);
-  });
-  const maxTap = {};
-  conns.forEach(c => maxTap[c.idx] = Math.max(maxTap[c.idx] ?? 0, c.tx));
-  const tapR = Math.max(1.4, Math.min(2.4, (tapSpan / Math.max(K - 1, 1)) * .45));
+  /* input → gate: direct bezier wires.
+     No tap dots, no overlapping rails — every input wire runs in its own lane. */
+  const gateLaneY = (j, k, count) =>
+    moY[j] + (count === 1 ? 0 : (k - (count - 1) / 2) * Math.min(gateH - 4, 22) / (count - 1));
 
-  /* short carrier rail per input, only as far right as its last tap */
+  const wiresByInput = {};   // input index -> list of {j, k, y}
+  ms.forEach((mo, j) => {
+    mo.subset.forEach((idx, k) => {
+      (wiresByInput[idx] ||= []).push({ j, k, y: gateLaneY(j, k, mo.subset.length) });
+    });
+  });
+
   cur.input_names.forEach((nm, i) => {
     const on = !!sig[nm];
-    if (maxTap[i] !== undefined) wire(x, [[xIn + rIn - 1, inY[i]], [maxTap[i], inY[i]]], on);
-    else wire(x, [[xIn + rIn - 1, inY[i]], [xIn + rIn + 16, inY[i]]], false);
+    const list = wiresByInput[i];
+    if (!list) return;
+    list.forEach(({ j, k, y }) => {
+      const x1 = xIn + rIn - 1, y1 = inY[i];
+      const x2 = xGate, y2 = y;
+      const cx = (x1 + x2) / 2;
+      x.beginPath();
+      x.moveTo(x1, y1);
+      x.bezierCurveTo(cx, y1, cx, y2, x2, y2);
+      x.strokeStyle = on ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.16)';
+      x.lineWidth = 1.4;
+      x.stroke();
+    });
   });
 
-  /* vertical drop from each input's tap, into the gate's LEFT EDGE at its
-     own offset — no two wires into the same gate ever touch at the same y */
-  conns.forEach(c => {
-    const nm = cur.input_names[c.idx];
-    const on = !!sig[nm];
-    const gateWithInputs = ms[c.j].subset.length;
-    const gateInputIdx = ms[c.j].subset.indexOf(c.idx);
-    const spread = Math.min(gateH - 4, 24);
-    const yGate = gateWithInputs > 1
-      ? moY[c.j] + (gateInputIdx - (gateWithInputs - 1) / 2) * (spread / (gateWithInputs - 1))
-      : moY[c.j];
-    wire(x, [[c.tx, inY[c.idx]], [c.tx, yGate], [xGate + 2, yGate]], on);
-    dot(x, c.tx, inY[c.idx], tapR);
-  });
-
-  /* product gates → threshold */
-  const t2span = xSum - (xGate + gwMax) - 34;
+  /* gates → threshold: direct bezier wires too — each gate enters its lane of Σ */
+  const gateOutX = j => xGate + gws[j];
   ms.forEach((mo, j) => {
-    const gr = xGate + gws[j];
-    const t2 = (xGate + gwMax + 14) + (m > 1 ? j * t2span / (m - 1) : t2span / 2);
-    wire(x, [[gr - 1, moY[j]], [t2, moY[j]], [t2, sumInY(j)], [xSum - 1, sumInY(j)]], prod(mo) === 1);
+    const gr = gateOutX(j);
+    const yIn = sumInY(j);
+    const x1 = gr - 1, x2 = xSum - 1;
+    const cx = (x1 + x2) / 2;
+    x.beginPath();
+    x.moveTo(x1, moY[j]);
+    x.bezierCurveTo(cx, moY[j], cx, yIn, x2, yIn);
+    x.strokeStyle = prod(mo) === 1 ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.16)';
+    x.lineWidth = 1.4;
+    x.stroke();
   });
 
   /* threshold → output */
   const z = zOf(o);
-  wire(x, [[xSum + sumW, cy], [xOut - rOut, cy]], z > 0);
+  const tIn = cy;
+  x.beginPath(); x.moveTo(xSum + sumW, tIn); x.lineTo(xOut - rOut, tIn);
+  x.strokeStyle = z > 0 ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.16)';
+  x.lineWidth = 1.4; x.stroke();
 
   /* input nodes */
   cur.input_names.forEach((nm, i) => {
