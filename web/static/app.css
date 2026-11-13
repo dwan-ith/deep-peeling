@@ -358,6 +358,14 @@ footer {
   color: #ffd7d7
 }
 
+.status.partial {
+  background: rgba(255, 209, 102, .18);
+  border: 1px solid rgba(255, 209, 102, .35);
+  border-radius: 10px;
+  padding: .25rem .5rem;
+  color: #ffd166
+}
+
 .status.ok b {
   color: #fff
 }
@@ -420,6 +428,25 @@ footer {
   background: #fff;
   color: var(--on-white);
   font-weight: 700
+}
+
+.out-tabs button.bad {
+  border-color: rgba(255, 209, 102, .55);
+  color: #ffd166
+}
+
+.out-tabs button.on.bad {
+  background: #ffd166;
+  border-color: #ffd166;
+  color: #3a2f05
+}
+
+.out.out-bad {
+  border-color: rgba(255, 209, 102, .55)
+}
+
+.out.out-bad b {
+  color: #ffd166
 }
 
 .chart-block {

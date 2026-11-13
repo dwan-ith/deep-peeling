@@ -2,6 +2,7 @@
 let problems = [], selKey = 'xor2', customOpen = false;
 let cur = null, outIdx = 0, sig = {};
 let autoDegree = true;
+let completedOuts = new Set();   // outputs that finished training & discretization
 
 const $ = id => document.getElementById(id);
 const activeObj = () => (cur.n_outputs > 1 && cur.outputs) ? cur.outputs[outIdx] : cur.outputs[0];
@@ -212,6 +213,7 @@ function onStream(ev) {
   if (m.t === 'start') {
     cur = m; outIdx = 0;
     sig = {}; cur.input_names.forEach(n => sig[n] = 0);
+    completedOuts = new Set();
     $('cname').textContent = cur.name;
     $('cdesc').textContent = cur.description;
     $('foot-info').textContent = `${cur.name} · deg ${cur.degree} · seed ${cur.seed}`;
@@ -240,16 +242,26 @@ function onStream(ev) {
       evalAll(); drawCurve(); draw();
     }
   } else if (m.t === 'out') {
+    completedOuts.add(m.index);
     cur.outputs[m.index] = m.output;
+    buildOutTabs();
     if (m.index === outIdx) { updateFormula(); evalAll(); drawCurve(); draw(); }
   } else if (m.t === 'done') {
     cur = m.result;
+    completedOuts = new Set(cur.outputs ? cur.outputs.map((_, i) => i) : []);
     render();
     const o = activeObj();
     const kept = o.monomials.filter(x => x.active).length;
-    st.className = 'status ok';
-    st.innerHTML = `<b>${cur.accuracy}% exact</b> · seed ${cur.seed} · ${kept}/${o.monomials.length} terms kept by L1 · ` +
-      `${cur.verify_mode} ✓ · ${cur.train_ms} ms`;
+    const total = cur.outputs.length;
+    const verifiedOuts = cur.outputs.filter(x => x.verified).length;
+    const failing = cur.outputs.filter(x => !x.verified).map(x => x.name);
+    if (cur.verified) {
+      st.className = 'status ok';
+      st.innerHTML = `<b>${total}/${total} outputs verified exactly</b> · seed ${cur.seed} · ${cur.verify_mode} ✓ · ${cur.train_ms} ms`;
+    } else {
+      st.className = 'status partial';
+      st.innerHTML = `<b>${verifiedOuts}/${total} outputs verified exactly</b> · not exact: ${failing.join(', ')} · seed ${cur.seed} · ${cur.train_ms} ms`;
+    }
     $('foot-info').textContent =
       `${cur.name} · deg ${cur.degree} · ${cur.epochs} epochs · l1 ${cur.l1} · seed ${cur.seed}`;
     if (es) { es.close(); es = null; }
@@ -266,8 +278,13 @@ function onStream(ev) {
 function buildOutTabs() {
   const tabs = $('out-tabs'); tabs.innerHTML = '';
   if (cur.n_outputs > 1) cur.outputs.forEach((o, i) => {
+    const done = completedOuts.has(i);
     const b = document.createElement('button');
-    b.textContent = o.name; b.className = i === outIdx ? 'on' : '';
+    b.textContent = `${o.name}${done ? (o.verified ? ' ✓' : ' ✗') : ''}`;
+    b.className = (i === outIdx ? 'on' : '') + (done && !o.verified ? ' bad' : '');
+    b.title = !done
+      ? `${o.name} still training…`
+      : (o.verified ? `${o.name} verified exactly` : `${o.name} NOT exact — trained function differs from spec somewhere`);
     b.onclick = () => { outIdx = i; render(); };
     tabs.appendChild(b);
   });
@@ -297,8 +314,9 @@ function buildInputs() {
 
 function buildOuts() {
   const el = $('outs'); el.innerHTML = '';
-  if (cur.n_outputs > 1) cur.outputs.forEach(o => {
-    el.innerHTML += `<div class="out" id="out-${o.name}"><b>${o.name}</b><i>0</i></div>`;
+  if (cur.n_outputs > 1) cur.outputs.forEach((o, i) => {
+    const done = completedOuts.has(i);
+    el.innerHTML += `<div class="out${done && !o.verified ? ' out-bad' : ''}" id="out-${o.name}"><b>${o.name}${done && !o.verified ? ' ✗' : ''}</b><i>0</i></div>`;
   });
   else el.innerHTML = `<div class="out" id="out-single"><b>${cur.output_names[0]}</b><i>0</i></div>`;
 }
@@ -316,7 +334,9 @@ function updateFormula() {
   $('f-poly').textContent = o.symbolic_expr;
   $('f-ring').textContent = o.boolean_ring;
   const kept = o.monomials.filter(m => m.active).length;
-  $('f-sparse').textContent = `${kept} / ${o.monomials.length} monomials active (${o.history.active.at(-1)} live during training)${hiddenNote()}`;
+  const doneOut = completedOuts.has(outIdx);
+  const verdict = !doneOut ? 'still training…' : (o.verified ? 'verified exactly' : 'NOT EXACT');
+  $('f-sparse').textContent = `${kept} / ${o.monomials.length} monomials active (${o.history.active.at(-1)} live during training)${hiddenNote()} · ${verdict}`;
 }
 
 function buildTT() {
@@ -537,7 +557,7 @@ function draw() {
 
   const xGate = Math.max(xIn + rIn + 78, W * 0.26);
   x.font = '600 10px JetBrains Mono';
-  const gwCap = Math.max(56, xSum - xGate - 90);
+  const gwCap = Math.max(56, xSum - xGate - 24);
   const gws = ms.map(mo => Math.min(Math.max(56, x.measureText(mo.name).width + 26), gwCap));
   const gwMax = m ? Math.max(...gws) : 0;
 
@@ -596,10 +616,11 @@ function draw() {
   ms.forEach((mo, j) => {
     const fired = prod(mo) === 1, gw = gws[j], gy = moY[j];
     andGate(x, xGate, gy, gw, gateH, fired);
-    x.font = '600 10px JetBrains Mono';
+    const label = mo.name.replace(/\*/g, '·');
+    x.font = label.length > 14 ? '600 8.5px JetBrains Mono' : '600 10px JetBrains Mono';
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillStyle = fired ? '#2e3f9e' : 'rgba(255,255,255,.88)';
-    x.fillText(truncate(x, mo.name, gw - gateH / 2 - 12), xGate + (gw - gateH / 2) / 2, gy + .5);
+    x.fillText(truncate(x, label, gw - gateH / 2 - 8), xGate + (gw - gateH / 2) / 2, gy + .5);
     x.font = '8.5px JetBrains Mono'; x.textAlign = 'left';
     x.fillStyle = 'rgba(255,255,255,.6)';
     x.fillText((mo.weight > 0 ? '+' : '') + (+mo.weight).toFixed(2), xGate + gw + 8, gy - gateH / 2 - 5);
