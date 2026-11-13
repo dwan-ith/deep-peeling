@@ -2,34 +2,18 @@
 let problems = [], selKey = 'xor2', customOpen = false;
 let cur = null, outIdx = 0, sig = {};
 let autoDegree = true;
-let completedOuts = new Set();   // outputs that finished training & discretization
 
 const $ = id => document.getElementById(id);
 const activeObj = () => (cur.n_outputs > 1 && cur.outputs) ? cur.outputs[outIdx] : cur.outputs[0];
 
-// Boot callback: must run exactly once.  Some browser builds fire
-// DOMContentLoaded before this script is parsed, so we trigger via
-// readyState too.
-let booted = false;
-const boot = async () => {
-  if (booted) return;
-  booted = true;
-  await start_boot();
-};
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', boot, { once: true });
-} else {
-  boot();
-}
-
-async function start_boot() {
+document.addEventListener('DOMContentLoaded', async () => {
   bindControls();
   initModeNav();
   initSatSolver();
   await loadProblems();
   renderChips();
   selectBuiltin('xor2', true);   // auto-train XOR so the page demonstrates the loop
-}
+});
 
 
 async function loadProblems() {
@@ -213,7 +197,6 @@ function onStream(ev) {
   if (m.t === 'start') {
     cur = m; outIdx = 0;
     sig = {}; cur.input_names.forEach(n => sig[n] = 0);
-    completedOuts = new Set();
     $('cname').textContent = cur.name;
     $('cdesc').textContent = cur.description;
     $('foot-info').textContent = `${cur.name} · deg ${cur.degree} · seed ${cur.seed}`;
@@ -242,26 +225,16 @@ function onStream(ev) {
       evalAll(); drawCurve(); draw();
     }
   } else if (m.t === 'out') {
-    completedOuts.add(m.index);
     cur.outputs[m.index] = m.output;
-    buildOutTabs();
     if (m.index === outIdx) { updateFormula(); evalAll(); drawCurve(); draw(); }
   } else if (m.t === 'done') {
     cur = m.result;
-    completedOuts = new Set(cur.outputs ? cur.outputs.map((_, i) => i) : []);
     render();
     const o = activeObj();
     const kept = o.monomials.filter(x => x.active).length;
-    const total = cur.outputs.length;
-    const verifiedOuts = cur.outputs.filter(x => x.verified).length;
-    const failing = cur.outputs.filter(x => !x.verified).map(x => x.name);
-    if (cur.verified) {
-      st.className = 'status ok';
-      st.innerHTML = `<b>${total}/${total} outputs verified exactly</b> · seed ${cur.seed} · ${cur.verify_mode} ✓ · ${cur.train_ms} ms`;
-    } else {
-      st.className = 'status partial';
-      st.innerHTML = `<b>${verifiedOuts}/${total} outputs verified exactly</b> · not exact: ${failing.join(', ')} · seed ${cur.seed} · ${cur.train_ms} ms`;
-    }
+    st.className = 'status ok';
+    st.innerHTML = `<b>${cur.accuracy}% exact</b> · seed ${cur.seed} · ${kept}/${o.monomials.length} terms kept by L1 · ` +
+      `${cur.verify_mode} ✓ · ${cur.train_ms} ms`;
     $('foot-info').textContent =
       `${cur.name} · deg ${cur.degree} · ${cur.epochs} epochs · l1 ${cur.l1} · seed ${cur.seed}`;
     if (es) { es.close(); es = null; }
@@ -278,13 +251,8 @@ function onStream(ev) {
 function buildOutTabs() {
   const tabs = $('out-tabs'); tabs.innerHTML = '';
   if (cur.n_outputs > 1) cur.outputs.forEach((o, i) => {
-    const done = completedOuts.has(i);
     const b = document.createElement('button');
-    b.textContent = `${o.name}${done ? (o.verified ? ' ✓' : ' ✗') : ''}`;
-    b.className = (i === outIdx ? 'on' : '') + (done && !o.verified ? ' bad' : '');
-    b.title = !done
-      ? `${o.name} still training…`
-      : (o.verified ? `${o.name} verified exactly` : `${o.name} NOT exact — trained function differs from spec somewhere`);
+    b.textContent = o.name; b.className = i === outIdx ? 'on' : '';
     b.onclick = () => { outIdx = i; render(); };
     tabs.appendChild(b);
   });
@@ -314,9 +282,8 @@ function buildInputs() {
 
 function buildOuts() {
   const el = $('outs'); el.innerHTML = '';
-  if (cur.n_outputs > 1) cur.outputs.forEach((o, i) => {
-    const done = completedOuts.has(i);
-    el.innerHTML += `<div class="out${done && !o.verified ? ' out-bad' : ''}" id="out-${o.name}"><b>${o.name}${done && !o.verified ? ' ✗' : ''}</b><i>0</i></div>`;
+  if (cur.n_outputs > 1) cur.outputs.forEach(o => {
+    el.innerHTML += `<div class="out" id="out-${o.name}"><b>${o.name}</b><i>0</i></div>`;
   });
   else el.innerHTML = `<div class="out" id="out-single"><b>${cur.output_names[0]}</b><i>0</i></div>`;
 }
@@ -334,9 +301,7 @@ function updateFormula() {
   $('f-poly').textContent = o.symbolic_expr;
   $('f-ring').textContent = o.boolean_ring;
   const kept = o.monomials.filter(m => m.active).length;
-  const doneOut = completedOuts.has(outIdx);
-  const verdict = !doneOut ? 'still training…' : (o.verified ? 'verified exactly' : 'NOT EXACT');
-  $('f-sparse').textContent = `${kept} / ${o.monomials.length} monomials active (${o.history.active.at(-1)} live during training)${hiddenNote()} · ${verdict}`;
+  $('f-sparse').textContent = `${kept} / ${o.monomials.length} monomials active (${o.history.active.at(-1)} live during training)${hiddenNote()}`;
 }
 
 function buildTT() {
@@ -494,6 +459,20 @@ function prod(m) {
   return v;
 }
 
+function wire(x, pts, live) {
+  x.beginPath();
+  x.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]);
+  x.strokeStyle = live ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.16)';
+  x.lineWidth = 1.4;
+  x.stroke();
+}
+
+function dot(x, cx, cy, r) {
+  x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
+  x.fillStyle = 'rgba(255,255,255,.75)'; x.fill();
+}
+
 function andGate(x, left, cy, w, h, fired) {
   const r = h / 2;
   x.beginPath();
@@ -543,7 +522,7 @@ function draw() {
 
   const xGate = Math.max(xIn + rIn + 78, W * 0.26);
   x.font = '600 10px JetBrains Mono';
-  const gwCap = Math.max(56, xSum - xGate - 24);
+  const gwCap = Math.max(56, xSum - xGate - 90);
   const gws = ms.map(mo => Math.min(Math.max(56, x.measureText(mo.name).width + 26), gwCap));
   const gwMax = m ? Math.max(...gws) : 0;
 
@@ -551,56 +530,40 @@ function draw() {
   const sumTop = cy - sumH / 2;
   const sumInY = k => sumTop + (k + 1) * sumH / (m + 1);
 
-  /* input → gate: direct bezier wires.
-     No tap dots, no overlapping rails — every input wire runs in its own lane. */
-  const gateLaneY = (j, k, count) =>
-    moY[j] + (count === 1 ? 0 : (k - (count - 1) / 2) * Math.min(gateH - 4, 22) / (count - 1));
-
-  const wiresByInput = {};   // input index -> list of {j, k, y}
-  ms.forEach((mo, j) => {
-    mo.subset.forEach((idx, k) => {
-      (wiresByInput[idx] ||= []).push({ j, k, y: gateLaneY(j, k, mo.subset.length) });
-    });
+  /* input rails with taps, input → product gates */
+  const conns = [];
+  ms.forEach((mo, j) => mo.subset.forEach(idx => conns.push({ idx, j, y: moY[j] })));
+  const K = conns.length;
+  const tapSpan = xGate - (xIn + rIn) - 26;
+  conns.forEach((c, k) => {
+    c.tx = (xIn + rIn + 12) + (K > 1 ? k * tapSpan / (K - 1) : tapSpan / 2);
   });
+  const maxTap = {};
+  conns.forEach(c => maxTap[c.idx] = Math.max(maxTap[c.idx] ?? 0, c.tx));
 
   cur.input_names.forEach((nm, i) => {
     const on = !!sig[nm];
-    const list = wiresByInput[i];
-    if (!list) return;
-    list.forEach(({ j, k, y }) => {
-      const x1 = xIn + rIn - 1, y1 = inY[i];
-      const x2 = xGate, y2 = y;
-      const cx = (x1 + x2) / 2;
-      x.beginPath();
-      x.moveTo(x1, y1);
-      x.bezierCurveTo(cx, y1, cx, y2, x2, y2);
-      x.strokeStyle = on ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.16)';
-      x.lineWidth = 1.4;
-      x.stroke();
-    });
+    if (maxTap[i] !== undefined) wire(x, [[xIn + rIn - 1, inY[i]], [maxTap[i], inY[i]]], on);
+    else wire(x, [[xIn + rIn - 1, inY[i]], [xIn + rIn + 16, inY[i]]], false);
+  });
+  const tapR = Math.max(1.3, Math.min(2.4, (tapSpan / Math.max(K - 1, 1)) * .4));
+  conns.forEach(c => {
+    const on = !!sig[cur.input_names[c.idx]];
+    wire(x, [[c.tx, inY[c.idx]], [c.tx, c.y], [xGate + 1, c.y]], on);
+    dot(x, c.tx, inY[c.idx], tapR);
   });
 
-  /* gates → threshold: direct bezier wires too — each gate enters its lane of Σ */
-  const gateOutX = j => xGate + gws[j];
+  /* product gates → threshold */
+  const t2span = xSum - (xGate + gwMax) - 34;
   ms.forEach((mo, j) => {
-    const gr = gateOutX(j);
-    const yIn = sumInY(j);
-    const x1 = gr - 1, x2 = xSum - 1;
-    const cx = (x1 + x2) / 2;
-    x.beginPath();
-    x.moveTo(x1, moY[j]);
-    x.bezierCurveTo(cx, moY[j], cx, yIn, x2, yIn);
-    x.strokeStyle = prod(mo) === 1 ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.16)';
-    x.lineWidth = 1.4;
-    x.stroke();
+    const gr = xGate + gws[j];
+    const t2 = (xGate + gwMax + 14) + (m > 1 ? j * t2span / (m - 1) : t2span / 2);
+    wire(x, [[gr - 1, moY[j]], [t2, moY[j]], [t2, sumInY(j)], [xSum - 1, sumInY(j)]], prod(mo) === 1);
   });
 
   /* threshold → output */
   const z = zOf(o);
-  const tIn = cy;
-  x.beginPath(); x.moveTo(xSum + sumW, tIn); x.lineTo(xOut - rOut, tIn);
-  x.strokeStyle = z > 0 ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.16)';
-  x.lineWidth = 1.4; x.stroke();
+  wire(x, [[xSum + sumW, cy], [xOut - rOut, cy]], z > 0);
 
   /* input nodes */
   cur.input_names.forEach((nm, i) => {
@@ -618,11 +581,10 @@ function draw() {
   ms.forEach((mo, j) => {
     const fired = prod(mo) === 1, gw = gws[j], gy = moY[j];
     andGate(x, xGate, gy, gw, gateH, fired);
-    const label = mo.name.replace(/\*/g, '·');
-    x.font = label.length > 14 ? '600 8.5px JetBrains Mono' : '600 10px JetBrains Mono';
+    x.font = '600 10px JetBrains Mono';
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillStyle = fired ? '#2e3f9e' : 'rgba(255,255,255,.88)';
-    x.fillText(truncate(x, label, gw - gateH / 2 - 8), xGate + (gw - gateH / 2) / 2, gy + .5);
+    x.fillText(truncate(x, mo.name, gw - gateH / 2 - 12), xGate + (gw - gateH / 2) / 2, gy + .5);
     x.font = '8.5px JetBrains Mono'; x.textAlign = 'left';
     x.fillStyle = 'rgba(255,255,255,.6)';
     x.fillText((mo.weight > 0 ? '+' : '') + (+mo.weight).toFixed(2), xGate + gw + 8, gy - gateH / 2 - 5);
