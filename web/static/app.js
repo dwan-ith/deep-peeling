@@ -503,6 +503,15 @@ function wire(x, pts, live) {
   x.stroke();
 }
 
+function rail(x, a, b, live) {
+  x.beginPath();
+  x.moveTo(a[0], a[1]);
+  x.lineTo(b[0], b[1]);
+  x.strokeStyle = live ? 'rgba(255,255,255,.30)' : 'rgba(255,255,255,.085)';
+  x.lineWidth = 1.6;
+  x.stroke();
+}
+
 function dot(x, cx, cy, r) {
   x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
   x.fillStyle = 'rgba(255,255,255,.75)'; x.fill();
@@ -565,7 +574,7 @@ function draw() {
   const sumTop = cy - sumH / 2;
   const sumInY = k => sumTop + (k + 1) * sumH / (m + 1);
 
-  /* input rails with taps, input → product gates */
+  /* input rails & taps position computation */
   const conns = [];
   ms.forEach((mo, j) => mo.subset.forEach(idx => conns.push({ idx, j, y: moY[j] })));
   const K = conns.length;
@@ -573,19 +582,27 @@ function draw() {
   conns.forEach((c, k) => {
     c.tx = (xIn + rIn + 12) + (K > 1 ? k * tapSpan / (K - 1) : tapSpan / 2);
   });
-  const maxTap = {};
-  conns.forEach(c => maxTap[c.idx] = Math.max(maxTap[c.idx] ?? 0, c.tx));
+  const tapR = Math.max(1.8, Math.min(2.8, (tapSpan / Math.max(K - 1, 1)) * .5));
 
+  /* input rails: full-width, low contrast carrier line for each input */
   cur.input_names.forEach((nm, i) => {
     const on = !!sig[nm];
-    if (maxTap[i] !== undefined) wire(x, [[xIn + rIn - 1, inY[i]], [maxTap[i], inY[i]]], on);
-    else wire(x, [[xIn + rIn - 1, inY[i]], [xIn + rIn + 16, inY[i]]], false);
+    rail(x, [xIn + rIn - 1, inY[i]], [xGate + 2, inY[i]], on);
   });
-  const tapR = Math.max(1.3, Math.min(2.4, (tapSpan / Math.max(K - 1, 1)) * .4));
+
+  /* vertical drop from each input's tap, into the gate's LEFT EDGE at its own
+     offset — no two wires into the same gate ever touch at the same y */
   conns.forEach(c => {
-    const on = !!sig[cur.input_names[c.idx]];
-    wire(x, [[c.tx, inY[c.idx]], [c.tx, c.y], [xGate + 1, c.y]], on);
-    dot(x, c.tx, inY[c.idx], tapR);
+    const nm = cur.input_names[c.idx];
+    const on = !!sig[nm];
+    const gateWithInputs = ms[c.j].subset.length;
+    const gateInputIdx = ms[c.j].subset.indexOf(c.idx);
+    const spread = Math.min(gateH - 4, 24);
+    const yGate = gateWithInputs > 1
+      ? moY[c.j] + (gateInputIdx - (gateWithInputs - 1) / 2) * (spread / (gateWithInputs - 1))
+      : moY[c.j];
+    wire(x, [[c.tx, inY[c.idx]], [c.tx, yGate], [xGate + 2, yGate]], on);
+    dot(x, c.tx, inY[c.idx], Math.max(1.8, tapR));
   });
 
   /* product gates → threshold */
