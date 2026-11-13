@@ -18,7 +18,7 @@ import threading
 import time
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
-_TRAINING_SEMAPHORE = threading.Semaphore(2)  # at most two concurrent training streams
+_TRAINING_SEMAPHORE = threading.Semaphore(2)  # at most two concurrent training streams (protects memory on small machines)
 
 import torch
 
@@ -294,7 +294,11 @@ HEARTBEAT_INTERVAL = 10.0  # seconds between keep-alives so the client never sta
 IDLE_TIMEOUT = 180.0       # abandon a stream that has produced nothing for this long
 
 
-def stream_events(D: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
+class _Cancelled(Exception):
+    """Raised by the training worker when the client closed the stream."""
+
+
+def stream_events(D: Dict[str, Any], cancel: Optional[threading.Event] = None) -> Iterator[Dict[str, Any]]:
     """
     Live event stream for one prepared job. Events:
       heartbeat {n}                               (send immediately, then every HEARTBEAT_INTERVAL sec)
@@ -304,8 +308,20 @@ def stream_events(D: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
       done  {result: full train_job-style dict}
       error {message}
     Training runs in a worker thread; snapshots flow through a queue.
+
+    ``cancel`` is an optional ``threading.Event`` that the caller sets when
+    the client disconnects.  The training worker is asked to stop, the
+    events stop flowing, and the generator returns quietly.  This is how
+    the UI's "cancel & retrain" behaviour terminates work rather than
+    paying for it anyway.
     """
     q: "queue.Queue" = queue.Queue()
+    if cancel is None:
+        cancel = threading.Event()
+    cancelled = cancel
+    if not _TRAINING_SEMAPHORE.acquire(timeout=5.0):
+        yield {"t": "error", "message": "another training is already running; wait a moment or try again"}
+        return
 
     # immediate sentinel so the client sees the first byte at once
     yield {"t": "heartbeat", "n": 0}
@@ -321,60 +337,70 @@ def stream_events(D: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
         "truth_table": _truth_table(D["X"], D["Y"], D["names"], D["onames"], D["n_out"]),
     }
 
+    def _on_sample(j, ep, info):
+        if cancelled.is_set():
+            raise _Cancelled()
+        q.put(("prog", j, ep, info))
+
     def run():
-        if not _TRAINING_SEMAPHORE.acquire(timeout=1.0):
-            q.put(("error", "another training is running; try again in a moment"))
-            return
         try:
             t0 = time.time()
             outputs_res = _train_outputs(
                 D, sample_every=5,
-                on_sample=lambda j, ep, info: q.put(("prog", j, ep, info)),
+                on_sample=_on_sample,
             )
             for j, snap in enumerate(outputs_res):
+                if cancelled.is_set():
+                    raise _Cancelled()
                 q.put(("out", j, snap))
             baselines = _baselines(D["X"], D["Y"], D["n_in"], D["n_out"], D["epochs"])
             q.put(("done", _finalize(D, outputs_res, baselines, (time.time() - t0) * 1000)))
+        except _Cancelled:
+            # client went away — stop quietly
+            pass
         except Exception as e:  # noqa: BLE001 - must surface to the stream
             q.put(("error", str(e)))
-        finally:
-            _TRAINING_SEMAPHORE.release()
 
     threading.Thread(target=run, daemon=True).start()
 
-    # ``q.get`` blocks forever on a hung worker; instead poll on a short
-    # cadence so we can interleave heartbeats and enforce a hard timeout.
-    last_event = time.time()
-    heartbeat_n = 0
-    while True:
-        try:
-            msg = q.get(timeout=1.0)
-            last_event = time.time()
-        except queue.Empty:
-            if time.time() - last_event > IDLE_TIMEOUT:
-                yield {"t": "error", "message": "training timed out or client disconnected"}
+    try:
+        # ``q.get`` blocks forever on a hung worker; instead poll on a short
+        # cadence so we can interleave heartbeats and enforce a hard timeout.
+        last_event = time.time()
+        heartbeat_n = 0
+        while True:
+            if cancelled.is_set():
                 return
-            heartbeat_n += 1
-            if heartbeat_n % 2 == 0:  # emit a keep-alive every ~2 seconds of silence
-                yield {"t": "heartbeat", "n": heartbeat_n}
-            continue
-        kind = msg[0]
-        if kind == "prog":
-            _, j, ep, info = msg
-            yield {
-                "t": "prog", "out": j, "epoch": ep, "epochs": D["epochs"],
-                "loss": round(info["loss"], 4),
-                "accuracy": round(info["accuracy"] * 100, 1),
-                "active": info["active"],
-                "weights": [round(float(w), 4) for w in info["weights"]],
-                "bias": round(info["bias"], 4),
-            }
-        elif kind == "out":
-            _, j, snap = msg
-            yield {"t": "out", "index": j, "output": snap}
-        elif kind == "done":
-            yield {"t": "done", "result": msg[1]}
-            return
-        else:
-            yield {"t": "error", "message": msg[1]}
-            return
+            try:
+                msg = q.get(timeout=1.0)
+                last_event = time.time()
+            except queue.Empty:
+                if time.time() - last_event > IDLE_TIMEOUT:
+                    yield {"t": "error", "message": "training timed out or client disconnected"}
+                    return
+                heartbeat_n += 1
+                if heartbeat_n % 2 == 0:
+                    yield {"t": "heartbeat", "n": heartbeat_n}
+                continue
+            kind = msg[0]
+            if kind == "prog":
+                _, j, ep, info = msg
+                yield {
+                    "t": "prog", "out": j, "epoch": ep, "epochs": D["epochs"],
+                    "loss": round(info["loss"], 4),
+                    "accuracy": round(info["accuracy"] * 100, 1),
+                    "active": info["active"],
+                    "weights": [round(float(w), 4) for w in info["weights"]],
+                    "bias": round(info["bias"], 4),
+                }
+            elif kind == "out":
+                _, j, snap = msg
+                yield {"t": "out", "index": j, "output": snap}
+            elif kind == "done":
+                yield {"t": "done", "result": msg[1]}
+                return
+            else:
+                yield {"t": "error", "message": msg[1]}
+                return
+    finally:
+        _TRAINING_SEMAPHORE.release()

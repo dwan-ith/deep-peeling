@@ -18,6 +18,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, StreamingResponse
 
+import threading as _threading
 from neural_circuits.core.live import list_problems, prepare, stream_events, train_job
 
 app = FastAPI(title="Neural Circuits")
@@ -81,8 +82,14 @@ def train_stream(
         raise HTTPException(status_code=400, detail=str(e))
 
     def gen():
-        for evt in stream_events(job):
-            yield "data: " + _json.dumps(evt) + "\n\n"
+        cancel = _threading.Event()
+        try:
+            for evt in stream_events(job, cancel=cancel):
+                yield "data: " + _json.dumps(evt) + "\n\n"
+        finally:
+            # the client opened the page and then navigated / re-clicked /
+            # closed the tab: stop the worker so it does not keep burning
+            cancel.set()
 
     return StreamingResponse(gen(), media_type="text/event-stream")
 
