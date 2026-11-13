@@ -116,12 +116,22 @@ def _popcount3(*bits: int):
 
 
 def _bcd_add(a0, a1, a2, a3, b0, b1, b2, b3):
-    """4-bit BCD addition with carry-out."""
+    """4-bit BCD addition with carry-out.
+
+    Outputs (LSB first): s0..s3 = BCD-sum bits, s4 = carry.  Runs in two
+    phases like real BCD adders: 4-bit binary sum + 6 correction if the
+    raw sum exceeds 9.
+    """
     a = a0 + 2 * a1 + 4 * a2 + 8 * a3
     b = b0 + 2 * b1 + 4 * b2 + 8 * b3
-    s = a + b
-    carry = 1 if s > 9 else 0
-    return s & 0xF, carry
+    raw = a + b
+    carry = 1 if raw > 9 else 0
+    corrected = raw - 10 if carry else raw
+    return (corrected & 1,
+            (corrected >> 1) & 1,
+            (corrected >> 2) & 1,
+            (corrected >> 3) & 1,
+            carry)
 
 
 # --------------------------------------------------------------------------- #
@@ -169,10 +179,10 @@ def _build() -> Dict[str, ProblemSpec]:
               min_poly_degree=3, expected_structure="compositional",
               tags=["checksum", "multi-output", "compositional"]),
         _spec("bcd_add4", "4-bit BCD Adder", 8, _bcd_add,
-              n_outputs=2,
+              n_outputs=5,
               input_names=[f"a{i}" for i in range(4)] + [f"b{i}" for i in range(4)],
-              output_names=["sum", "carry"],
-              description="Decimal addition with a carry-out.",
+              output_names=["s0", "s1", "s2", "s3", "carry"],
+              description="BCD addition with correction: raw 4-bit sum + 6 if >= 10; outputs s0..s3 (BCD sum bits) and carry.",
               min_poly_degree=4, expected_structure="compositional",
               tags=["adder", "multi-output"]),
         _spec("popcount3_eq", "Popcount-3 Equals Three", 3, _popcount3,
