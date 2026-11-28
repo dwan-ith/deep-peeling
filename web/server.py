@@ -14,7 +14,7 @@ import json as _json
 import os
 from typing import List, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, StreamingResponse
 
@@ -56,7 +56,8 @@ def post_train(payload: dict):
 
 
 @app.get("/api/train_stream")
-def train_stream(
+async def train_stream(
+    request: Request,
     problem: Optional[str] = None,
     n: Optional[int] = None,
     bits: List[str] = Query(default=[]),
@@ -72,19 +73,22 @@ def train_stream(
     elif n:
         payload = {"custom": {"n_inputs": n, "bitstrings": list(bits)}}
     else:
-        raise HTTPException(status_code=400, detail="pass ?problem=key or ?n=N&bits=...")
+        err_body = "data: " + _json.dumps({"t": "error", "message": "pass ?problem=key or ?n=N&bits=..."}) + "\n\n"
+        return Response(content=err_body, media_type="text/event-stream")
     payload.update({"degree": degree, "epochs": epochs, "l1": l1, "lr": lr, "seed": seed})
     try:
         job = prepare(payload)
-    except KeyError as e:
-        raise HTTPException(status_code=400, detail=f"unknown problem {e}")
-    except (ValueError, TypeError) as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    except (KeyError, ValueError, TypeError) as e:
+        err_body = "data: " + _json.dumps({"t": "error", "message": str(e)}) + "\n\n"
+        return Response(content=err_body, media_type="text/event-stream")
 
-    def gen():
+    async def gen():
         cancel = _threading.Event()
         try:
             for evt in stream_events(job, cancel=cancel):
+                if await request.is_disconnected():
+                    cancel.set()
+                    break
                 yield "data: " + _json.dumps(evt) + "\n\n"
         finally:
             # the client opened the page and then navigated / re-clicked /

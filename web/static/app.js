@@ -32,10 +32,9 @@ function renderChips() {
     b.className = 'chip' + (!customOpen && selKey === p.key ? ' on' : '');
     b.innerHTML = `${p.name}<small>${p.n_inputs}→${p.n_outputs}</small>`;
     if (p.available === false) {
-      b.disabled = true;
-      b.title = p.unavailable_reason || 'too large for the live studio';
-      b.style.opacity = '.4';
-      b.style.cursor = 'not-allowed';
+      b.title = p.unavailable_reason || 'Requires CLI / Compositional mode';
+      b.style.opacity = '.55';
+      b.onclick = () => selectBuiltin(p.key, false);
     } else {
       b.onclick = () => selectBuiltin(p.key, true);
     }
@@ -60,6 +59,13 @@ function selectBuiltin(key, autoTrain) {
   const p = problems.find(x => x.key === key);
   renderChips();
   if (p) {
+    if (p.available === false) {
+      $('def-info').innerHTML = `<b>${p.name} (16→9)</b>${p.description}<br><span style="color:#ffd0d0">⚠ Requires 2¹⁶ = 65,536 truth table rows. Designed for the CLI / CEGIS solver: run <code>python -m neural_circuits.cli cegis -p ${p.key}</code> in terminal.</span>`;
+      $('status').className = 'status';
+      $('status').innerHTML = `<b>CLI / CEGIS only</b>: ${p.unavailable_reason || 'Requires 65,536 rows.'}`;
+      $('custom-form').classList.add('hidden');
+      return;
+    }
     $('def-info').innerHTML = `<b>${p.name}</b>${p.description}`;
     $('custom-form').classList.add('hidden');
     resetDegree();
@@ -164,6 +170,14 @@ function streamURL() {
 function train() {
   if (es) { es.close(); es = null; }
   const btn = $('btn-train'), st = $('status');
+  if (!customOpen && selKey) {
+    const p = problems.find(x => x.key === selKey);
+    if (p && p.available === false) {
+      st.className = 'status';
+      st.innerHTML = `<b>CLI / CEGIS problem</b>: ${p.unavailable_reason || 'Requires 65,536 rows. Run via CLI.'}`;
+      return;
+    }
+  }
   let url;
   try { url = streamURL(); }
   catch (e) { st.className = 'status err'; st.textContent = e.message; return; }
@@ -208,24 +222,33 @@ function onStream(ev) {
     evalAll(); drawCurve(); draw();
   } else if (m.t === 'prog') {
     const o = cur.outputs[m.out];
-    o.bias = m.bias;
-    o.monomials.forEach((mo, i) => {
-      mo.weight = m.weights[i];
-      mo.active = Math.abs(m.weights[i]) >= 0.05;
-    });
-    o.history.epoch.push(m.epoch);
-    o.history.loss.push(m.loss);
-    o.history.accuracy.push(m.accuracy);
-    o.history.active.push(m.active);
-    if (m.out === outIdx) {
-      st.className = 'status training';
-      st.textContent = `seed ${cur.seed} · out ${m.out + 1}/${cur.n_outputs} · epoch ${m.epoch}/${m.epochs} · loss ${m.loss} · acc ${m.accuracy}% · ${m.active} terms live`;
-      $('f-poly').textContent = `live @epoch ${m.epoch} · loss ${m.loss}`;
-      $('f-sparse').textContent = `${m.active} / ${o.monomials.length} terms live (|w| ≥ 0.05)${hiddenNote()}`;
-      evalAll(); drawCurve(); draw();
+    if (o) {
+      o.bias = m.bias;
+      if (m.weights && o.monomials) {
+        o.monomials.forEach((mo, i) => {
+          mo.weight = m.weights[i];
+          mo.active = Math.abs(m.weights[i]) >= 0.05;
+        });
+      }
+      o.history.epoch.push(m.epoch);
+      o.history.loss.push(m.loss);
+      o.history.accuracy.push(m.accuracy);
+      o.history.active.push(m.active);
     }
+    // Auto-follow active output being trained so all outputs update live
+    if (cur.n_outputs > 1 && outIdx !== m.out) {
+      outIdx = m.out;
+      updateOutTabsHighlight();
+    }
+    const outName = (cur.output_names && cur.output_names[m.out]) ? cur.output_names[m.out] : `out${m.out}`;
+    st.className = 'status training';
+    st.textContent = `seed ${cur.seed} · out ${m.out + 1}/${cur.n_outputs} (${outName}) · epoch ${m.epoch}/${m.epochs} · loss ${m.loss} · acc ${m.accuracy}% · ${m.active} terms live`;
+    $('f-poly').textContent = `live @epoch ${m.epoch} · out ${outName} · loss ${m.loss}`;
+    if (o) $('f-sparse').textContent = `${m.active} / ${o.monomials.length} terms live (|w| ≥ 0.05)${hiddenNote()}`;
+    evalAll(); drawCurve(); draw();
   } else if (m.t === 'out') {
     cur.outputs[m.index] = m.output;
+    updateOutTabsHighlight();
     if (m.index === outIdx) { updateFormula(); evalAll(); drawCurve(); draw(); }
   } else if (m.t === 'done') {
     cur = m.result;
@@ -242,10 +265,18 @@ function onStream(ev) {
   } else if (m.t === 'error') {
     st.className = 'status err';
     st.textContent = m.message;
-    $('cdesc').textContent = 'training failed — see status.';
+    $('cdesc').textContent = 'training note: ' + m.message;
     if (es) { es.close(); es = null; }
     btn.disabled = false;
   }
+}
+
+function updateOutTabsHighlight() {
+  const tabs = $('out-tabs');
+  if (!tabs) return;
+  Array.from(tabs.children).forEach((b, i) => {
+    b.className = i === outIdx ? 'on' : '';
+  });
 }
 
 function buildOutTabs() {
@@ -541,10 +572,29 @@ function draw() {
   const maxTap = {};
   conns.forEach(c => maxTap[c.idx] = Math.max(maxTap[c.idx] ?? 0, c.tx));
 
+  const busEndX = xGate - 14;
   cur.input_names.forEach((nm, i) => {
     const on = !!sig[nm];
-    if (maxTap[i] !== undefined) wire(x, [[xIn + rIn - 1, inY[i]], [maxTap[i], inY[i]]], on);
-    else wire(x, [[xIn + rIn - 1, inY[i]], [xIn + rIn + 16, inY[i]]], false);
+    if (maxTap[i] !== undefined) {
+      wire(x, [[xIn + rIn - 1, inY[i]], [maxTap[i], inY[i]]], on);
+    } else {
+      // Input not used by this output bit: draw clean continuous dashed line across the bus
+      x.save();
+      x.beginPath();
+      x.setLineDash([3, 4]);
+      x.moveTo(xIn + rIn - 1, inY[i]);
+      x.lineTo(busEndX, inY[i]);
+      x.strokeStyle = on ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.12)';
+      x.lineWidth = 1.0;
+      x.stroke();
+      x.setLineDash([]);
+      x.font = '8px JetBrains Mono';
+      x.fillStyle = 'rgba(255,255,255,.28)';
+      x.textAlign = 'right';
+      x.textBaseline = 'middle';
+      x.fillText(`unused by ${o.name}`, busEndX - 4, inY[i] - 5);
+      x.restore();
+    }
   });
   const tapR = Math.max(1.3, Math.min(2.4, (tapSpan / Math.max(K - 1, 1)) * .4));
   conns.forEach(c => {
@@ -616,7 +666,13 @@ function draw() {
   x.fillStyle = 'rgba(255,255,255,.7)';
   x.fillText(truncate(x, o.name, 76), xOut, cy + rOut + 13);
 
-  if (!m) {
+  if (cur.n_outputs > 1) {
+    x.font = '600 10px JetBrains Mono';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = 'rgba(255,255,255,.65)';
+    x.fillText(`OUTPUT BIT: ${o.name} (${outIdx + 1}/${cur.n_outputs}) — click tabs above [${cur.output_names.join(', ')}] to view each bit's circuit`, (xGate + xSum) / 2, 16);
+  } else if (!m) {
     x.font = '10px JetBrains Mono'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillStyle = 'rgba(255,255,255,.5)';
     x.fillText('random weights — no terms ≥ 0.05 yet', (xGate + xSum) / 2, 18);

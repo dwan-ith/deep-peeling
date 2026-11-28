@@ -442,29 +442,36 @@ def train_polynomial_circuit(
         "active": [],
     }
 
+    # Precompute constant monomial matrix and mod values once for speed
+    M_train = model.compute_monomial_matrix(X_train)
+    mod_val = model._mod_value(X_train) if (model.include_mod_channel and model.mod_weight is not None) else None
+    degrees = (
+        torch.tensor([float(len(s) - 1) for s in model.subsets], dtype=model.weights.dtype)
+        if lambda_degree
+        else None
+    )
+
     for epoch in range(epochs):
         model.train()
         optimizer.zero_grad()
         model.beta = 1.0 + 9.0 * (epoch / max(1, epochs))
 
-        preds = model(X_train)
+        z = torch.matmul(M_train, model.weights) + model.bias
+        if mod_val is not None:
+            z = z + model.mod_weight * mod_val
+        preds = torch.sigmoid(model.beta * z)
         loss_bce = bce_loss(preds, Y_train)
 
         loss_l1 = lambda_l1 * torch.sum(torch.abs(model.weights))
         loss_l2 = lambda_l2 * torch.sum(model.weights ** 2)
-        loss_degree = torch.zeros((), dtype=model.weights.dtype)
-        if lambda_degree:
-            degrees = torch.tensor(
-                [float(len(s) - 1) for s in model.subsets], dtype=model.weights.dtype
-            )
-            loss_degree = lambda_degree * torch.sum(degrees * torch.abs(model.weights))
+        loss_degree = (lambda_degree * torch.sum(degrees * torch.abs(model.weights))) if degrees is not None else torch.zeros((), dtype=model.weights.dtype)
 
         total_loss = loss_bce + loss_l1 + loss_l2 + loss_degree
         total_loss.backward()
         optimizer.step()
 
         with torch.no_grad():
-            discrete_preds = (model.forward_preactivation(X_train) > 0).float()
+            discrete_preds = (z > 0).float()
             accuracy = (discrete_preds == Y_train).float().mean().item()
 
         if epoch % sample_every == 0 or epoch == epochs - 1:

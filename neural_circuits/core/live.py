@@ -18,7 +18,7 @@ import threading
 import time
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
-_TRAINING_SEMAPHORE = threading.Semaphore(2)  # at most two concurrent training streams (protects memory on small machines)
+_TRAINING_SEMAPHORE = threading.Semaphore(4)  # concurrent training streams guard
 
 import torch
 
