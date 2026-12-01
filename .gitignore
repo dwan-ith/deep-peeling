@@ -16,3 +16,13 @@ Thumbs.db
 
 # generated benchmark artefacts
 bench_results.json
+
+# experiment run logs
+results_*.log
+
+# external benchmark data (downloaded, not redistributed)
+data/external/
+
+# result backups and stray images
+results/hybrid/*.bak
+artifact_*.png

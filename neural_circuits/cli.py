@@ -447,6 +447,105 @@ def cmd_cegis(args: argparse.Namespace) -> None:
 
 
 # --------------------------------------------------------------------------- #
+# hybrid threshold-modular learning ("peel-and-learn")
+# --------------------------------------------------------------------------- #
+def cmd_peel_families(args: argparse.Namespace) -> None:
+    from neural_circuits.hybrid.tasks import DESCRIPTIONS, make_task
+
+    print(f"\n  {'family':18s} {'prediction':13s} description")
+    print("  " + "-" * 78)
+    for fam, desc in DESCRIPTIONS.items():
+        print(f"  {fam:18s} {make_task(fam, 64).prediction:13s} {desc}")
+
+
+def _print_hybrid_model(model, truth=None) -> None:
+    print(f"\n  exact circuit : {model.exact}")
+    print(f"  chosen        : {model.info.get('chosen')}")
+    print(f"  learned       : {model.describe()}")
+    if model.exact:
+        print(f"  size          : {model.circuit.size()}")
+    if truth is not None:
+        print(f"  ground truth  : {truth.describe()}")
+
+
+def cmd_peel(args: argparse.Namespace) -> None:
+    import numpy as np
+
+    from neural_circuits.hybrid import PeelLearner, certify, check_equivalence, make_task
+    from neural_circuits.hybrid.baselines import METHODS
+
+    task = make_task(args.family, args.n, seed=args.seed)
+    rng = np.random.default_rng(args.seed)
+    X, y = task.sample(args.samples, rng)
+    if args.noise > 0:
+        y = (y ^ (rng.random(len(y)) < args.noise)).astype(np.uint8)
+    Xt, yt = task.sample(20_000, np.random.default_rng(10_000 + args.seed))
+    primes = tuple(int(p) for p in args.primes.split(","))
+    learner = PeelLearner(primes, noise=args.noise, degree=args.degree, seed=args.seed)
+    print(f"\n[+] {task.name}: {args.samples:,} random examples, prediction = {task.prediction}")
+
+    if args.certify:
+        rep = certify(learner, X, y, task.truth, max_rounds=args.rounds)
+        model = rep.model
+        _print_hybrid_model(model, task.truth)
+        print(f"  test accuracy : {(model.predict(Xt) == yt).mean():.4f}")
+        print(f"  Z3 proof      : {rep.status} after {rep.rounds} counterexample round(s), {rep.proof_seconds:.1f}s")
+    else:
+        model = learner.fit(X, y)
+        _print_hybrid_model(model, task.truth)
+        print(f"  test accuracy : {(model.predict(Xt) == yt).mean():.4f}")
+        print(f"  fit time      : {model.info.get('seconds', 0):.1f}s")
+        if model.exact:
+            eq = check_equivalence(model.circuit, task.truth)
+            print(f"  Z3 proof      : {eq.status} over all 2^{args.n} inputs ({eq.seconds:.2f}s)")
+
+    if args.compare:
+        print("\n  baselines on the same examples (test accuracy):")
+        for name in args.compare.split(","):
+            pred = METHODS[name](X, y, seed=args.seed)
+            print(f"    {name:9s} {(pred(Xt) == yt).mean():.4f}")
+
+    if args.output:
+        with open(args.output, "w") as f:
+            json.dump({"task": task.name, "model": model.circuit.to_dict() if model.exact else None,
+                       "truth": task.truth.to_dict()}, f, indent=2)
+        print(f"\n  wrote {args.output}")
+
+
+def cmd_peel_data(args: argparse.Namespace) -> None:
+    """Learn an exact rule from a CSV of 0/1 columns (last column = label)."""
+    import numpy as np
+
+    from neural_circuits.hybrid import PeelLearner
+
+    raw = np.loadtxt(args.csv, delimiter=",", skiprows=1 if args.header else 0, dtype=np.int64)
+    if raw.ndim != 2 or raw.shape[1] < 2:
+        raise SystemExit("CSV must have at least one input column and a label column")
+    if not np.isin(raw, (0, 1)).all():
+        raise SystemExit("all CSV entries must be 0 or 1")
+    names = None
+    if args.header:
+        with open(args.csv) as f:
+            names = [c.strip() for c in f.readline().split(",")][:-1]
+    X, y = raw[:, :-1].astype(np.uint8), raw[:, -1].astype(np.uint8)
+    primes = tuple(int(p) for p in args.primes.split(","))
+    model = PeelLearner(primes, noise=args.noise, degree=args.degree).fit(X, y)
+    if model.exact and names:
+        model.circuit.names = tuple(names)
+    print(f"\n[+] {args.csv}: {X.shape[0]:,} rows x {X.shape[1]} inputs")
+    _print_hybrid_model(model)
+    print(f"  training accuracy: {(model.predict(X) == y).mean():.4f}")
+    if model.exact and args.verilog:
+        with open(args.verilog, "w") as f:
+            f.write(model.circuit.to_verilog(args.module))
+        print(f"  wrote Verilog module '{args.module}' to {args.verilog}")
+    if model.exact and args.output:
+        with open(args.output, "w") as f:
+            json.dump(model.circuit.to_dict(), f, indent=2)
+        print(f"  wrote {args.output}")
+
+
+# --------------------------------------------------------------------------- #
 # entry point
 # --------------------------------------------------------------------------- #
 def build_parser() -> argparse.ArgumentParser:
@@ -537,6 +636,34 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--iterations", type=int, default=6)
     p.add_argument("--seed", type=int, default=0)
     p.set_defaults(func=cmd_cegis)
+
+    p = sub.add_parser("peel-families", help="List the threshold-modular task families")
+    p.set_defaults(func=cmd_peel_families)
+
+    p = sub.add_parser("peel", help="Learn a threshold-modular task by algebraic peeling, then prove it")
+    p.add_argument("-f", "--family", default="par_and_thr")
+    p.add_argument("-n", type=int, default=128, help="input width")
+    p.add_argument("-N", "--samples", type=int, default=8192, help="random training examples")
+    p.add_argument("--primes", default="2,3,5")
+    p.add_argument("--noise", type=float, default=0.0, help="label-noise rate (enables RANSAC peeling)")
+    p.add_argument("--degree", type=int, default=1, help="max polynomial-peeling degree (n^d features)")
+    p.add_argument("--certify", action="store_true", help="counterexample-guided proof loop")
+    p.add_argument("--rounds", type=int, default=25)
+    p.add_argument("--compare", default=None, help="comma list of baselines, e.g. mlp,tree,gboost")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("-o", "--output", default=None)
+    p.set_defaults(func=cmd_peel)
+
+    p = sub.add_parser("peel-data", help="Learn an exact threshold-modular rule from a 0/1 CSV")
+    p.add_argument("csv")
+    p.add_argument("--header", action="store_true", help="first row holds column names")
+    p.add_argument("--primes", default="2,3,5")
+    p.add_argument("--noise", type=float, default=0.0)
+    p.add_argument("--degree", type=int, default=1, help="max polynomial-peeling degree (n^d features)")
+    p.add_argument("--verilog", default=None, help="write the circuit as a Verilog module")
+    p.add_argument("--module", default="learned_rule")
+    p.add_argument("-o", "--output", default=None, help="write the circuit as JSON")
+    p.set_defaults(func=cmd_peel_data)
 
     p = sub.add_parser("serve", help="Start the interactive web dashboard")
     p.add_argument("--host", default="127.0.0.1")
