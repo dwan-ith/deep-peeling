@@ -30,11 +30,12 @@ import numpy as np  # noqa: E402
 
 OUT = os.path.join(ROOT, "results", "hybrid")
 JSONL = os.path.join(OUT, "real_iwls.jsonl")
-METHODS = ["peel", "peel_front", "peel_mlp", "peel_front_noxor", "tree", "gboost", "logistic", "mlp", "dlgn"]
+METHODS = ["peel", "peel_select", "peel_front", "peel_mlp", "peel_front_noxor", "tree", "gboost", "logistic", "mlp", "dlgn"]
 LABEL = {
     "peel": "peel-and-learn (tree fallback)",
     "peel_front": "peel front-end + boosting",
     "peel_mlp": "peel front-end + MLP (neural hybrid)",
+    "peel_select": "peel, residual learner chosen on validation (pre-specified)",
     "peel_noxor": "peel, no XOR peeling (ablation)",
     "peel_front_noxor": "peel front-end, no XOR peeling (ablation)",
     "tree": "decision tree",
@@ -66,7 +67,21 @@ def run_one(index: int, method: str) -> dict:
     t0 = time.time()
     out = {"index": index, "name": b.name, "category": b.category, "n": b.n, "method": method}
     try:
-        pred = FIT[method](X, y, seed=0, **kw)
+        if method == "peel_select":
+            # pre-specified method: choose the residual learner (boosting or MLP)
+            # on the *validation* set only, then refit on train + validation;
+            # the test set is touched once, at the end
+            accs = {}
+            for cand in ("peel_front", "peel_mlp"):
+                ckw = {"budget": BUDGETS[cand]} if cand in BUDGETS else {}
+                p_tr = FIT[cand](b.X_train, b.y_train, seed=0, **ckw)
+                accs[cand] = float((p_tr(b.X_valid) == b.y_valid).mean())
+            chosen = max(accs, key=lambda c: (accs[c], c == "peel_front"))
+            ckw = {"budget": BUDGETS[chosen]} if chosen in BUDGETS else {}
+            pred = FIT[chosen](X, y, seed=0, **ckw)
+            out.update(selected=chosen, valid_acc=accs)
+        else:
+            pred = FIT[method](X, y, seed=0, **kw)
     except Exception as e:
         out.update(error=f"{type(e).__name__}: {e}", test_acc=None)
         return out

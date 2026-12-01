@@ -49,7 +49,7 @@ from .zp import solve_mod_p
 # --------------------------------------------------------------------------- #
 @dataclass
 class Signal:
-    kind: str                  # input | product | parity | count | circuit | const
+    kind: str                  # input | product | and | parity | count | circuit | const
     args: Tuple                # kind-specific (indices into the pool, etc.)
     name: str
     depth: int = 0
@@ -60,6 +60,11 @@ class Signal:
             return np.full(len(cols[0]), a[0], dtype=np.uint8)
         if k == "product":
             return cols[a[0]] & cols[a[1]]
+        if k == "and":
+            out = np.ones(len(cols[0]), dtype=np.uint8)
+            for i, pol in a[0]:
+                out &= cols[i] if pol else (1 - cols[i]).astype(np.uint8)
+            return out
         if k == "parity":
             S, b = a
             out = np.full(len(cols[0]), b, dtype=np.uint8)
@@ -85,6 +90,8 @@ class Signal:
             return z3.BoolVal(bool(a[0]))
         if k == "product":
             return z3.And(ex[a[0]], ex[a[1]])
+        if k == "and":
+            return z3.And([ex[i] if pol else z3.Not(ex[i]) for i, pol in a[0]] or [z3.BoolVal(True)])
         if k == "parity":
             S, b = a
             acc = z3.BoolVal(bool(b))
@@ -151,7 +158,8 @@ class DeepModel:
             seen.add(i)
             s = self.pool[i]
             deps = list(s.args[0]) if s.kind in ("parity", "count", "circuit") else (
-                list(s.args) if s.kind == "product" else [])
+                list(s.args) if s.kind == "product" else
+                ([i for i, _ in s.args[0]] if s.kind == "and" else []))
             for d in deps:
                 rec(d)
             lines.append(f"{s.name} := {self._def(s)}")
@@ -163,6 +171,8 @@ class DeepModel:
         nm = lambda i: self.pool[i].name
         if s.kind == "product":
             return f"{nm(s.args[0])} AND {nm(s.args[1])}"
+        if s.kind == "and":
+            return " AND ".join((nm(i) if pol else f"NOT {nm(i)}") for i, pol in s.args[0])
         if s.kind == "parity":
             S, b = s.args
             return " XOR ".join([nm(i) for i in S] + (["1"] if b else [])) or "0"
@@ -184,44 +194,128 @@ class DeepModel:
 class DeepPeeler:
     """Layer-by-layer exact learner for multi-output Boolean functions.
 
-    slack        : rows beyond the number of unknowns required before an
-                   affine fit is accepted (evidence, as in PeelLearner).
-    max_rounds   : rounds of "try every unsolved output".
-    products     : allow pairwise-AND features of the inputs when stuck.
-    shallow_pool : run the single-output threshold-modular learner on the pool
-                   only while the pool has at most this many signals.
-    count_rule   : propose count bits of discovered parity sets (the algebraic
-                   source of hidden signals).  Off = hidden signals must come
-                   from ``candidates`` (e.g. a trained network's neurons).
-    snap_tol     : a candidate is snapped to the single threshold neuron over
-                   the pool that disagrees with it on at most this fraction of
-                   training rows; the *snapped* (exact) function enters the pool.
+    slack          : rows beyond the number of unknowns required before an
+                     affine fit is accepted (evidence, as in PeelLearner).
+    max_rounds     : rounds of "try every unsolved output".
+    products       : allow pairwise-AND features of the inputs when stuck.
+    shallow_pool   : run the single-neuron fallback only while the pool has at
+                     most this many signals.
+    count_rule     : propose count bits of discovered parity sets (the algebraic
+                     source of hidden signals).  Off = hidden signals must come
+                     from ``candidates`` (e.g. a trained network's neurons).
+    snap_tol       : a candidate is snapped to the single threshold neuron over
+                     the pool that disagrees with it on at most this fraction of
+                     training rows; the *snapped* (exact) function enters the pool.
+    max_weight     : a single-neuron fit is "small" if its total |weight| is at
+                     most this.  Larger ("wide") fits are accepted only as a last
+                     resort, and flagged: a wide threshold that fits the sample
+                     (e.g. 2^i carry weights) usually does not generalise.  This
+                     is the fix for the shallow-bias problem.
+    solver_check   : when a new signal coincides with an existing one (or a
+                     constant) on the data, ask Z3 whether the *definitions*
+                     really are equal.  Equal: drop it.  Different: keep it as a
+                     rare signal, and (with an oracle) query inputs that tell
+                     them apart.
+    query_budget   : maximum number of membership queries (inputs we choose and
+                     label by running the black box) per fit.
+    cofactor_rule  : the control-logic source of hidden signals (spectral
+                     cofactoring, see ``_cofactor``).  Off = ablation.
     """
 
     def __init__(self, slack: int = 32, max_rounds: int = 200, products: bool = True,
                  shallow_pool: int = 300, max_count_set: int = 64, seed: int = 0, verbose: bool = False,
-                 count_rule: bool = True, snap_tol: float = 0.02):
-        self.count_rule = count_rule
-        self.snap_tol = snap_tol
-        self.slack = slack
-        self.max_rounds = max_rounds
-        self.products = products
-        self.shallow_pool = shallow_pool
-        self.max_count_set = max_count_set
-        self.seed = seed
-        self.verbose = verbose
+                 count_rule: bool = True, snap_tol: float = 0.02, max_weight: int = 64,
+                 solver_check: bool = True, query_budget: int = 4000, queries_per_signal: int = 8,
+                 rare_rate: float = 0.002, z3_timeout_ms: int = 3000,
+                 cofactor_rule: bool = True, cofactor_depth: int = 12, cofactor_leaves: int = 512,
+                 cofactor_min_rows: int = 48):
+        self.slack, self.max_rounds, self.products = slack, max_rounds, products
+        self.shallow_pool, self.max_count_set, self.seed, self.verbose = shallow_pool, max_count_set, seed, verbose
+        self.count_rule, self.snap_tol, self.max_weight = count_rule, snap_tol, max_weight
+        self.solver_check, self.query_budget = solver_check, query_budget
+        self.queries_per_signal, self.rare_rate, self.z3_timeout_ms = queries_per_signal, rare_rate, z3_timeout_ms
+        self.cofactor_rule, self.cofactor_depth = cofactor_rule, cofactor_depth
+        self.cofactor_leaves, self.cofactor_min_rows = cofactor_leaves, cofactor_min_rows
+
+    # -- z3 view of the pool ------------------------------------------------- #
+    def _z3_of(self, i: int):
+        while len(self._z3) <= i:
+            s = self.pool[len(self._z3)]
+            self._z3.append(self._xs[s.args[0]] if s.kind == "input" else s.z3(self._z3))
+        return self._z3[i]
+
+    def _witnesses(self, expr, k: int) -> List[np.ndarray]:
+        """Up to k diverse inputs satisfying ``expr`` (random partial assignments)."""
+        import z3
+
+        out, seen = [], set()
+        n = len(self._xs)
+        for t in range(3 * k):
+            if len(out) >= k:
+                break
+            s = z3.Solver()
+            s.set("timeout", self.z3_timeout_ms)
+            s.add(expr)
+            frac = 0.5 if t < k else (0.2 if t < 2 * k else 0.0)
+            fix = np.nonzero(self._rng.random(n) < frac)[0]
+            assume = [self._xs[i] if self._rng.random() < 0.5 else z3.Not(self._xs[i]) for i in fix]
+            r = s.check(*assume)
+            if r != z3.sat:
+                if r == z3.unsat and not assume:
+                    break
+                continue
+            md = s.model()
+            x = np.array([1 if z3.is_true(md.eval(v, model_completion=True)) else 0 for v in self._xs],
+                         dtype=np.uint8)
+            key = x.tobytes()
+            if key not in seen:
+                seen.add(key)
+                out.append(x)
+        return out
 
     # -- pool maintenance ---------------------------------------------------- #
     def _add(self, sig: Signal, col: np.ndarray) -> int:
         key = col.tobytes()
-        if key in self._index:          # an identical signal already exists
-            return self._index[key]
-        if len(self._cols) and (col.min() == col.max()):
-            pass  # constants are allowed (they can be outputs) but not indexed twice
+        other = self._index.get(key)
+        constant = col.min() == col.max()
+        if other is None and not constant:
+            return self._append(sig, col, key)
+        if not self.solver_check or sig.kind in ("input", "const"):
+            return other if other is not None else self._append(sig, col, key)
+        # the data cannot tell this signal from `other` (or a constant): ask the solver
+        import z3
+
+        self.pool.append(sig)  # temporarily, so that its z3 expression can be built
+        e_new = self._z3_of(len(self.pool) - 1)
+        self.pool.pop()
+        self._z3.pop()
+        e_old = self._z3_of(other) if other is not None else z3.BoolVal(bool(col[0]))
+        s = z3.Solver()
+        s.set("timeout", self.z3_timeout_ms)
+        s.add(e_new != e_old)
+        if s.check() != z3.sat:  # provably equal (unsat) or unknown: a duplicate
+            return other if other is not None else self._append(sig, col, key)
+        idx = self._append(sig, col, key + b"#" + str(len(self.pool)).encode())
+        self._rare.add(idx)
+        if self._oracle is not None:
+            self._queue += self._witnesses(e_new != e_old, self.queries_per_signal)
+        return idx
+
+    def _append(self, sig: Signal, col: np.ndarray, key: bytes) -> int:
         self.pool.append(sig)
         self._cols.append(col)
-        self._index[key] = len(self.pool) - 1
-        return len(self.pool) - 1
+        idx = len(self.pool) - 1
+        self._index.setdefault(key, idx)
+        # a signal that fires (or stays silent) on almost no rows is starved of
+        # evidence: with an oracle, ask for inputs that exercise it
+        if self._oracle is not None and sig.kind not in ("input", "const") and len(col):
+            rate = float(col.mean())
+            if 0 < rate < self.rare_rate or 1 - self.rare_rate < rate < 1:
+                import z3
+
+                e = self._z3_of(idx)
+                self._queue += self._witnesses(e if rate < 0.5 else z3.Not(e), self.queries_per_signal)
+        return idx
 
     def _depth(self, idx: Sequence[int]) -> int:
         return 1 + max((self.pool[i].depth for i in idx), default=0)
@@ -240,15 +334,190 @@ class DeepPeeler:
             sig = Signal("count", (tuple(S), bit), f"c{len(self.pool)}", d)
             self._add(sig, sig.compute(self._cols))
 
+    def _recompute(self):
+        """Recompute every pool column on the (grown) data and rebuild the index."""
+        cols: List[np.ndarray] = []
+        for s in self.pool:
+            cols.append(self._X[:, s.args[0]].copy() if s.kind == "input" else s.compute(cols))
+        self._cols, self._index = cols, {}
+        for i, c in enumerate(cols):
+            key = c.tobytes()
+            if key in self._index:
+                key += b"#" + str(i).encode()
+            self._index.setdefault(key, i)
+        self._rare = {i for i in self._rare if cols[i].min() == cols[i].max()
+                      or self._index.get(cols[i].tobytes()) != i}
+
+    def _run_queries(self, outputs, log, rnd) -> bool:
+        """Label the queued inputs with the black box; revoke outputs they refute."""
+        if not self._queue or self._oracle is None:
+            return False
+        have = {x.tobytes() for x in self._X} if len(self._X) < 200_000 else set()
+        new, seen = [], set()
+        for x in self._queue:
+            k = x.tobytes()
+            if k not in have and k not in seen:
+                seen.add(k)
+                new.append(x)
+        self._queue = []
+        new = new[:max(0, self.query_budget - self._queries)]
+        if not new:
+            return False
+        Xq = np.stack(new)
+        Yq = np.asarray(self._oracle(Xq), dtype=np.uint8).reshape(len(Xq), -1)
+        self._queries += len(Xq)
+        self._X = np.vstack([self._X, Xq])
+        self._Y = np.vstack([self._Y, Yq])
+        self._recompute()
+        revoked = 0
+        for j, o in enumerate(outputs):
+            if o is not None and (self._cols[o] != self._Y[:, j]).any():
+                outputs[j] = None
+                revoked += 1
+        log.append({"round": rnd, "how": f"{len(Xq)} membership queries; revoked {revoked} output(s)"})
+        return True
+
+    # -- control logic: spectral cofactoring --------------------------------- #
+    @staticmethod
+    def _energy(Ys: np.ndarray, F: np.ndarray) -> float:
+        """Sum over outputs of the degree-<=1 Fourier energy w.r.t. features F
+        (both in +-1): E = E[y]^2 + sum_j E[y f_j]^2.  It is 1 exactly when y
+        is constant or equal to one feature (or its complement)."""
+        if len(Ys) == 0:
+            return 0.0
+        mean = Ys.mean(0)
+        corr = (F.T @ Ys) / len(Ys)
+        return float((mean ** 2).sum() + (corr ** 2).sum())
+
+    def _cofactor(self, unsolved: List[int], log, rnd) -> int:
+        """Propose hidden *select* signals for control logic.
+
+        Split the rows on the pool signal with the largest conditional
+        spectral gain  dE(p) = sum_i [ E(y_i | p=1)/2 + E(y_i | p=0)/2 - E(y_i) ],
+        recursively, until in every branch each unsolved output equals a pool
+        signal, its complement, or a constant.  This is Shannon (cofactor)
+        expansion, guided by the gain.  For a multiplexer the gain is exactly 0
+        on data bits and positive on select bits, so the splits find the
+        select lines.
+
+        Proposals: each branch's condition  sel = AND(path literals), and the
+        products  sel AND q  for the signal q an output equals in that branch.
+        Every output is then the XOR over branches of such products, which the
+        affine (GF(2)) step solves exactly.  Branches with too few rows ask the
+        oracle for inputs that reach them (membership queries).
+        Returns the number of new pool signals.
+        """
+        P = np.stack(self._cols, axis=1)
+        cand = [i for i, sg in enumerate(self.pool) if sg.kind != "const" and P[:, i].min() != P[:, i].max()]
+        cand = cand[:400]
+        F = 2.0 * P[:, cand].astype(np.float64) - 1.0
+        Ys = 2.0 * self._Y[:, unsolved].astype(np.float64) - 1.0
+        leaves: List[Tuple[Tuple, Dict[int, Tuple[int, int]]]] = []
+        starved = 0
+
+        def explain(rows) -> Optional[Dict[int, Tuple[int, int]]]:
+            ex = {}
+            for j in unsolved:
+                y = self._Y[rows, j]
+                if y.min() == y.max():
+                    ex[j] = (-1, int(y[0]))  # constant in this branch
+                    continue
+                Pr = P[rows][:, cand]
+                eq = (Pr == y[:, None]).all(0)
+                ne = (Pr != y[:, None]).all(0)
+                if eq.any():
+                    ex[j] = (cand[int(np.argmax(eq))], 1)
+                elif ne.any():
+                    ex[j] = (cand[int(np.argmax(ne))], 0)
+                else:
+                    return None
+            return ex
+
+        def grow(rows, path, depth):
+            nonlocal starved
+            if len(leaves) >= self.cofactor_leaves:
+                return
+            if len(rows) < self.cofactor_min_rows:
+                if self._oracle is not None and starved < 32:  # ask for inputs reaching this branch
+                    self._queue += self._branch_inputs(path, 2 * self.cofactor_min_rows)
+                starved += 1
+                return
+            ex = explain(rows)
+            if ex is not None:
+                leaves.append((path, ex))
+                return
+            if depth >= self.cofactor_depth:
+                return
+            Fr, Yr = F[rows], Ys[rows]
+            base = self._energy(Yr, Fr)
+            used = {i for i, _ in path}
+            best, best_gain = None, 1e-3 * len(unsolved)
+            for k, i in enumerate(cand):
+                if i in used:
+                    continue
+                on = Fr[:, k] > 0
+                if on.all() or not on.any():
+                    continue
+                g = 0.5 * (self._energy(Yr[on], Fr[on]) + self._energy(Yr[~on], Fr[~on])) - base
+                if g > best_gain:
+                    best, best_gain = k, g
+            if best is None:
+                return
+            i = cand[best]
+            on = self._cols[i][rows] == 1
+            grow(rows[on], path + ((i, 1),), depth + 1)
+            grow(rows[~on], path + ((i, 0),), depth + 1)
+
+        grow(np.arange(len(self._X)), (), 0)
+        before = len(self.pool)
+        for path, ex in leaves:
+            if not path:
+                continue
+            d = self._depth([i for i, _ in path])
+            sel_sig = Signal("and", (tuple(path),), f"sel{len(self.pool)}", d)
+            sel = self._add(sel_sig, sel_sig.compute(self._cols))
+            for j, (i, pol) in ex.items():
+                if i < 0:
+                    continue
+                lits = tuple(path) + ((i, pol),)
+                sig = Signal("and", (lits,), f"s{len(self.pool)}", self._depth([sel, i]))
+                self._add(sig, sig.compute(self._cols))
+        added = len(self.pool) - before
+        log.append({"round": rnd, "how": f"spectral cofactoring: {len(leaves)} branches, "
+                                         f"{added} select signals, {starved} starved branches"})
+        return added
+
+    def _branch_inputs(self, path, k) -> List[np.ndarray]:
+        """Random inputs whose pool signals satisfy the branch literals.
+
+        Literals on raw inputs are simply fixed (no solver needed); other
+        literals are handed to z3, with fewer witnesses because each costs a
+        solver call."""
+        n = len(self._xs)
+        if all(self.pool[i].kind == "input" for i, _ in path):
+            X = self._rng.integers(0, 2, (k, n), dtype=np.uint8)
+            for i, pol in path:
+                X[:, self.pool[i].args[0]] = pol
+            return list(X)
+        import z3
+
+        cond = z3.And([self._z3_of(i) if pol else z3.Not(self._z3_of(i)) for i, pol in path]
+                      or [z3.BoolVal(True)])
+        return self._witnesses(cond, min(k, 12))
+
     # -- fitting one output -------------------------------------------------- #
     def _fit_affine(self, y: np.ndarray):
         """y = b XOR parity(S) over the pool, by Gaussian elimination over GF(2)."""
         P = np.stack(self._cols, axis=1)
         k = P.shape[1]
-        rows = min(len(y), k + 1 + 4 * self.slack)
         if len(y) < k + 1 + self.slack:
             return None
+        rows = min(len(y), k + 1 + 4 * self.slack)
         idx = self._rng.choice(len(y), rows, replace=False) if rows < len(y) else np.arange(len(y))
+        if self._rare:  # rows where rare signals vary carry the evidence about them
+            r = sorted(self._rare)
+            act = np.nonzero(np.any(P[:, r] != P[0, r], axis=1))[0]
+            idx = np.union1d(idx, act[:4 * self.slack])
         A = np.hstack([P[idx], np.ones((len(idx), 1), dtype=np.uint8)])
         sol = solve_mod_p(A, y[idx], 2)
         if sol is None:
@@ -264,29 +533,30 @@ class DeepPeeler:
         return S, b
 
     def _fit_shallow(self, y: np.ndarray):
+        """One threshold-modular circuit over the pool: (S, circuit, is_wide)."""
+        from .circuit import HybridCircuit, ModUnit, ThrUnit
         from .learner import PeelLearner
 
         P = np.stack(self._cols, axis=1)
-        m = PeelLearner(fallback="none", seed=self.seed).fit(P, y)
+        m = PeelLearner(fallback="none", xor_support=0, seed=self.seed).fit(P, y)
         if not m.exact:
             return None
         used = sorted({i for u in m.circuit.units for i in u.support})
         remap = {i: k for k, i in enumerate(used)}
-        from .circuit import HybridCircuit, ModUnit, ThrUnit
-
-        units = []
+        units, weight = [], 0
         for u in m.circuit.units:
             if isinstance(u, ThrUnit):
                 units.append(ThrUnit(tuple((remap[i], w) for i, w in u.weights), u.theta))
+                weight += sum(abs(w) for _, w in u.weights)
             elif isinstance(u, ModUnit):
                 units.append(ModUnit(u.p, tuple((remap[i], a) for i, a in u.coeffs), u.b))
+                weight += len(u.coeffs)
             else:
                 return None
-        circ = HybridCircuit(len(used), tuple(units), m.circuit.formula)
-        # Occam guard: a circuit must be much smaller than the data
-        if sum(len(u.support) for u in units) * 8 > len(y):
+        if sum(len(u.support) for u in units) * 8 > len(y):  # Occam guard
             return None
-        return tuple(used), circ
+        circ = HybridCircuit(len(used), tuple(units), m.circuit.formula)
+        return tuple(used), circ, weight > self.max_weight
 
     def _snap(self, c: np.ndarray):
         """Snap a candidate column to one exact threshold neuron over the pool."""
@@ -294,8 +564,6 @@ class DeepPeeler:
         from .learner import fit_halfspace_soft
 
         P = np.stack(self._cols, axis=1)
-        # cheap screen: a least-squares linear separator on a subsample must
-        # already come close, otherwise skip the exact LP
         idx = self._rng.choice(len(c), min(len(c), 1500), replace=False)
         A = np.hstack([2.0 * P[idx] - 1.0, np.ones((len(idx), 1))])
         w = np.linalg.lstsq(A, 2.0 * c[idx] - 1.0, rcond=None)[0]
@@ -314,51 +582,74 @@ class DeepPeeler:
         return tuple(used), HybridCircuit(len(used), (local,), Var(0)), col
 
     # -- main loop ----------------------------------------------------------- #
-    def fit(self, X: np.ndarray, Y: np.ndarray, candidates: Optional[np.ndarray] = None) -> DeepModel:
-        """``candidates``: optional (rows x C) 0/1 columns, e.g. binarised hidden
-        neurons of a trained network, offered as hidden-signal proposals."""
+    def fit(self, X: np.ndarray, Y: np.ndarray, candidates: Optional[np.ndarray] = None,
+            oracle: Optional[Callable] = None, candidate_fn: Optional[Callable] = None) -> DeepModel:
+        """Learn every output column of Y.
+
+        candidates   : optional (rows x C) 0/1 hidden-signal proposals (e.g.
+                       binarised neurons of a trained network).
+        candidate_fn : the same as a function of X; needed when membership
+                       queries add rows.
+        oracle       : optional black box X -> Y.  Enables membership queries
+                       (we choose inputs and run the box).  It is never used as
+                       a reference circuit or for equivalence checking.
+        """
+        import z3
+
         t0 = time.time()
-        X = np.asarray(X, dtype=np.uint8)
-        Y = np.asarray(Y, dtype=np.uint8)
-        if Y.ndim == 1:
-            Y = Y[:, None]
-        n, m = X.shape[1], Y.shape[1]
+        self._X = np.asarray(X, dtype=np.uint8)
+        self._Y = np.asarray(Y, dtype=np.uint8)
+        if self._Y.ndim == 1:
+            self._Y = self._Y[:, None]
+        n, m = self._X.shape[1], self._Y.shape[1]
         self._rng = np.random.default_rng(self.seed)
+        self._oracle, self._queue, self._queries, self._rare = oracle, [], 0, set()
+        self._xs = [z3.Bool(f"x{i}") for i in range(n)]
+        self._z3 = []
         self.pool, self._cols, self._index = [], [], {}
         for i in range(n):
-            self._add(Signal("input", (i,), f"x{i}", 0), X[:, i].copy())
-        one = Signal("const", (1,), "1", 0)
-        self._one = self._add(one, one.compute(self._cols))
+            self._add(Signal("input", (i,), f"x{i}", 0), self._X[:, i].copy())
+        self._one = self._add(Signal("const", (1,), "1", 0), np.ones(len(self._X), dtype=np.uint8))
         outputs: List[Optional[int]] = [None] * m
+        wide_outputs: set = set()
         log: List[Dict] = []
         products_added = False
-        pending = [] if candidates is None else list(range(np.asarray(candidates).shape[1]))
+        allow_wide = False
+        cofactor_done: Dict[int, bool] = {}
         cand = None if candidates is None else np.asarray(candidates, dtype=np.uint8)
-        # pool size at the last expensive attempt for each output / candidate:
-        # a fit that failed cannot succeed until the pool has grown
-        last_try: Dict[Tuple[str, int], int] = {}
+        pending = [] if cand is None else list(range(cand.shape[1]))
+        # state at the last expensive attempt for each output / candidate: a fit
+        # that failed cannot succeed until the pool or the data has changed
+        last_try: Dict[Tuple[str, int], Tuple[int, int, bool]] = {}
 
         for rnd in range(self.max_rounds):
             progress = False
+            if cand is not None and len(cand) != len(self._X):  # rows added by queries
+                cand = np.asarray(candidate_fn(self._X), dtype=np.uint8) if candidate_fn else None
+                if cand is None:
+                    pending = []
             for c in list(pending):
                 col = cand[:, c]
-                if col.min() == col.max() or col.tobytes() in self._index or                         (1 - col).astype(np.uint8).tobytes() in self._index:
+                if col.min() == col.max() or col.tobytes() in self._index or \
+                        (1 - col).astype(np.uint8).tobytes() in self._index:
                     pending.remove(c)
                     continue
-                if last_try.get(("cand", c)) == len(self.pool):
+                state = (len(self.pool), len(self._X), allow_wide)
+                if last_try.get(("cand", c)) == state:
                     continue
-                last_try[("cand", c)] = len(self.pool)
+                last_try[("cand", c)] = state
                 sn = self._snap(col)
                 if sn is not None:
                     S, circ, exact_col = sn
                     self._add(Signal("circuit", (S, circ), f"n{c}", self._depth(S)), exact_col)
                     pending.remove(c)
-                    log.append({"round": rnd, "how": f"snapped network neuron {c} to a threshold over {len(S)} pool signals"})
+                    log.append({"round": rnd,
+                                "how": f"snapped network neuron {c} to a threshold over {len(S)} pool signals"})
                     progress = True
             for j in range(m):
                 if outputs[j] is not None:
                     continue
-                y = Y[:, j]
+                y = self._Y[:, j]
                 hit = self._index.get(y.tobytes())
                 if hit is not None:
                     outputs[j] = hit
@@ -368,32 +659,41 @@ class DeepPeeler:
                 comp = self._index.get((1 - y).astype(np.uint8).tobytes())
                 if comp is not None:
                     sig = Signal("parity", ((comp,), 1), f"y{j}", self._depth([comp]))
-                    outputs[j] = self._add(sig, y.copy())
+                    outputs[j] = self._append(sig, y.copy(), y.tobytes())
                     log.append({"round": rnd, "output": j, "how": "complement of pool signal"})
                     progress = True
                     continue
-                if last_try.get(("out", j)) == len(self.pool):
+                state = (len(self.pool), len(self._X), allow_wide)
+                if last_try.get(("out", j)) == state:
                     continue
-                last_try[("out", j)] = len(self.pool)
+                last_try[("out", j)] = state
                 aff = self._fit_affine(y)
                 if aff is not None:
                     S, b = aff
                     sig = Signal("parity", (S, b), f"y{j}", self._depth(S))
-                    outputs[j] = self._add(sig, y.copy())
+                    outputs[j] = self._append(sig, y.copy(), y.tobytes())
                     self._propose_counts(S, b)
                     log.append({"round": rnd, "output": j, "how": f"parity of {len(S)} pool signals"})
                     progress = True
                     continue
                 if len(self.pool) <= self.shallow_pool:
                     sh = self._fit_shallow(y)
-                    if sh is not None:
-                        S, circ = sh
+                    if sh is not None and (not sh[2] or allow_wide):
+                        S, circ, wide = sh
                         sig = Signal("circuit", (S, circ), f"y{j}", self._depth(S))
-                        outputs[j] = self._add(sig, y.copy())
-                        log.append({"round": rnd, "output": j, "how": "threshold-modular circuit over pool"})
+                        outputs[j] = self._append(sig, y.copy(), y.tobytes())
+                        if wide:
+                            wide_outputs.add(j)
+                        log.append({"round": rnd, "output": j,
+                                    "how": "WIDE threshold-modular circuit over pool (last resort)" if wide
+                                    else "threshold-modular circuit over pool"})
                         progress = True
+            if self._run_queries(outputs, log, rnd):
+                progress = True
+            wide_outputs = {j for j in wide_outputs if outputs[j] is not None}
             if self.verbose:
-                print(f"[deep] round {rnd}: {sum(o is not None for o in outputs)}/{m} outputs, pool {len(self.pool)}")
+                print(f"[deep] round {rnd}: {sum(o is not None for o in outputs)}/{m} outputs, "
+                      f"pool {len(self.pool)}, rows {len(self._X)}, queries {self._queries}")
             if all(o is not None for o in outputs):
                 break
             if not progress:
@@ -404,9 +704,27 @@ class DeepPeeler:
                             self._add(sig, sig.compute(self._cols))
                     products_added = True
                     log.append({"round": rnd, "how": f"added pairwise products; pool {len(self.pool)}"})
+                    self._run_queries(outputs, log, rnd)
+                    continue
+                if self.cofactor_rule and not cofactor_done.get(len(self._X)):
+                    cofactor_done[len(self._X)] = True
+                    unsolved = [j for j in range(m) if outputs[j] is None]
+                    q0 = self._queries
+                    added = self._cofactor(unsolved, log, rnd)
+                    self._run_queries(outputs, log, rnd)
+                    if added or self._queries > q0:
+                        continue
+                if not allow_wide:
+                    allow_wide = True
+                    log.append({"round": rnd, "how": "no small explanation left: allowing wide single-neuron fits"})
                     continue
                 break
-        return DeepModel(n, list(self.pool), outputs, log, time.time() - t0)
+        model = DeepModel(n, list(self.pool), outputs, log, time.time() - t0)
+        model.queries = self._queries
+        model.rows = len(self._X)
+        model.wide = sorted(wide_outputs)
+        model.X, model.Y = self._X, self._Y
+        return model
 
 
 # --------------------------------------------------------------------------- #
@@ -491,28 +809,38 @@ def prove(model: DeepModel, z3ref: Callable, timeout_ms: int = 600_000, countere
 
 
 def certify_deep(learner: "DeepPeeler", X: np.ndarray, f: Callable, z3ref: Callable,
-                 max_rounds: int = 20, timeout_ms: int = 600_000) -> Dict:
+                 max_rounds: int = 20, timeout_ms: int = 600_000, membership: bool = False) -> Dict:
     """Fit, prove, and add Z3 counterexamples (labelled by the reference) until
     every output is proven or the round budget runs out.
 
     Counterexamples are oracle access (equivalence queries); their number is
     reported.  They matter for signals that random examples almost never
     exercise, e.g. the carry out of an all-ones column of a multiplier.
+
+    ``membership=True`` also lets the learner run the black box f on inputs it
+    chooses (membership queries, counted separately).  The aim is to need
+    **zero** equivalence-query counterexamples, so that the reference is used
+    only for the final proof.
     """
     X = np.asarray(X, dtype=np.uint8)
     history = []
     t0 = time.time()
+    mq = 0
     for rnd in range(max_rounds + 1):
-        model = learner.fit(X, f(X))
+        model = learner.fit(X, f(X), oracle=f if membership else None)
+        mq += getattr(model, "queries", 0)
+        X = getattr(model, "X", X)
         if hasattr(z3ref, "check"):  # a checker object (families.Z3Checker / ExhaustiveChecker)
             status, cex = z3ref.check(model)
         else:
             status, cex = prove(model, z3ref, timeout_ms, counterexamples=True)
+        done = all(v == "proven" for v in status.values()) or not cex or rnd == max_rounds
         history.append({"round": rnd, "rows": len(X), "proven": sum(v == "proven" for v in status.values()),
-                        "outputs": len(status)})
-        if all(v == "proven" for v in status.values()) or not cex or rnd == max_rounds:
+                        "outputs": len(status), "cex": 0 if done else len(cex)})
+        if done:
             break
         X = np.vstack([X] + [c[None, :] for c in cex])
     return {"model": model, "status": status, "proven": all(v == "proven" for v in status.values()),
-            "queries": history[-1]["rows"] - history[0]["rows"],
+            "queries": sum(h["cex"] for h in history), "membership_queries": mq,
+            "wide_outputs": list(getattr(model, "wide", [])),
             "rounds": len(history) - 1, "history": history, "seconds": time.time() - t0}
