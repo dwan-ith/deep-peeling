@@ -116,14 +116,21 @@ if __name__ == "__main__":
                 if (name, variant) in done:
                     continue
                 t0 = time.time()
-                try:
-                    p = subprocess.run([sys.executable, "-W", "ignore", os.path.abspath(__file__), "--one", name, variant],
-                                       capture_output=True, text=True, timeout=LIMIT_S, cwd=ROOT)
-                    lines = [l for l in p.stdout.splitlines() if l.startswith("{")]
-                    row = json.loads(lines[-1]) if lines else {"circuit": name, "variant": variant,
-                                                               "error": "crashed: " + p.stderr[-300:]}
-                except subprocess.TimeoutExpired:
-                    row = {"circuit": name, "variant": variant, "error": f"timeout ({LIMIT_S // 60} min)"}
+                from _resources import is_oom, wait_for_memory
+
+                for attempt in (1, 2):  # retry once after an out-of-memory crash
+                    wait_for_memory(4.0, log=lambda s: print(s, flush=True))
+                    try:
+                        p = subprocess.run([sys.executable, "-W", "ignore", os.path.abspath(__file__), "--one", name,
+                                            variant], capture_output=True, text=True, timeout=LIMIT_S, cwd=ROOT)
+                        lines = [l for l in p.stdout.splitlines() if l.startswith("{")]
+                        row = json.loads(lines[-1]) if lines else {"circuit": name, "variant": variant,
+                                                                   "error": "crashed: " + p.stderr[-300:]}
+                    except subprocess.TimeoutExpired:
+                        row = {"circuit": name, "variant": variant, "error": f"timeout ({LIMIT_S // 60} min)"}
+                    if not is_oom(row.get("error", "")):
+                        break
+                    row["resource_failure"] = True  # machine out of memory: not a method result
                 with open(JSONL, "a") as fh:
                     fh.write(json.dumps(row) + "\n")
                 print(f"[epfl] {name} {variant}: {row.get('proven')}/{row.get('n_outputs')} proven "

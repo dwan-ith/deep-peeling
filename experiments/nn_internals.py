@@ -257,10 +257,18 @@ if __name__ == "__main__":
         done = set()
         if os.path.exists(JSONL):
             done = {(r["family"], r["m"]) for r in map(json.loads, filter(str.strip, open(JSONL)))}
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from _resources import is_oom, wait_for_memory
+
         for fam, m, N in TASKS:
             if (fam, m) in done:
                 continue
-            row = run(fam, m, N)
+            for attempt in (1, 2):  # retry once if any variant died for lack of memory
+                wait_for_memory(4.0, log=lambda s: print(s, flush=True))
+                row = run(fam, m, N)
+                if not any(isinstance(v, dict) and is_oom(v.get("error", "")) for v in row.values()):
+                    break
+                row["resource_failure"] = True
             with open(JSONL, "a") as fh:
                 fh.write(json.dumps(row) + "\n")
     report()

@@ -223,13 +223,20 @@ if __name__ == "__main__":
                 t0 = time.time()
                 import subprocess
 
-                try:  # each job in its own process with a time limit; a timeout is a result
-                    p = subprocess.run([sys.executable, "-W", "ignore", os.path.abspath(__file__), "--one", key(spec)],
-                                       capture_output=True, text=True, timeout=a.limit, cwd=ROOT)
-                    lines = [l for l in p.stdout.splitlines() if l.startswith("{")]
-                    row = json.loads(lines[-1]) if lines else dict(spec, error="crashed: " + p.stderr[-400:])
-                except subprocess.TimeoutExpired:
-                    row = dict(spec, error=f"timeout ({a.limit // 60} min)", timeout=True)
+                from _resources import is_oom, wait_for_memory
+
+                for attempt in (1, 2):  # retry once after an out-of-memory crash
+                    wait_for_memory(3.0, log=lambda s: print(s, flush=True))
+                    try:  # each job in its own process with a time limit; a timeout is a result
+                        p = subprocess.run([sys.executable, "-W", "ignore", os.path.abspath(__file__), "--one",
+                                            key(spec)], capture_output=True, text=True, timeout=a.limit, cwd=ROOT)
+                        lines = [l for l in p.stdout.splitlines() if l.startswith("{")]
+                        row = json.loads(lines[-1]) if lines else dict(spec, error="crashed: " + p.stderr[-400:])
+                    except subprocess.TimeoutExpired:
+                        row = dict(spec, error=f"timeout ({a.limit // 60} min)", timeout=True)
+                    if not is_oom(row.get("error", "") + row.get("trace", "")):
+                        break
+                    row["resource_failure"] = True  # machine out of memory: not a method result
                 with open(JSONL, "a") as fh:
                     fh.write(json.dumps(row) + "\n")
                 done.add(key(spec))

@@ -232,6 +232,96 @@ the order of n² queries in general; Maass & Turán 1994 [verify]).
 
 ---
 
+## 4d. Deep peeling: multi-output circuits, layer by layer (`hybrid/deep.py`)
+
+**Setting.** Examples `(x, y)` with `y ∈ {0,1}^m` (all outputs of a circuit).
+Optionally, **membership queries**: the learner may run the black box on
+inputs it chooses. A reference circuit is used *only* to evaluate the result
+(one final proof); it is never consulted during learning.
+
+**Representation.** A growing *pool* of signals, each with an exact symbolic
+definition over earlier signals: inputs, constants, pairwise products, ANDs
+of literals, parities, count bits, and single threshold-modular circuits. Every
+output is assigned one pool signal. The pool is a layered network of threshold
+and modulus neurons (depth = longest definition chain).
+
+**Each round**, for every unsolved output, in order of cost:
+1. the output equals a pool signal or its complement;
+2. **affine step:** `y = b ⊕ parity(S)` over the pool, by Gaussian elimination
+   over GF(2), accepted only if consistent with *every* row and
+   over-determined by `slack` extra rows;
+3. **small neuron:** one threshold-modular circuit over the pool with total
+   |weight| ≤ `max_weight`.
+
+**Sources of hidden signals** (proposed, never accepted without an exact fit):
+- **Count rule (datapath).** When `y = parity(S)` is accepted, add bits
+  `1 … ⌊log₂|S|⌋` of `Σ_{s∈S} s`. Bit 0 of a count is its parity; the higher
+  bits are carries. Each is a modular-threshold neuron
+  `[(Σ_S s) mod 2^{k+1} ≥ 2^k]`.
+- **Spectral cofactoring (control).** When stuck, split the rows on the pool
+  signal `p` maximising
+  `ΔE(p) = Σ_i [½E(y_i | p=1) + ½E(y_i | p=0) − E(y_i)]`, where
+  `E(y) = E[ỹ]² + Σ_j E[ỹ f̃_j]²` is the degree-≤1 Fourier energy (±1
+  encoding). Recurse until in every branch each unsolved output is a pool
+  signal, its complement or a constant. Propose each branch's condition
+  `sel = AND(path)` and `sel AND q` for the branch value `q`. Every output is
+  then `⊕_branches (sel ∧ q)`, which step 2 solves exactly (branches
+  partition the input space). This is Shannon expansion guided by the gain.
+- **Pairwise products** of inputs, once, when nothing else progresses.
+- **Wide fits** (one neuron with large weights) only as a flagged last resort.
+
+**Solver-checked identity.** When a proposed signal coincides with an existing
+one, or with a constant, on every sampled row, Z3 decides whether the two
+*definitions* are equal. If equal, it is dropped. If different, it is kept as
+a *rare* signal, and Z3's distinguishing inputs become membership queries.
+Signals active on fewer than `rare_rate` of rows are also exercised by queries.
+
+**Proposition 7 (soundness).** Every accepted output signal is consistent with
+every labelled row, including all membership-query rows. Every pool signal has
+an exact definition, so the learned network computes a well-defined Boolean
+function, which Z3 (or exhaustive simulation) can compare against a reference.
+*Proof:* acceptance tests consistency on all rows; queries that refute an
+accepted output revoke it. ∎
+
+This is soundness *on the data*, not exactness on unseen inputs. Exactness is
+established only by the final proof against a reference.
+
+**Proposition 8 (count bits recover ripple and column-compression carries).**
+If output `y_k = a_k ⊕ b_k ⊕ c_k` with `c_{k+1} = MAJ(a_k, b_k, c_k)` (an
+adder), then once `y_k` is accepted as `parity({a_k, b_k, c_k})`, its count
+bit 1 *is* `c_{k+1}`. By induction the count rule produces every carry, and
+each `y_k` is an affine function of the pool after `k` rounds. The same
+argument applies column by column to a schoolbook multiplier: products as
+inputs, a column's parity as the output bit, its count bits as the carries
+into the next columns. *Proof:* bit 1 of `a + b + c` for bits a, b, c is
+`MAJ(a, b, c)`. ∎ The learner is not told this structure; it follows from the
+rule.
+
+**Proposition 9 (spectral gain separates select from data bits in a
+multiplexer).** For `y_i = d_{(i − s) mod 2^r}` (a rotator with `2^r` data bits
+`d` and `r` select bits `s`, uniform inputs): `E(y_i) = 2^{−r}`. Splitting on
+any data bit leaves it unchanged (gain 0). Splitting on any select bit
+doubles it (gain `2^{−r}` per output, `1` in total over `2^r` outputs). So the
+greedy split picks select bits, and after `r` splits every branch has
+`E = 1` (each output is one data bit). *Proof:* direct computation of the
+degree-1 coefficients. ∎ For `max(a, b)` the gain on the most significant bits
+is `1/8` per lower output and `≈ 0` on low bits. But the comparison cascade
+needs about `2n` splits, and every split halves the rows per branch, so random
+examples alone run out; membership queries supply the starved branches.
+
+**What is not claimed.**
+- The count rule encodes the arithmetic fact that sums produce carries. It is
+  generic (no circuit templates), but it *is* a prior about sum-structured
+  logic.
+- Spectral cofactoring is Shannon expansion with a Fourier split criterion;
+  related criteria exist in decision-tree and decision-diagram learning
+  (e.g. Chen & Jiang, IWLS 2025).
+- Learning general deep circuits from random examples is cryptographically
+  hard (Klivans & Sherstov; Kearns & Valiant). Deep peeling succeeds exactly
+  where the hidden signals are reachable by one of the generic rules above.
+
+---
+
 ## 5. The boundary (honest negative results)
 
 * `parity ⊕ threshold`. Every non-constant Fourier coefficient has degree > k,
