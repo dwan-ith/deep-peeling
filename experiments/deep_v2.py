@@ -196,7 +196,18 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--suite", default="core")
     ap.add_argument("--report-only", action="store_true")
+    ap.add_argument("--limit", type=int, default=1200, help="seconds per job")
+    ap.add_argument("--one", default=None, help=argparse.SUPPRESS)
     a = ap.parse_args()
+    if a.one:
+        try:
+            print(json.dumps(run(json.loads(a.one))))
+        except Exception as e:
+            import traceback
+
+            print(json.dumps(dict(json.loads(a.one), error=f"{type(e).__name__}: {e}",
+                                  trace=traceback.format_exc()[-800:])))
+        sys.exit(0)
     if not a.report_only:
         os.makedirs(OUT, exist_ok=True)
         done = set()
@@ -210,12 +221,15 @@ if __name__ == "__main__":
                 if key(spec) in done:
                     continue
                 t0 = time.time()
-                try:
-                    row = run(spec)
-                except Exception as e:
-                    import traceback
+                import subprocess
 
-                    row = dict(spec, error=f"{type(e).__name__}: {e}", trace=traceback.format_exc()[-800:])
+                try:  # each job in its own process with a time limit; a timeout is a result
+                    p = subprocess.run([sys.executable, "-W", "ignore", os.path.abspath(__file__), "--one", key(spec)],
+                                       capture_output=True, text=True, timeout=a.limit, cwd=ROOT)
+                    lines = [l for l in p.stdout.splitlines() if l.startswith("{")]
+                    row = json.loads(lines[-1]) if lines else dict(spec, error="crashed: " + p.stderr[-400:])
+                except subprocess.TimeoutExpired:
+                    row = dict(spec, error=f"timeout ({a.limit // 60} min)", timeout=True)
                 with open(JSONL, "a") as fh:
                     fh.write(json.dumps(row) + "\n")
                 done.add(key(spec))

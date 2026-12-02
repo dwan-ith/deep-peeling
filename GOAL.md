@@ -86,6 +86,14 @@ hidden targets are found:
 - That the count-bit (carry) rule is new. Column compression is textbook; the
   claim is discovering it from examples.
 
+## Frozen method for unseen benchmarks
+
+The deep learner was frozen at commit **6f96a9d** (2 December 2026), before any
+EPFL circuit was run in bulk. Only two smoke tests (`ctrl`, `int2float`)
+checked that the pipeline worked; nothing was tuned on them. Any later change
+to the learner must be re-run on all EPFL circuits and reported as a new
+version.
+
 ## Novelty status
 
 | component | checked | verdict |

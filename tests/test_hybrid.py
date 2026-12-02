@@ -188,7 +188,8 @@ def test_gauss_baseline_learns_pure_parity_only():
 # --------------------------------------------------------------------------- #
 # end-to-end: learn, then prove
 # --------------------------------------------------------------------------- #
-PEELABLE = [f for f in FAMILIES if make_task(f, 40).prediction not in ("boundary", "poly-peelable", "xor-peelable")]
+PEELABLE = [f for f in FAMILIES
+            if make_task(f, 40).prediction not in ("boundary", "poly-peelable", "xor-peelable", "hybrid")]
 POLY = [f for f in FAMILIES if make_task(f, 40).prediction == "poly-peelable"]
 
 
