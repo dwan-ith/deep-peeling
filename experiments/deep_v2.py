@@ -41,14 +41,17 @@ ARITH = [("add", 8, 2000), ("add", 32, 4000), ("add", 128, 8000), ("sub", 8, 400
          ("mul", 4, 2000), ("mul", 6, 4000), ("mul", 8, 8000), ("max", 4, 2000), ("max", 8, 4000)]
 CONTROL = [("hamming", 4, 2000), ("decoder", 4, 2000), ("vote", 5, 4000), ("popcount", 16, 4000),
            ("comparator", 8, 4000), ("priority", 16, 4000), ("shifter", 8, 4000), ("shifter", 16, 8000)]
-ABLATE = [("add", 32, 4000), ("mul", 6, 4000), ("shifter", 8, 4000), ("max", 4, 2000), ("priority", 16, 4000)]
+ABLATE = [("add", 32, 4000), ("mul", 6, 4000), ("shifter", 8, 4000), ("max", 4, 2000), ("priority", 16, 4000),
+          ("comparator", 8, 4000)]
 ABLATIONS = {
     "full": {},
     "no count rule": {"count_rule": False},
     "no cofactoring": {"cofactor_rule": False},
+    "no decision lists": {"dlist_rule": False},
+    "no control rules": {"cofactor_rule": False, "dlist_rule": False},
     "no products": {"products": False},
     "no solver check": {"solver_check": False},
-    "single layer only": {"count_rule": False, "cofactor_rule": False, "products": False},
+    "single layer only": {"count_rule": False, "cofactor_rule": False, "products": False, "dlist_rule": False},
 }
 
 
@@ -64,7 +67,8 @@ SUITES = {
     "passive": [_spec(f, m, N, 0, membership=False) for f, m, N in ARITH + CONTROL],
     # shuffled input positions and output order
     "order": [_spec(f, m, N, 0, order=o) for f, m, N in [("add", 32, 4000), ("mul", 6, 4000),
-                                                         ("shifter", 8, 4000), ("max", 4, 2000)]
+                                                         ("shifter", 8, 4000), ("max", 4, 2000),
+                                                         ("comparator", 8, 4000)]
               for o in (1, 2, 3)],
     # examples needed
     "sweep": [_spec(f, m, N, s) for f, m in [("add", 32), ("mul", 6), ("shifter", 8)]

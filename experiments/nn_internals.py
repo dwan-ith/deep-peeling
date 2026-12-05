@@ -206,7 +206,7 @@ def run(family, m, N, seed=0):
     def oracle(Z):
         return np.stack(list(true_hidden(family, m, Z).values()), axis=1)
 
-    off = {"count_rule": False, "cofactor_rule": False, "seed": seed}
+    off = {"count_rule": False, "cofactor_rule": False, "dlist_rule": False, "seed": seed}
     variants = {
         "no proposals": (DeepPeeler(**off), None),
         "single neurons": (DeepPeeler(**off), neur_fn),

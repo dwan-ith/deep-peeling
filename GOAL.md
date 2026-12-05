@@ -80,6 +80,14 @@ hidden targets are found:
 
 ## Claims we must not make
 
+- That gradient descent *cannot* learn adders. No theorem says so, and
+  bit-serial networks with weight sharing (Neural GPU, arithmetic
+  transformers) do learn long addition when given the bit order. Our claim is
+  empirical and specific: standard networks on random examples, and no
+  proof of exactness.
+- That deep peeling is the first multi-layer perceptron learner with a
+  convergence guarantee (see constructive networks below).
+
 - Beating the IWLS 2020 contest (we tie unconstrained; 5th of 11 under its rules).
 - Exact recovery of carries from random examples alone. Rare carries need
   counterexamples, for any learner.
@@ -88,11 +96,23 @@ hidden targets are found:
 
 ## Frozen method for unseen benchmarks
 
-The deep learner was frozen at commit **6f96a9d** (2 December 2026), before any
-EPFL circuit was run in bulk. Only two smoke tests (`ctrl`, `int2float`)
-checked that the pipeline worked; nothing was tuned on them. Any later change
-to the learner must be re-run on all EPFL circuits and reported as a new
-version.
+**Version 3 (current).** Frozen at the commit that adds decision-list neurons
+(5 December 2026), before any v3 run on EPFL. What changed from v2:
+
+- a *decision-list* unit for lexicographic logic (comparison, priority, max).
+  Rivest's greedy algorithm, learned actively: rules backed by fewer than 24
+  rows trigger membership queries in that region first;
+- query inputs are diversified with unsat cores, instead of random
+  assignments that mostly conflict with the region.
+
+v2 failed on comparator 8 (1/2), max 8 (5/8) and priority 16 (3/5). Spot checks
+of v3 on seed 0: all proven with zero reference counterexamples. Results of v2
+are kept in `results/hybrid/*_method-v2.jsonl` and are not mixed with v3.
+
+Version 2 was frozen at commit **6f96a9d** (2 December 2026). Under v2 only
+three EPFL runs happened: two smoke tests (`ctrl`, `int2float`) and `adder`.
+Nothing was tuned on EPFL circuits. Any later change to the learner must be
+re-run on all EPFL circuits and reported as a new version.
 
 ## Novelty status
 
@@ -100,6 +120,8 @@ version.
 |---|---|---|
 | single-layer peeling | yes | moderate; ingredients classical |
 | deep peeling | yes (2026-11-29) | moderate; nearest prior: HINT 1997, classifier chains, netlist reverse engineering, oracle-guided synthesis |
+| decision-list neurons | yes (2026-12-05) | the unit is classical (Rivest 1987, k-decision lists are PAC-learnable; a 1-decision list is a threshold function with exponential weights). New only as a hidden/output unit inside deep peeling, learned with active region queries |
+| "perceptron convergence for deep networks" framing | yes (2026-12-05) | **prior art exists**: constructive networks (tiling, upstart, tower/pyramid, cascade-correlation) build multi-layer perceptron networks with convergence guarantees, but only zero *training* error (hidden targets chosen to separate the sample, which memorises). Our claim must be the difference: structural hidden targets, exactness on all inputs with proof, generalisation from few examples |
 | direction 2 | yes (2026-11-30) | **low–moderate on its own**. Nearest: MIPS (Michaud et al. 2024: train an RNN, discretise hidden states, symbolic regression; rediscovered a ripple-carry adder as a loop, failed on majority / mod / div tasks); Elser & Lal 2026 (networks of exact threshold units trained by projections, not gradients; 2–3-bit multipliers from full tables); rule extraction (KBANN, M-of-N, TREPAN, DeepRED); NullaNet / LogicNets (neurons as truth tables). Defensible only as a *measurement inside* the paper: how much credit assignment a backprop network supplies for feed-forward circuits learned from random examples, with exact per-neuron refitting, algebra as fallback, and Z3 proofs at scale. |
 
 ## Must cite (found in the novelty checks)
@@ -124,6 +146,15 @@ version.
   - MACCHIATO (Ghoukasian & Kratsios 2026);
   - ICCAD 2019 logic-regression contest;
   - IWLS 2020 contest (Rai et al.).
+- **Constructive multi-layer perceptron networks:**
+  - tiling algorithm (Mézard & Nadal 1989);
+  - upstart (Frean 1990);
+  - tower / pyramid / pocket algorithms (Gallant 1990);
+  - cascade-correlation (Fahlman & Lebiere 1990).
+- **Decision lists:** Rivest (1987).
+- **Logic-gate networks and FPGA-mapped networks:**
+  - differentiable logic-gate networks (Petersen et al., NeurIPS 2022);
+  - LogicNets (2020), LUTNet (2019), NullaNet (2018), PolyLUT (2023).
 - **Hardness:**
   - Blum & Rivest 1992;
   - Klivans & Sherstov;

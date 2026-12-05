@@ -132,8 +132,17 @@ def test_solver_check_is_what_removes_the_need_for_reference_counterexamples():
 def test_cofactoring_learns_barrel_shifter_and_is_necessary():
     r, k = _certify("shifter", 8, 4000, membership=False)
     assert r["proven"]
-    r_off, _ = _certify("shifter", 8, 4000, membership=False, cofactor_rule=False)
+    # a multiplexer is also a short decision list, so both control-logic rules
+    # must be off for the ablation to fail
+    r_off, _ = _certify("shifter", 8, 4000, membership=False, cofactor_rule=False, dlist_rule=False)
     assert not r_off["proven"]
+
+
+def test_decision_lists_learn_comparator_without_reference_counterexamples():
+    # "a > b" as one threshold neuron needs weights 1, 2, 4, ..., 128; as a
+    # decision list it is short, and active queries make it exact
+    r, k = _certify("comparator", 8, 4000, membership=True)
+    assert r["proven"] and r["queries"] == 0 and not r["wide_outputs"]
 
 
 def test_learner_is_insensitive_to_output_and_input_order():

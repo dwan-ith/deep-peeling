@@ -1,1 +1,0 @@
-{"circuit": "adder", "suite": "arithmetic", "variant": "deep", "n_inputs": 256, "n_outputs": 129, "gates": 1020, "N": 8000, "solved": 129, "proven": 129, "refuted": 0, "proof_timeouts": 0, "membership_queries": 0, "wide": 0, "outputs_exact_on_test": 129, "mean_test_acc": 1.0, "depth": 128, "seconds": 40.4}

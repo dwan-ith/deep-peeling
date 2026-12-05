@@ -80,6 +80,18 @@ class Signal:
         if k == "circuit":
             S, circ = a  # circuit over the pool signals S (local indices)
             return circ.evaluate(np.stack([cols[s] for s in S], axis=1))
+        if k == "dlist":
+            # decision list: the first rule whose term fires gives the value
+            n = len(cols[0])
+            out = np.zeros(n, dtype=np.uint8)
+            free = np.ones(n, dtype=bool)
+            for term, leaf in a[0]:
+                fire = free.copy()
+                for i, pol in term:
+                    fire &= (cols[i] == pol)
+                out[fire] = _leaf_np(leaf, cols)[fire]
+                free &= ~fire
+            return out
         raise ValueError(k)
 
     def z3(self, ex: List):
@@ -112,7 +124,21 @@ class Signal:
         if k == "circuit":
             S, circ = a
             return circ.to_z3([ex[s] for s in S])
+        if k == "dlist":
+            acc = z3.BoolVal(False)
+            for term, leaf in reversed(a[0]):
+                cond = z3.And([ex[i] if pol else z3.Not(ex[i]) for i, pol in term] or [z3.BoolVal(True)])
+                val = z3.BoolVal(bool(leaf[1])) if leaf[0] == "c" else (
+                    ex[leaf[1]] if leaf[2] else z3.Not(ex[leaf[1]]))
+                acc = z3.If(cond, val, acc)
+            return acc
         raise ValueError(k)
+
+
+def _leaf_np(leaf, cols):
+    if leaf[0] == "c":
+        return np.full(len(cols[0]), leaf[1], dtype=np.uint8)
+    return cols[leaf[1]] if leaf[2] else (1 - cols[leaf[1]]).astype(np.uint8)
 
 
 @dataclass
@@ -159,7 +185,9 @@ class DeepModel:
             s = self.pool[i]
             deps = list(s.args[0]) if s.kind in ("parity", "count", "circuit") else (
                 list(s.args) if s.kind == "product" else
-                ([i for i, _ in s.args[0]] if s.kind == "and" else []))
+                ([i for i, _ in s.args[0]] if s.kind == "and" else
+                 ([i for t, lf in s.args[0] for i, _ in t] + [lf[1] for t, lf in s.args[0] if lf[0] == "l"]
+                  if s.kind == "dlist" else [])))
             for d in deps:
                 rec(d)
             lines.append(f"{s.name} := {self._def(s)}")
@@ -182,6 +210,14 @@ class DeepModel:
         if s.kind == "circuit":
             S, circ = s.args
             return circ.describe() + "  over (" + ", ".join(f"x{k}={nm(i)}" for k, i in enumerate(S)) + ")"
+        if s.kind == "dlist":
+            lit = lambda i, pol: nm(i) if pol else f"NOT {nm(i)}"
+            parts = []
+            for term, leaf in s.args[0]:
+                cond = " AND ".join(lit(i, p) for i, p in term) or "otherwise"
+                val = str(leaf[1]) if leaf[0] == "c" else lit(leaf[1], leaf[2])
+                parts.append(f"if {cond}: {val}")
+            return "; ".join(parts)
         return s.kind
 
     def depth(self) -> int:
@@ -220,6 +256,12 @@ class DeepPeeler:
                      label by running the black box) per fit.
     cofactor_rule  : the control-logic source of hidden signals (spectral
                      cofactoring, see ``_cofactor``).  Off = ablation.
+    dlist_rule     : lexicographic (priority / comparison) logic: fit an output
+                     as a decision list of <= dlist_k-literal terms (Rivest's
+                     greedy algorithm), see ``_fit_dlist``.  A 1-decision list is
+                     a threshold neuron with doubling weights; learning it as a
+                     list is exact where the weight-capped LP is not.  Tried
+                     only when stuck, before any wide fit.  Off = ablation.
     """
 
     def __init__(self, slack: int = 32, max_rounds: int = 200, products: bool = True,
@@ -228,7 +270,8 @@ class DeepPeeler:
                  solver_check: bool = True, query_budget: int = 4000, queries_per_signal: int = 8,
                  rare_rate: float = 0.002, z3_timeout_ms: int = 3000,
                  cofactor_rule: bool = True, cofactor_depth: int = 12, cofactor_leaves: int = 512,
-                 cofactor_min_rows: int = 48):
+                 cofactor_min_rows: int = 48, dlist_rule: bool = True, dlist_k: int = 2,
+                 dlist_literals: int = 96, dlist_max_rules: int = 64, dlist_region: int = 32, dlist_min_cover: int = 24):
         self.slack, self.max_rounds, self.products = slack, max_rounds, products
         self.shallow_pool, self.max_count_set, self.seed, self.verbose = shallow_pool, max_count_set, seed, verbose
         self.count_rule, self.snap_tol, self.max_weight = count_rule, snap_tol, max_weight
@@ -236,6 +279,9 @@ class DeepPeeler:
         self.queries_per_signal, self.rare_rate, self.z3_timeout_ms = queries_per_signal, rare_rate, z3_timeout_ms
         self.cofactor_rule, self.cofactor_depth = cofactor_rule, cofactor_depth
         self.cofactor_leaves, self.cofactor_min_rows = cofactor_leaves, cofactor_min_rows
+        self.dlist_rule, self.dlist_k = dlist_rule, dlist_k
+        self.dlist_literals, self.dlist_max_rules, self.dlist_region = dlist_literals, dlist_max_rules, dlist_region
+        self.dlist_min_cover = dlist_min_cover
 
     # -- z3 view of the pool ------------------------------------------------- #
     def _z3_of(self, i: int):
@@ -260,6 +306,12 @@ class DeepPeeler:
             fix = np.nonzero(self._rng.random(n) < frac)[0]
             assume = [self._xs[i] if self._rng.random() < 0.5 else z3.Not(self._xs[i]) for i in fix]
             r = s.check(*assume)
+            for _ in range(6):  # drop only the assumptions that conflict (unsat core)
+                if r != z3.unsat or not assume:
+                    break
+                core = {str(c) for c in s.unsat_core()}
+                assume = [a for a in assume if str(a) not in core]
+                r = s.check(*assume)
             if r != z3.sat:
                 if r == z3.unsat and not assume:
                     break
@@ -558,6 +610,106 @@ class DeepPeeler:
         circ = HybridCircuit(len(used), tuple(units), m.circuit.formula)
         return tuple(used), circ, weight > self.max_weight
 
+    def _fit_dlist(self, j: int, outputs, log, rnd):
+        """Output j as a decision list (see ``_dlist_greedy``).
+
+        With an oracle, the list is learned *actively*: whenever fewer than
+        ``dlist_region`` rows reach the next rule (the inputs no earlier rule
+        covers -- e.g. a == b for a comparator, which random data almost never
+        hits), we query inputs from that region before choosing the rule, so
+        no rule is chosen from a handful of examples."""
+        import z3
+
+        enriched: Dict[Tuple, int] = {}
+        for _ in range(96):
+            res = self._dlist_greedy(self._Y[:, j], enriched)
+            if res is None or res[0] != "need":
+                return res
+            prefix = res[1]
+            enriched[prefix] = enriched.get(prefix, 0) + 1
+            if self._oracle is None or self._queries >= self.query_budget:
+                continue
+            ex = [self._z3_of(i) for i in range(len(self.pool))]
+            cond = z3.And([z3.Not(z3.And([ex[i] if pol else z3.Not(ex[i]) for i, pol in t] or [z3.BoolVal(True)]))
+                           for t in prefix] or [z3.BoolVal(True)])
+            self._queue += self._witnesses(cond, 24)
+            self._run_queries(outputs, log, rnd)
+        return None
+
+    def _dlist_greedy(self, y: np.ndarray, enriched=None):
+        """y as a decision list of <= dlist_k-literal terms over the pool.
+
+        Rivest's greedy algorithm (1987): repeatedly take the term that covers
+        the most remaining rows on which y is constant -- or equal to one pool
+        literal -- emit that rule, and drop the rows.  It succeeds whenever a
+        consistent list exists.  Comparators ("a > b"), priority encoders and
+        max/min selections are short lists, though as single threshold neurons
+        they need weights 1, 2, 4, ... (exponentially small margin).
+        Returns (rules, used pool indices) or None."""
+        n = len(y)
+        sigs = [i for i, s in enumerate(self.pool) if s.kind != "const"
+                and self._cols[i].min() != self._cols[i].max()]
+        sigs = sorted(sigs, key=lambda i: (self.pool[i].depth, i))[:self.dlist_literals]
+        lits = [(i, pol) for i in sigs for pol in (1, 0)]
+        pk = lambda b: np.packbits(b.astype(bool))
+        L = np.stack([pk(self._cols[i] == pol) for i, pol in lits])
+        terms = [()] + [(a,) for a in range(len(lits))]
+        T = [pk(np.ones(n, dtype=bool))[None], L]
+        if self.dlist_k >= 2:
+            for a in range(len(lits)):
+                b0 = a + 2 if a % 2 == 0 else a + 1  # skip x AND NOT x
+                if b0 < len(lits):
+                    terms += [(a, b) for b in range(b0, len(lits))]
+                    T.append(L[a] & L[b0:])
+        T = np.concatenate(T)
+        Yp = pk(y == 1)
+        D = L ^ Yp  # leaf literal l agrees with y exactly where D_l is 0
+        R = pk(np.ones(n, dtype=bool))
+        pop = lambda A: np.bitwise_count(A).sum(-1, dtype=np.int64)
+        rules = []
+        while pop(R) > 0:
+            if len(rules) >= self.dlist_max_rules:
+                return None
+            prefix = tuple(r[0] for r in rules)
+            tries = (enriched or {}).get(prefix, 0)
+            rem = int(pop(R))
+            if rem < self.dlist_region and tries == 0:
+                return "need", prefix
+            C = T & R
+            cnt = pop(C)
+            pos = pop(C & Yp)
+            pure0, pure1 = (cnt > 0) & (pos == 0), (cnt > 0) & (pos == cnt)
+            best, best_cnt = None, 0
+            for v, pure in ((0, pure0), (1, pure1)):
+                if pure.any():
+                    t = int(np.argmax(np.where(pure, cnt, -1)))
+                    if cnt[t] > best_cnt:
+                        best, best_cnt = (t, ("c", v)), int(cnt[t])
+            cand = np.nonzero(cnt > best_cnt)[0]
+            if len(cand):
+                cand = cand[np.argsort(-cnt[cand])][:256]
+                for t in cand:  # literal leaves: y equals a pool literal on the cover
+                    ok = pop(D & C[t]) == 0
+                    if ok.any():
+                        l = int(np.argmax(ok))
+                        best, best_cnt = (int(t), ("l", lits[l][0], lits[l][1])), int(cnt[t])
+                        break
+            # a rule backed by few rows may be pure by chance (thousands of
+            # candidate terms): ask for more rows from this region first
+            if best is not None and best_cnt < min(rem, self.dlist_min_cover) and tries < 3:
+                return "need", prefix
+            if best is None:
+                if tries < 3 and enriched is not None:
+                    return "need", prefix
+                return None
+            t, leaf = best
+            rules.append((tuple(lits[a] for a in terms[t]), leaf))
+            R = R & ~T[t]
+        if len(rules) * (self.dlist_k + 1) * 8 > n:  # Occam guard
+            return None
+        used = sorted({i for term, lf in rules for i, _ in term} | {lf[1] for _, lf in rules if lf[0] == "l"})
+        return tuple(rules), used
+
     def _snap(self, c: np.ndarray):
         """Snap a candidate column to one exact threshold neuron over the pool."""
         from .circuit import HybridCircuit, ThrUnit, Var
@@ -616,6 +768,7 @@ class DeepPeeler:
         products_added = False
         allow_wide = False
         cofactor_done: Dict[int, bool] = {}
+        dlist_done: Dict[int, bool] = {}
         cand = None if candidates is None else np.asarray(candidates, dtype=np.uint8)
         pending = [] if cand is None else list(range(cand.shape[1]))
         # state at the last expensive attempt for each output / candidate: a fit
@@ -713,6 +866,35 @@ class DeepPeeler:
                     added = self._cofactor(unsolved, log, rnd)
                     self._run_queries(outputs, log, rnd)
                     if added or self._queries > q0:
+                        continue
+                if self.dlist_rule and not dlist_done.get(len(self._X)):
+                    dlist_done[len(self._X)] = True
+                    added = 0
+                    for j in range(m):
+                        if outputs[j] is not None:
+                            continue
+                        dl = self._fit_dlist(j, outputs, log, rnd)
+                        if dl is None:
+                            continue
+                        rules, used = dl
+                        y = self._Y[:, j]
+                        sig = Signal("dlist", (rules,), f"y{j}", self._depth(used))
+                        outputs[j] = self._append(sig, y.copy(), y.tobytes())
+                        added += 1
+                        log.append({"round": rnd, "output": j, "how": f"decision list of {len(rules)} rules"})
+                        if self._oracle is not None:  # exercise every rule on inputs we choose
+                            import z3
+
+                            ex = [self._z3_of(i) for i in range(len(self.pool))]
+                            earlier = []
+                            for term, _ in rules:
+                                cond = z3.And([ex[i] if pol else z3.Not(ex[i]) for i, pol in term]
+                                              or [z3.BoolVal(True)])
+                                self._queue += self._witnesses(z3.And([cond] + [z3.Not(e) for e in earlier]),
+                                                               max(2, self.queries_per_signal // 2))
+                                earlier.append(cond)
+                    self._run_queries(outputs, log, rnd)
+                    if added:
                         continue
                 if not allow_wide:
                     allow_wide = True

@@ -23,3 +23,4 @@ Random training examples; certification by Z3 (or exhaustive simulation for smal
 | shifter | 16 | 0 | 20 | 16 | 8,000 | 0/16 | 0/16 | 0 | 0 | 81.5 |
 | add | 64 | 0 | 128 | 65 | 6,000 | 65/65 | 65/65 | 0 | 64 | 1.8 |
 | add | 128 | 0 | 256 | 129 | 8,000 | 129/129 | 129/129 | 0 | 128 | 10.5 |
+| mul | 8 | 0 | 16 | 16 | 8,000 | 16/16 | 9/16 | 382 | 16 | 9513.5 |

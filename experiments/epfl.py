@@ -49,7 +49,8 @@ def one(name: str, variant: str) -> dict:
     n, k = c.n_inputs, c.n_outputs
     f = c.simulate
     checker = ExhaustiveChecker(f, n, max_cex=1) if n <= 20 else Z3Checker(c.z3, timeout_ms=60_000)
-    kw = {} if variant == "deep" else {"count_rule": False, "cofactor_rule": False, "products": False}
+    kw = {} if variant == "deep" else {"count_rule": False, "cofactor_rule": False, "products": False,
+                                             "dlist_rule": False}
     X = np.random.default_rng(0).integers(0, 2, (N, n), dtype=np.uint8)
     t0 = time.time()
     r = certify_deep(DeepPeeler(seed=0, **kw), X, f, checker, max_rounds=0, membership=(variant == "deep"))
