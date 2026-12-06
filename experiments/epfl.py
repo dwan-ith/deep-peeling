@@ -99,6 +99,7 @@ if __name__ == "__main__":
     ap.add_argument("--one", nargs=2, metavar=("CIRCUIT", "VARIANT"))
     ap.add_argument("--report-only", action="store_true")
     ap.add_argument("--only", default="")
+    ap.add_argument("--workers", type=int, default=3, help="circuits run at the same time")
     a = ap.parse_args()
     if a.one:
         print(json.dumps(one(*a.one)))
@@ -109,31 +110,48 @@ if __name__ == "__main__":
         if os.path.exists(JSONL):
             done = {(r["circuit"], r["variant"]) for r in map(json.loads, filter(str.strip, open(JSONL)))}
         names = a.only.split(",") if a.only else ARITH + CONTROL
-        for name in names:
-            if not os.path.exists(os.path.join(DATA, f"{name}.aig")):
-                print(f"[epfl] {name}: file missing", flush=True)
-                continue
-            for variant in ("deep", "single"):
-                if (name, variant) in done:
-                    continue
-                t0 = time.time()
-                from _resources import is_oom, wait_for_memory
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
 
-                for attempt in (1, 2):  # retry once after an out-of-memory crash
+        from _resources import is_oom, wait_for_memory
+
+        lock = threading.Lock()
+        env = dict(os.environ, OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2", MKL_NUM_THREADS="2")
+
+        def job(name, variant):
+            t0 = time.time()
+            for attempt in (1, 2):  # retry once after an out-of-memory crash
+                with lock:  # one launch at a time, after checking headroom
                     wait_for_memory(4.0, log=lambda s: print(s, flush=True))
-                    try:
-                        p = subprocess.run([sys.executable, "-W", "ignore", os.path.abspath(__file__), "--one", name,
-                                            variant], capture_output=True, text=True, timeout=LIMIT_S, cwd=ROOT)
-                        lines = [l for l in p.stdout.splitlines() if l.startswith("{")]
-                        row = json.loads(lines[-1]) if lines else {"circuit": name, "variant": variant,
-                                                                   "error": "crashed: " + p.stderr[-300:]}
-                    except subprocess.TimeoutExpired:
-                        row = {"circuit": name, "variant": variant, "error": f"timeout ({LIMIT_S // 60} min)"}
-                    if not is_oom(row.get("error", "")):
-                        break
-                    row["resource_failure"] = True  # machine out of memory: not a method result
+                    p = subprocess.Popen([sys.executable, "-W", "ignore", os.path.abspath(__file__), "--one", name,
+                                          variant], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                         cwd=ROOT, env=env)
+                    time.sleep(10)  # let it allocate before the next headroom check
+                try:
+                    out, err = p.communicate(timeout=LIMIT_S)
+                    lines = [l for l in out.splitlines() if l.startswith("{")]
+                    row = json.loads(lines[-1]) if lines else {"circuit": name, "variant": variant,
+                                                               "error": "crashed: " + err[-300:]}
+                except subprocess.TimeoutExpired:
+                    p.kill()
+                    p.communicate()
+                    row = {"circuit": name, "variant": variant, "error": f"timeout ({LIMIT_S // 60} min)"}
+                if not is_oom(row.get("error", "")):
+                    break
+                row["resource_failure"] = True  # machine out of memory: not a method result
+            with lock:
                 with open(JSONL, "a") as fh:
                     fh.write(json.dumps(row) + "\n")
                 print(f"[epfl] {name} {variant}: {row.get('proven')}/{row.get('n_outputs')} proven "
                       f"{row.get('error', '')} ({time.time() - t0:.0f}s)", flush=True)
+
+        todo = []
+        for name in names:
+            if not os.path.exists(os.path.join(DATA, f"{name}.aig")):
+                print(f"[epfl] {name}: file missing", flush=True)
+                continue
+            todo += [(name, v) for v in ("deep", "single") if (name, v) not in done]
+        with ThreadPoolExecutor(max_workers=a.workers) as ex:
+            for fut in [ex.submit(job, nm, v) for nm, v in todo]:
+                fut.result()
     report()

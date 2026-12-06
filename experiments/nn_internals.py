@@ -50,37 +50,38 @@ def train_mlp(X, Y, width=256, depth=3, steps=STEPS, seed=0, lr=1e-3, batch=256)
 
     torch.manual_seed(seed)
     torch.set_num_threads(4)
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     nn = torch.nn
     layers, d = [], X.shape[1]
     for _ in range(depth):
         layers += [nn.Linear(d, width), nn.ReLU()]
         d = width
     layers.append(nn.Linear(d, Y.shape[1]))
-    net = nn.Sequential(*layers)
+    net = nn.Sequential(*layers).to(dev)
     opt = torch.optim.Adam(net.parameters(), lr=lr)
-    Xt = torch.tensor(2.0 * X - 1.0, dtype=torch.float32)
-    Yt = torch.tensor(Y, dtype=torch.float32)
+    Xt = torch.tensor(2.0 * X - 1.0, dtype=torch.float32, device=dev)
+    Yt = torch.tensor(Y, dtype=torch.float32, device=dev)
     g = torch.Generator().manual_seed(seed)
     lossf = nn.BCEWithLogitsLoss()
     for _ in range(steps):
-        i = torch.randint(0, len(X), (min(batch, len(X)),), generator=g)
+        i = torch.randint(0, len(X), (min(batch, len(X)),), generator=g).to(dev)
         opt.zero_grad()
         lossf(net(Xt[i]), Yt[i]).backward()
         opt.step()
 
     def outputs(Z):
         with torch.no_grad():
-            return (net(torch.tensor(2.0 * Z - 1.0, dtype=torch.float32)) > 0).numpy().astype(np.uint8)
+            return (net(torch.tensor(2.0 * Z - 1.0, dtype=torch.float32, device=dev)) > 0).cpu().numpy().astype(np.uint8)
 
     def layers_pre(Z):
         """Continuous pre-activations of every hidden layer: list of (rows x width)."""
         out = []
-        h = torch.tensor(2.0 * Z - 1.0, dtype=torch.float32)
+        h = torch.tensor(2.0 * Z - 1.0, dtype=torch.float32, device=dev)
         with torch.no_grad():
             for layer in net:
                 h = layer(h)
                 if isinstance(layer, nn.Linear) and h.shape[1] == width:
-                    out.append(h.numpy().copy())
+                    out.append(h.cpu().numpy().copy())
         return out
 
     return outputs, layers_pre
