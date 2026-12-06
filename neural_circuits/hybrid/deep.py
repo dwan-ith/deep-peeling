@@ -695,7 +695,7 @@ class DeepPeeler:
         dep = lambda i: (self.pool[i].depth, i)
         order = sorted(rel, key=dep) + sorted(set(range(len(self.pool))) - set(rel), key=dep)
         enriched: Dict[Tuple, int] = {}
-        for _ in range(96):
+        for _ in range(4 * self.dlist_max_rules):  # up to 3 enrichments per rule; the query budget bounds it too
             res = self._dlist_greedy(self._Y[:, j], enriched, order)
             if res is None or res[0] != "need":
                 return res
@@ -728,6 +728,7 @@ class DeepPeeler:
             sigs = sorted(sigs, key=lambda i: (self.pool[i].depth, i))
         sigs = sigs[:self.dlist_literals]  # idx_cols arrive in priority order
         lits = [(i, pol) for i in sigs for pol in (1, 0)]
+        input_lits = [a for a, (i, _) in enumerate(lits) if self.pool[i].kind == "input"][:32]
         pk = lambda b: np.packbits(b.astype(bool))
         L = np.stack([pk(self._cols[i] == pol) for i, pol in lits])
         terms = [()] + [(a,) for a in range(len(lits))]
@@ -746,6 +747,7 @@ class DeepPeeler:
         rules = []
         while pop(R) > 0:
             if len(rules) >= self.dlist_max_rules:
+                self._dl_why = ("too many rules", len(rules))
                 return None
             prefix = tuple(r[0] for r in rules)
             tries = (enriched or {}).get(prefix, 0)
@@ -762,15 +764,20 @@ class DeepPeeler:
                     t = int(np.argmax(np.where(pure, cnt, -1)))
                     if cnt[t] > best_cnt:
                         best, best_cnt = (t, ("c", v)), int(cnt[t])
-            cand = np.nonzero(cnt > best_cnt)[0]
-            if len(cand):
-                cand = cand[np.argsort(-cnt[cand])][:256]
-                for t in cand:  # literal leaves: y equals a pool literal on the cover
-                    ok = pop(D & C[t]) == 0
-                    if ok.any():
-                        l = int(np.argmax(ok))
-                        best, best_cnt = (int(t), ("l", lits[l][0], lits[l][1])), int(cnt[t])
-                        break
+            # literal leaves (y equals a pool literal on the cover): check every
+            # term against the input literals (the output's own inputs first)
+            # and the literals that agree best with y on the remaining rows.
+            # (v3 checked only the 256 widest terms, which can miss the right
+            # rule among thousands of equally wide ones; agreement alone misses
+            # e.g. "a0" for max(a, b), which agrees with y on only half the
+            # rows left after the first rules.)
+            agree = rem - pop(D & R)
+            leaves = list(dict.fromkeys(input_lits + [int(l) for l in np.argsort(-agree)[:8]]))
+            for l in leaves:
+                ok = (cnt > best_cnt) & (pop(D[l] & C) == 0)
+                if ok.any():
+                    t = int(np.argmax(np.where(ok, cnt, -1)))
+                    best, best_cnt = (t, ("l", lits[l][0], lits[l][1])), int(cnt[t])
             # a rule backed by few rows may be pure by chance (thousands of
             # candidate terms): ask for more rows from this region first
             if best is not None and best_cnt < min(rem, self.dlist_min_cover) and tries < 3:
@@ -778,11 +785,13 @@ class DeepPeeler:
             if best is None:
                 if tries < 3 and enriched is not None:
                     return "need", prefix
+                self._dl_why = ("no pure term", len(rules), rem, rules[-3:])
                 return None
             t, leaf = best
             rules.append((tuple(lits[a] for a in terms[t]), leaf))
             R = R & ~T[t]
         if len(rules) * (self.dlist_k + 1) * 8 > n:  # Occam guard
+            self._dl_why = ("occam", len(rules))
             return None
         used = sorted({i for term, lf in rules for i, _ in term} | {lf[1] for _, lf in rules if lf[0] == "l"})
         return tuple(rules), used
@@ -849,10 +858,20 @@ class DeepPeeler:
         # last run, or the data has grown and its last run made progress (v4:
         # without this, a stage that finds nothing keeps buying queries)
         stage_last: Dict[str, Tuple[int, int, int]] = {}
+        fruitless: Dict[str, int] = {}  # consecutive runs that added nothing
 
         def stage_due(name: str) -> bool:
+            # more data can rescue a stage (queries fill sparse regions), so a
+            # fruitless stage may re-run on grown data -- but at most 3 times in
+            # a row, which bounds the v3 runaway loop
             last = stage_last.get(name)
-            return last is None or len(self.pool) > last[0] or (len(self._X) > last[1] and last[2] > 0)
+            if last is None or len(self.pool) > last[0]:
+                return True
+            return len(self._X) > last[1] and (last[2] > 0 or fruitless.get(name, 0) < 3)
+
+        def stage_done(name: str, p0: int, added: int):
+            stage_last[name] = (p0, len(self._X), added)
+            fruitless[name] = 0 if added else fruitless.get(name, 0) + 1
 
         support_done = False
         timed_out = False
@@ -984,7 +1003,7 @@ class DeepPeeler:
                     unsolved = [j for j in range(m) if outputs[j] is None]
                     q0, p0 = self._queries, len(self.pool)
                     added = self._cofactor(unsolved, log, rnd)
-                    stage_last["cofactor"] = (p0, len(self._X), added)
+                    stage_done("cofactor", p0, added)
                     self._run_queries(outputs, log, rnd)
                     if added or self._queries > q0:
                         continue
@@ -1014,7 +1033,7 @@ class DeepPeeler:
                                 self._queue += self._witnesses(z3.And([cond] + [z3.Not(e) for e in earlier]),
                                                                max(2, self.queries_per_signal // 2))
                                 earlier.append(cond)
-                    stage_last["dlist"] = (p0, len(self._X), added)
+                    stage_done("dlist", p0, added)
                     self._run_queries(outputs, log, rnd)
                     if added:
                         continue
