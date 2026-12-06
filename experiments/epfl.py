@@ -33,7 +33,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 DATA = os.path.join(ROOT, "data", "external", "epfl")
 OUT = os.path.join(ROOT, "results", "hybrid")
-JSONL = os.path.join(OUT, "epfl.jsonl")
+JSONL = os.path.join(OUT, "epfl_v4.jsonl")
 ARITH = ["adder", "bar", "div", "hyp", "log2", "max", "multiplier", "sin", "sqrt", "square"]
 CONTROL = ["arbiter", "cavlc", "ctrl", "dec", "i2c", "int2float", "mem_ctrl", "priority", "router", "voter"]
 LIMIT_S = 1800
@@ -53,7 +53,9 @@ def one(name: str, variant: str) -> dict:
                                              "dlist_rule": False}
     X = np.random.default_rng(0).integers(0, 2, (N, n), dtype=np.uint8)
     t0 = time.time()
-    r = certify_deep(DeepPeeler(seed=0, **kw), X, f, checker, max_rounds=0, membership=(variant == "deep"))
+    # v4: the fit stops at half the job limit and keeps what it learned, so a
+    # slow circuit reports its proven outputs instead of a bare timeout
+    r = certify_deep(DeepPeeler(seed=0, time_limit=LIMIT_S * 0.5, **kw), X, f, checker, max_rounds=0, membership=(variant == "deep"))
     M = r["model"]
     Xt = np.random.default_rng(1).integers(0, 2, (20000, n), dtype=np.uint8)
     acc = (M.predict(Xt) == f(Xt)).mean(0)
@@ -65,7 +67,9 @@ def one(name: str, variant: str) -> dict:
             "proof_timeouts": sum(v == "timeout" for v in st.values()),
             "membership_queries": r["membership_queries"], "wide": len(r["wide_outputs"]),
             "outputs_exact_on_test": int((acc == 1.0).sum()), "mean_test_acc": float(acc.mean()),
-            "depth": M.depth(), "seconds": round(time.time() - t0, 1)}
+            "depth": M.depth(), "seconds": round(time.time() - t0, 1),
+            "fit_time_limit_hit": bool(getattr(M, "timed_out", False)),
+            "support_queries": int(getattr(M, "support_queries", 0))}
 
 
 def report():
@@ -89,7 +93,7 @@ def report():
         L.append(f"| {name} | {d['suite']} | {d['n_inputs']} | {d['n_outputs']} | {d['gates']:,} | "
                  f"**{d['proven']}/{d['n_outputs']}** | {d['refuted']} | {d['proof_timeouts']} | "
                  f"{d['outputs_exact_on_test']}/{d['n_outputs']} | {sp} | {d['membership_queries']} | {d['seconds']} |")
-    with open(os.path.join(OUT, "EPFL.md"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(OUT, "EPFL_V4.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L))
 

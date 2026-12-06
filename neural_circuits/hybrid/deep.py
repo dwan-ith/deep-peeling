@@ -262,6 +262,16 @@ class DeepPeeler:
                      a threshold neuron with doubling weights; learning it as a
                      list is exact where the weight-capped LP is not.  Tried
                      only when stuck, before any wide fit.  Off = ablation.
+    support_rule   : (v4) with an oracle, find which inputs each output depends
+                     on by flipping one input at a time on a few base inputs
+                     (``support_bases``; a classical query test).  Each output
+                     is then fitted only over pool signals built from its own
+                     inputs, and pairwise products are added only among them.
+                     Without it, wide circuits (100+ inputs) swamp every fit.
+    product_support: products are added only for outputs whose detected
+                     support has at most this many inputs.
+    time_limit     : stop fitting after this many seconds and return what has
+                     been learned (unsolved outputs stay None).
     """
 
     def __init__(self, slack: int = 32, max_rounds: int = 200, products: bool = True,
@@ -271,7 +281,9 @@ class DeepPeeler:
                  rare_rate: float = 0.002, z3_timeout_ms: int = 3000,
                  cofactor_rule: bool = True, cofactor_depth: int = 12, cofactor_leaves: int = 512,
                  cofactor_min_rows: int = 48, dlist_rule: bool = True, dlist_k: int = 2,
-                 dlist_literals: int = 96, dlist_max_rules: int = 64, dlist_region: int = 32, dlist_min_cover: int = 24):
+                 dlist_literals: int = 96, dlist_max_rules: int = 64, dlist_region: int = 32, dlist_min_cover: int = 24,
+                 support_rule: bool = True, support_bases: int = 8, product_support: int = 40,
+                 time_limit: Optional[float] = None):
         self.slack, self.max_rounds, self.products = slack, max_rounds, products
         self.shallow_pool, self.max_count_set, self.seed, self.verbose = shallow_pool, max_count_set, seed, verbose
         self.count_rule, self.snap_tol, self.max_weight = count_rule, snap_tol, max_weight
@@ -282,6 +294,8 @@ class DeepPeeler:
         self.dlist_rule, self.dlist_k = dlist_rule, dlist_k
         self.dlist_literals, self.dlist_max_rules, self.dlist_region = dlist_literals, dlist_max_rules, dlist_region
         self.dlist_min_cover = dlist_min_cover
+        self.support_rule, self.support_bases = support_rule, support_bases
+        self.product_support, self.time_limit = product_support, time_limit
 
     # -- z3 view of the pool ------------------------------------------------- #
     def _z3_of(self, i: int):
@@ -353,8 +367,58 @@ class DeepPeeler:
             self._queue += self._witnesses(e_new != e_old, self.queries_per_signal)
         return idx
 
+    def _sig_support(self, sig: Signal) -> frozenset:
+        k, a = sig.kind, sig.args
+        if k == "input":
+            return frozenset((a[0],))
+        if k == "const":
+            return frozenset()
+        if k == "product":
+            deps = [a[0], a[1]]
+        elif k == "and":
+            deps = [i for i, _ in a[0]]
+        elif k in ("parity", "count", "circuit"):
+            deps = list(a[0])
+        elif k == "dlist":
+            deps = [i for t, lf in a[0] for i, _ in t] + [lf[1] for t, lf in a[0] if lf[0] == "l"]
+        else:
+            deps = []
+        out = frozenset()
+        for d in deps:
+            out |= self._supp[d]
+        return out
+
+    def _relevant(self, j: int) -> List[int]:
+        """Pool signals built only from the inputs output j depends on."""
+        S = self._osupp.get(j)
+        if S is None:
+            return list(range(len(self.pool)))
+        return [i for i, sp in enumerate(self._supp) if sp <= S]
+
+    def _detect_support(self, m: int, log):
+        """Flip each input on a few base rows and see which outputs change."""
+        n = self._X.shape[1]
+        B = max(2, min(self.support_bases, 16384 // max(n, 1)))
+        base = self._X[self._rng.choice(len(self._X), B, replace=False)]
+        flips = np.repeat(base, n, axis=0)
+        flips[np.arange(B * n), np.tile(np.arange(n), B)] ^= 1
+        Yb = np.asarray(self._oracle(base), dtype=np.uint8).reshape(B, -1)
+        Yf = np.asarray(self._oracle(flips), dtype=np.uint8).reshape(B, n, -1)
+        changed = (Yf != Yb[:, None, :]).any(0)  # n x m
+        self._support_queries = B * (n + 1)
+        self._X = np.vstack([self._X, base, flips])
+        self._Y = np.vstack([self._Y, Yb, Yf.reshape(B * n, -1)])
+        for j in range(m):
+            S = frozenset(int(i) for i in np.nonzero(changed[:, j])[0])
+            self._osupp[j] = S if S else None  # never seen to change: unknown
+        sizes = sorted(len(S) for S in self._osupp.values() if S is not None)
+        log.append({"round": 0, "how": f"support detection: {B * (n + 1)} queries; output supports "
+                    f"{sizes[:1] + sizes[-1:] if sizes else []} (min, max); unknown "
+                    f"{sum(S is None for S in self._osupp.values())}"})
+
     def _append(self, sig: Signal, col: np.ndarray, key: bytes) -> int:
         self.pool.append(sig)
+        self._supp.append(self._sig_support(sig))
         self._cols.append(col)
         idx = len(self.pool) - 1
         self._index.setdefault(key, idx)
@@ -558,16 +622,20 @@ class DeepPeeler:
         return self._witnesses(cond, min(k, 12))
 
     # -- fitting one output -------------------------------------------------- #
-    def _fit_affine(self, y: np.ndarray):
-        """y = b XOR parity(S) over the pool, by Gaussian elimination over GF(2)."""
-        P = np.stack(self._cols, axis=1)
+    def _fit_affine(self, y: np.ndarray, idx_cols: Optional[List[int]] = None):
+        """y = b XOR parity(S) over the pool (or the columns idx_cols), by
+        Gaussian elimination over GF(2)."""
+        gidx = list(range(len(self._cols))) if idx_cols is None else list(idx_cols)
+        P = np.stack([self._cols[i] for i in gidx], axis=1)
         k = P.shape[1]
         if len(y) < k + 1 + self.slack:
             return None
         rows = min(len(y), k + 1 + 4 * self.slack)
         idx = self._rng.choice(len(y), rows, replace=False) if rows < len(y) else np.arange(len(y))
-        if self._rare:  # rows where rare signals vary carry the evidence about them
-            r = sorted(self._rare)
+        loc = {g: t for t, g in enumerate(gidx)}
+        rare = [loc[i] for i in self._rare if i in loc]
+        if rare:  # rows where rare signals vary carry the evidence about them
+            r = sorted(rare)
             act = np.nonzero(np.any(P[:, r] != P[0, r], axis=1))[0]
             idx = np.union1d(idx, act[:4 * self.slack])
         A = np.hstack([P[idx], np.ones((len(idx), 1), dtype=np.uint8)])
@@ -575,7 +643,7 @@ class DeepPeeler:
         if sol is None:
             return None
         x0, _ = sol
-        S = tuple(int(i) for i in np.nonzero(x0[:k])[0])
+        S = tuple(gidx[int(i)] for i in np.nonzero(x0[:k])[0])
         b = int(x0[k])
         pred = np.full(len(y), b, dtype=np.uint8)
         for s in S:
@@ -584,12 +652,13 @@ class DeepPeeler:
             return None
         return S, b
 
-    def _fit_shallow(self, y: np.ndarray):
-        """One threshold-modular circuit over the pool: (S, circuit, is_wide)."""
+    def _fit_shallow(self, y: np.ndarray, idx_cols: Optional[List[int]] = None):
+        """One threshold-modular circuit over the pool (or idx_cols): (S, circuit, is_wide)."""
         from .circuit import HybridCircuit, ModUnit, ThrUnit
         from .learner import PeelLearner
 
-        P = np.stack(self._cols, axis=1)
+        gidx = list(range(len(self._cols))) if idx_cols is None else list(idx_cols)
+        P = np.stack([self._cols[i] for i in gidx], axis=1)
         m = PeelLearner(fallback="none", xor_support=0, seed=self.seed).fit(P, y)
         if not m.exact:
             return None
@@ -608,7 +677,7 @@ class DeepPeeler:
         if sum(len(u.support) for u in units) * 8 > len(y):  # Occam guard
             return None
         circ = HybridCircuit(len(used), tuple(units), m.circuit.formula)
-        return tuple(used), circ, weight > self.max_weight
+        return tuple(gidx[i] for i in used), circ, weight > self.max_weight
 
     def _fit_dlist(self, j: int, outputs, log, rnd):
         """Output j as a decision list (see ``_dlist_greedy``).
@@ -620,9 +689,14 @@ class DeepPeeler:
         no rule is chosen from a handful of examples."""
         import z3
 
+        # the output's own signals first, then the rest (detected supports can
+        # miss low-influence inputs, e.g. the low bits of a comparison)
+        rel = self._relevant(j)
+        dep = lambda i: (self.pool[i].depth, i)
+        order = sorted(rel, key=dep) + sorted(set(range(len(self.pool))) - set(rel), key=dep)
         enriched: Dict[Tuple, int] = {}
         for _ in range(96):
-            res = self._dlist_greedy(self._Y[:, j], enriched)
+            res = self._dlist_greedy(self._Y[:, j], enriched, order)
             if res is None or res[0] != "need":
                 return res
             prefix = res[1]
@@ -636,7 +710,7 @@ class DeepPeeler:
             self._run_queries(outputs, log, rnd)
         return None
 
-    def _dlist_greedy(self, y: np.ndarray, enriched=None):
+    def _dlist_greedy(self, y: np.ndarray, enriched=None, idx_cols: Optional[List[int]] = None):
         """y as a decision list of <= dlist_k-literal terms over the pool.
 
         Rivest's greedy algorithm (1987): repeatedly take the term that covers
@@ -647,9 +721,12 @@ class DeepPeeler:
         they need weights 1, 2, 4, ... (exponentially small margin).
         Returns (rules, used pool indices) or None."""
         n = len(y)
-        sigs = [i for i, s in enumerate(self.pool) if s.kind != "const"
+        cand = range(len(self.pool)) if idx_cols is None else idx_cols
+        sigs = [i for i in cand if self.pool[i].kind != "const"
                 and self._cols[i].min() != self._cols[i].max()]
-        sigs = sorted(sigs, key=lambda i: (self.pool[i].depth, i))[:self.dlist_literals]
+        if idx_cols is None:
+            sigs = sorted(sigs, key=lambda i: (self.pool[i].depth, i))
+        sigs = sigs[:self.dlist_literals]  # idx_cols arrive in priority order
         lits = [(i, pol) for i in sigs for pol in (1, 0)]
         pk = lambda b: np.packbits(b.astype(bool))
         L = np.stack([pk(self._cols[i] == pol) for i, pol in lits])
@@ -758,7 +835,8 @@ class DeepPeeler:
         self._oracle, self._queue, self._queries, self._rare = oracle, [], 0, set()
         self._xs = [z3.Bool(f"x{i}") for i in range(n)]
         self._z3 = []
-        self.pool, self._cols, self._index = [], [], {}
+        self.pool, self._cols, self._index, self._supp, self._osupp = [], [], {}, [], {}
+        self._support_queries = 0
         for i in range(n):
             self._add(Signal("input", (i,), f"x{i}", 0), self._X[:, i].copy())
         self._one = self._add(Signal("const", (1,), "1", 0), np.ones(len(self._X), dtype=np.uint8))
@@ -767,8 +845,17 @@ class DeepPeeler:
         log: List[Dict] = []
         products_added = False
         allow_wide = False
-        cofactor_done: Dict[int, bool] = {}
-        dlist_done: Dict[int, bool] = {}
+        # a stuck-phase stage is re-run only when the pool has grown since its
+        # last run, or the data has grown and its last run made progress (v4:
+        # without this, a stage that finds nothing keeps buying queries)
+        stage_last: Dict[str, Tuple[int, int, int]] = {}
+
+        def stage_due(name: str) -> bool:
+            last = stage_last.get(name)
+            return last is None or len(self.pool) > last[0] or (len(self._X) > last[1] and last[2] > 0)
+
+        support_done = False
+        timed_out = False
         cand = None if candidates is None else np.asarray(candidates, dtype=np.uint8)
         pending = [] if cand is None else list(range(cand.shape[1]))
         # state at the last expensive attempt for each output / candidate: a fit
@@ -776,6 +863,10 @@ class DeepPeeler:
         last_try: Dict[Tuple[str, int], Tuple[int, int, bool]] = {}
 
         for rnd in range(self.max_rounds):
+            if self.time_limit is not None and time.time() - t0 > self.time_limit:
+                timed_out = True
+                log.append({"round": rnd, "how": f"time limit ({self.time_limit:.0f} s): stopped"})
+                break
             progress = False
             if cand is not None and len(cand) != len(self._X):  # rows added by queries
                 cand = np.asarray(candidate_fn(self._X), dtype=np.uint8) if candidate_fn else None
@@ -787,7 +878,7 @@ class DeepPeeler:
                         (1 - col).astype(np.uint8).tobytes() in self._index:
                     pending.remove(c)
                     continue
-                state = (len(self.pool), len(self._X), allow_wide)
+                state = (len(self._X), allow_wide)
                 if last_try.get(("cand", c)) == state:
                     continue
                 last_try[("cand", c)] = state
@@ -820,7 +911,10 @@ class DeepPeeler:
                 if last_try.get(("out", j)) == state:
                     continue
                 last_try[("out", j)] = state
-                aff = self._fit_affine(y)
+                rel = self._relevant(j)
+                aff = self._fit_affine(y, rel)
+                if aff is None and len(rel) < len(self.pool):
+                    aff = self._fit_affine(y)
                 if aff is not None:
                     S, b = aff
                     sig = Signal("parity", (S, b), f"y{j}", self._depth(S))
@@ -829,8 +923,12 @@ class DeepPeeler:
                     log.append({"round": rnd, "output": j, "how": f"parity of {len(S)} pool signals"})
                     progress = True
                     continue
-                if len(self.pool) <= self.shallow_pool:
+                sh = None
+                if len(rel) <= self.shallow_pool:
+                    sh = self._fit_shallow(y, rel)
+                if sh is None and len(rel) < len(self.pool) <= self.shallow_pool:
                     sh = self._fit_shallow(y)
+                if True:
                     if sh is not None and (not sh[2] or allow_wide):
                         S, circ, wide = sh
                         sig = Signal("circuit", (S, circ), f"y{j}", self._depth(S))
@@ -850,25 +948,48 @@ class DeepPeeler:
             if all(o is not None for o in outputs):
                 break
             if not progress:
+                # first time stuck: find each output's inputs (lazy, so circuits
+                # solved from random examples alone use no queries for it)
+                if self._oracle is not None and self.support_rule and not support_done:
+                    support_done = True
+                    self._detect_support(m, log)
+                    self._recompute()  # candidate proposals are recomputed in the loop (rows changed)
+                    for j, o in enumerate(outputs):
+                        if o is not None and (self._cols[o] != self._Y[:, j]).any():
+                            outputs[j] = None
+                    continue
                 if self.products and not products_added and self.count_rule:
-                    for i in range(n):
-                        for k in range(i + 1, n):
-                            sig = Signal("product", (i, k), f"x{i}x{k}", 1)
-                            self._add(sig, sig.compute(self._cols))
+                    pairs = set()
+                    unsolved = [j for j in range(m) if outputs[j] is None]
+                    if all(self._osupp.get(j) is None for j in unsolved):
+                        groups = [list(range(n))]
+                    else:
+                        groups = sorted((sorted(self._osupp[j]) for j in unsolved
+                                         if self._osupp.get(j) is not None
+                                         and len(self._osupp[j]) <= self.product_support), key=len)
+                    cap = max(0, len(self._X) // 2 - len(self.pool))  # keep GF(2) fits feasible
+                    for g in groups:
+                        new = {(g[a], g[b]) for a in range(len(g)) for b in range(a + 1, len(g))} - pairs
+                        if len(pairs) + len(new) > cap:
+                            break
+                        pairs |= new
+                    for i, k in sorted(pairs):
+                        sig = Signal("product", (i, k), f"x{i}x{k}", 1)
+                        self._add(sig, sig.compute(self._cols))
                     products_added = True
-                    log.append({"round": rnd, "how": f"added pairwise products; pool {len(self.pool)}"})
+                    log.append({"round": rnd, "how": f"added {len(pairs)} pairwise products; pool {len(self.pool)}"})
                     self._run_queries(outputs, log, rnd)
                     continue
-                if self.cofactor_rule and not cofactor_done.get(len(self._X)):
-                    cofactor_done[len(self._X)] = True
+                if self.cofactor_rule and stage_due("cofactor"):
                     unsolved = [j for j in range(m) if outputs[j] is None]
-                    q0 = self._queries
+                    q0, p0 = self._queries, len(self.pool)
                     added = self._cofactor(unsolved, log, rnd)
+                    stage_last["cofactor"] = (p0, len(self._X), added)
                     self._run_queries(outputs, log, rnd)
                     if added or self._queries > q0:
                         continue
-                if self.dlist_rule and not dlist_done.get(len(self._X)):
-                    dlist_done[len(self._X)] = True
+                if self.dlist_rule and stage_due("dlist"):
+                    p0 = len(self.pool)
                     added = 0
                     for j in range(m):
                         if outputs[j] is not None:
@@ -893,6 +1014,7 @@ class DeepPeeler:
                                 self._queue += self._witnesses(z3.And([cond] + [z3.Not(e) for e in earlier]),
                                                                max(2, self.queries_per_signal // 2))
                                 earlier.append(cond)
+                    stage_last["dlist"] = (p0, len(self._X), added)
                     self._run_queries(outputs, log, rnd)
                     if added:
                         continue
@@ -902,7 +1024,9 @@ class DeepPeeler:
                     continue
                 break
         model = DeepModel(n, list(self.pool), outputs, log, time.time() - t0)
-        model.queries = self._queries
+        model.queries = self._queries + self._support_queries
+        model.support_queries = self._support_queries
+        model.timed_out = timed_out
         model.rows = len(self._X)
         model.wide = sorted(wide_outputs)
         model.X, model.Y = self._X, self._Y
