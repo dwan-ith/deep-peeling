@@ -433,6 +433,10 @@ class DeepPeeler:
                 self._queue += self._witnesses(e if rate < 0.5 else z3.Not(e), self.queries_per_signal)
         return idx
 
+    def _over(self) -> bool:
+        """True once the fit's time limit has passed (checked inside long stages too)."""
+        return self._deadline is not None and time.time() > self._deadline
+
     def _depth(self, idx: Sequence[int]) -> int:
         return 1 + max((self.pool[i].depth for i in idx), default=0)
 
@@ -551,7 +555,7 @@ class DeepPeeler:
 
         def grow(rows, path, depth):
             nonlocal starved
-            if len(leaves) >= self.cofactor_leaves:
+            if len(leaves) >= self.cofactor_leaves or self._over():
                 return
             if len(rows) < self.cofactor_min_rows:
                 if self._oracle is not None and starved < 32:  # ask for inputs reaching this branch
@@ -694,14 +698,21 @@ class DeepPeeler:
         rel = self._relevant(j)
         dep = lambda i: (self.pool[i].depth, i)
         order = sorted(rel, key=dep) + sorted(set(range(len(self.pool))) - set(rel), key=dep)
+        n_in = self._X.shape[1]
+        # the data already holds every possible input (e.g. 10 inputs, 8000
+        # rows): there is nothing to query, and every consistent list is exact
+        complete = n_in <= 20 and len(np.unique(np.packbits(self._X, axis=1), axis=0)) == 2 ** n_in
         enriched: Dict[Tuple, int] = {}
         for _ in range(4 * self.dlist_max_rules):  # up to 3 enrichments per rule; the query budget bounds it too
+            if self._over():
+                return None
             res = self._dlist_greedy(self._Y[:, j], enriched, order)
             if res is None or res[0] != "need":
                 return res
             prefix = res[1]
             enriched[prefix] = enriched.get(prefix, 0) + 1
-            if self._oracle is None or self._queries >= self.query_budget:
+            if self._oracle is None or self._queries >= self.query_budget or complete:
+                enriched[prefix] = 3  # nothing more to ask: decide with the rows we have
                 continue
             ex = [self._z3_of(i) for i in range(len(self.pool))]
             cond = z3.And([z3.Not(z3.And([ex[i] if pol else z3.Not(ex[i]) for i, pol in t] or [z3.BoolVal(True)]))
@@ -835,6 +846,7 @@ class DeepPeeler:
         import z3
 
         t0 = time.time()
+        self._deadline = None if self.time_limit is None else t0 + self.time_limit
         self._X = np.asarray(X, dtype=np.uint8)
         self._Y = np.asarray(Y, dtype=np.uint8)
         if self._Y.ndim == 1:
@@ -910,6 +922,8 @@ class DeepPeeler:
                                 "how": f"snapped network neuron {c} to a threshold over {len(S)} pool signals"})
                     progress = True
             for j in range(m):
+                if self._over():
+                    break
                 if outputs[j] is not None:
                     continue
                 y = self._Y[:, j]
@@ -930,10 +944,15 @@ class DeepPeeler:
                 if last_try.get(("out", j)) == state:
                     continue
                 last_try[("out", j)] = state
+                # the output's own signals are a scaling device: used only
+                # when the whole pool is too large to fit (a GF(2) fit over a
+                # subset can pick a different but equivalent parity set, and
+                # the count rule then proposes less useful carries)
                 rel = self._relevant(j)
-                aff = self._fit_affine(y, rel)
-                if aff is None and len(rel) < len(self.pool):
+                if len(y) >= len(self.pool) + 1 + self.slack:
                     aff = self._fit_affine(y)
+                else:
+                    aff = self._fit_affine(y, rel)
                 if aff is not None:
                     S, b = aff
                     sig = Signal("parity", (S, b), f"y{j}", self._depth(S))
@@ -943,10 +962,10 @@ class DeepPeeler:
                     progress = True
                     continue
                 sh = None
-                if len(rel) <= self.shallow_pool:
-                    sh = self._fit_shallow(y, rel)
-                if sh is None and len(rel) < len(self.pool) <= self.shallow_pool:
+                if len(self.pool) <= self.shallow_pool:
                     sh = self._fit_shallow(y)
+                elif len(rel) <= self.shallow_pool:
+                    sh = self._fit_shallow(y, rel)
                 if True:
                     if sh is not None and (not sh[2] or allow_wide):
                         S, circ, wide = sh
@@ -1011,6 +1030,8 @@ class DeepPeeler:
                     p0 = len(self.pool)
                     added = 0
                     for j in range(m):
+                        if self._over():
+                            break
                         if outputs[j] is not None:
                             continue
                         dl = self._fit_dlist(j, outputs, log, rnd)
