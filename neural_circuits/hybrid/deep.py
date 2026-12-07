@@ -757,6 +757,7 @@ class DeepPeeler:
                     terms += [(a, b) for b in range(b0, len(lits))]
                     T.append(L[a] & L[b0:])
         T = np.concatenate(T)
+        tid = np.arange(len(T))  # T row -> index into terms
         Yp = pk(y == 1)
         D = L ^ Yp  # leaf literal l agrees with y exactly where D_l is 0
         R = pk(np.ones(n, dtype=bool))
@@ -771,8 +772,17 @@ class DeepPeeler:
             rem = int(pop(R))
             if rem < self.dlist_region and tries == 0:
                 return "need", prefix
+            # exact compaction: drop byte columns with no remaining rows and
+            # terms covering none of them (covers only shrink; order is kept,
+            # so ties break exactly as before)
+            nzb = np.nonzero(R)[0]
+            if len(nzb) < R.shape[-1]:
+                T, D, Yp, R = T[:, nzb], D[:, nzb], Yp[nzb], R[nzb]
             C = T & R
             cnt = pop(C)
+            live = np.nonzero(cnt > 0)[0]
+            if len(live) < len(cnt):
+                T, C, cnt, tid = T[live], C[live], cnt[live], tid[live]
             pos = pop(C & Yp)
             pure0, pure1 = (cnt > 0) & (pos == 0), (cnt > 0) & (pos == cnt)
             best, best_cnt = None, 0
@@ -790,11 +800,23 @@ class DeepPeeler:
             # rows left after the first rules.)
             agree = rem - pop(D & R)
             leaves = list(dict.fromkeys(input_lits + [int(l) for l in np.argsort(-agree)[:8]]))
-            for l in leaves:
-                ok = (cnt > best_cnt) & (pop(D[l] & C) == 0)
-                if ok.any():
-                    t = int(np.argmax(np.where(ok, cnt, -1)))
-                    best, best_cnt = (t, ("l", lits[l][0], lits[l][1])), int(cnt[t])
+            # exact pruning: only terms wider than the best so far can win, and a
+            # leaf agreeing with y on <= best_cnt rows cannot back a wider term
+            # all violation counts (covered rows where y != leaf) at once, as
+            # one matrix product per chunk of terms (float32 counts are exact)
+            cand = np.nonzero(cnt > best_cnt)[0]
+            ls = [l for l in leaves if agree[l] > best_cnt]
+            if len(cand) and ls:
+                Vu = np.unpackbits(D[ls] & R, axis=1).astype(np.float32).T
+                viol = np.concatenate([np.unpackbits(C[cand[s0:s0 + 2048]], axis=1).astype(np.float32) @ Vu
+                                       for s0 in range(0, len(cand), 2048)])
+                cc = cnt[cand]
+                for q, l in enumerate(ls):  # same order and tie-breaking as one-by-one
+                    ok = (viol[:, q] == 0) & (cc > best_cnt)
+                    if ok.any():
+                        u = int(np.argmax(np.where(ok, cc, -1)))
+                        t = int(cand[u])
+                        best, best_cnt = (t, ("l", lits[l][0], lits[l][1])), int(cnt[t])
             # a rule backed by few rows may be pure by chance (thousands of
             # candidate terms): ask for more rows from this region first
             if best is not None and best_cnt < min(rem, self.dlist_min_cover) and tries < 3:
@@ -805,7 +827,7 @@ class DeepPeeler:
                 self._dl_why = ("no pure term", len(rules), rem, rules[-3:])
                 return None
             t, leaf = best
-            rules.append((tuple(lits[a] for a in terms[t]), leaf))
+            rules.append((tuple(lits[a] for a in terms[int(tid[t])]), leaf))
             R = R & ~T[t]
         if len(rules) * (self.dlist_k + 1) * 8 > n:  # Occam guard
             self._dl_why = ("occam", len(rules))
