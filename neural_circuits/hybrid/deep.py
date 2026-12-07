@@ -558,7 +558,7 @@ class DeepPeeler:
             if len(leaves) >= self.cofactor_leaves or self._over():
                 return
             if len(rows) < self.cofactor_min_rows:
-                if self._oracle is not None and starved < 32:  # ask for inputs reaching this branch
+                if self._oracle is not None and starved < 32 and getattr(self, "_cof_ask", True):  # ask for inputs reaching this branch
                     self._queue += self._branch_inputs(path, 2 * self.cofactor_min_rows)
                 starved += 1
                 return
@@ -642,19 +642,25 @@ class DeepPeeler:
             r = sorted(rare)
             act = np.nonzero(np.any(P[:, r] != P[0, r], axis=1))[0]
             idx = np.union1d(idx, act[:4 * self.slack])
-        A = np.hstack([P[idx], np.ones((len(idx), 1), dtype=np.uint8)])
-        sol = solve_mod_p(A, y[idx], 2)
-        if sol is None:
-            return None
-        x0, _ = sol
-        S = tuple(gidx[int(i)] for i in np.nonzero(x0[:k])[0])
-        b = int(x0[k])
-        pred = np.full(len(y), b, dtype=np.uint8)
-        for s in S:
-            pred ^= self._cols[s]
-        if (pred != y).any():
-            return None
-        return S, b
+        # a random sample can miss the few rows where rare signals (high count
+        # bits) are set, and then picks a wrong solution; add the rows it gets
+        # wrong and solve again (exact: stops only on a fit or a contradiction)
+        for _ in range(16):
+            A = np.hstack([P[idx], np.ones((len(idx), 1), dtype=np.uint8)])
+            sol = solve_mod_p(A, y[idx], 2)
+            if sol is None:
+                return None
+            x0, _ = sol
+            S = tuple(gidx[int(i)] for i in np.nonzero(x0[:k])[0])
+            b = int(x0[k])
+            pred = np.full(len(y), b, dtype=np.uint8)
+            for s in S:
+                pred ^= self._cols[s]
+            bad = np.nonzero(pred != y)[0]
+            if not len(bad):
+                return S, b
+            idx = np.union1d(idx, bad[:4 * self.slack + 1])
+        return None
 
     def _fit_shallow(self, y: np.ndarray, idx_cols: Optional[List[int]] = None):
         """One threshold-modular circuit over the pool (or idx_cols): (S, circuit, is_wide)."""
@@ -1023,6 +1029,8 @@ class DeepPeeler:
                 if self.cofactor_rule and stage_due("cofactor"):
                     unsolved = [j for j in range(m) if outputs[j] is None]
                     q0, p0 = self._queries, len(self.pool)
+                    # after a cofactoring run that found nothing, stop asking for its starved branches
+                    self._cof_ask = fruitless.get("cofactor", 0) < 1
                     added = self._cofactor(unsolved, log, rnd)
                     stage_done("cofactor", p0, added)
                     self._run_queries(outputs, log, rnd)
