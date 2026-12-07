@@ -988,7 +988,9 @@ class DeepPeeler:
             if not progress:
                 # first time stuck: find each output's inputs (lazy, so circuits
                 # solved from random examples alone use no queries for it)
-                if self._oracle is not None and self.support_rule and not support_done:
+                n_pairs = n * (n - 1) // 2
+                small = len(self.pool) + n_pairs <= len(self._X) // 2  # v3's all-pairs step fits the data
+                if self._oracle is not None and self.support_rule and not support_done and not small:
                     support_done = True
                     self._detect_support(m, log)
                     self._recompute()  # candidate proposals are recomputed in the loop (rows changed)
@@ -999,8 +1001,8 @@ class DeepPeeler:
                 if self.products and not products_added and self.count_rule:
                     pairs = set()
                     unsolved = [j for j in range(m) if outputs[j] is None]
-                    if all(self._osupp.get(j) is None for j in unsolved):
-                        groups = [list(range(n))]
+                    if small or all(self._osupp.get(j) is None for j in unsolved):
+                        groups = [list(range(n))]  # all pairs, as in v3, when the data supports them
                     else:
                         groups = sorted((sorted(self._osupp[j]) for j in unsolved
                                          if self._osupp.get(j) is not None

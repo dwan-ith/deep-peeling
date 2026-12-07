@@ -53,9 +53,9 @@ def one(name: str, variant: str) -> dict:
                                              "dlist_rule": False}
     X = np.random.default_rng(0).integers(0, 2, (N, n), dtype=np.uint8)
     t0 = time.time()
-    # v4: the fit stops at half the job limit and keeps what it learned, so a
+    # v4: the fit stops at 80% of the job limit and keeps what it learned, so a
     # slow circuit reports its proven outputs instead of a bare timeout
-    r = certify_deep(DeepPeeler(seed=0, time_limit=LIMIT_S * 0.5, **kw), X, f, checker, max_rounds=0, membership=(variant == "deep"))
+    r = certify_deep(DeepPeeler(seed=0, time_limit=LIMIT_S * 0.8, **kw), X, f, checker, max_rounds=0, membership=(variant == "deep"))
     M = r["model"]
     Xt = np.random.default_rng(1).integers(0, 2, (20000, n), dtype=np.uint8)
     acc = (M.predict(Xt) == f(Xt)).mean(0)

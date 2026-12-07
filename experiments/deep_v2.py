@@ -231,7 +231,7 @@ if __name__ == "__main__":
 
         lock = threading.Lock()
         env = dict(os.environ, OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2", MKL_NUM_THREADS="2",
-                   NC_FIT_LIMIT=str(int(a.limit * 0.4)))
+                   NC_FIT_LIMIT=str(int(a.limit * 0.8)))
 
         def job(suite, spec):
             t0 = time.time()
