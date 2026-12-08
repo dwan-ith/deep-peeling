@@ -9,7 +9,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/static/app.css?v=3">
+  <link rel="stylesheet" href="/static/app.css?v=5">
 </head>
 
 <body>
@@ -39,17 +39,17 @@
   <header class="top">
     <div>
       <h1>neural circuit</h1>
-      <p>define a boolean function · train a polynomial neuron from random weights · inspect what it discovers</p>
+      <p>define a boolean function · learn a deep circuit from part of its truth table · proof on every row</p>
     </div>
     <div class="top-right">
       <details class="about">
         <summary>how it works</summary>
         <div class="about-body">
-          <p><b>1.</b> random gaussian weights over all monomials <span class="mono-s">a, b, a·b, …</span></p>
-          <p><b>2.</b> gradient descent on the truth table + L1 — useless terms shrink to exactly 0</p>
-          <p><b>3.</b> weights snapped to small rationals; every 2ⁿ row checked exhaustively</p>
+          <p><b>1.</b> the learner sees a random share of the truth table (and may ask about inputs it picks)</p>
+          <p><b>2.</b> deep peeling: each output is fitted by one exact neuron over a pool of signals; when none fits, algebraic rules propose hidden signals (carries, selects, decision lists) and the pool grows a layer</p>
+          <p><b>3.</b> the learned circuit is checked on every 2ⁿ row — a proof for these sizes</p>
           <p><b>4.</b> perceptron & MLP trained on the same rows for comparison</p>
-          <p class="mono">z(x) = b + Σ w<sub>S</sub>·∏x<sub>i</sub> → y = 1[z &gt; 0]</p>
+          <p class="mono">y = neuron(inputs, h₁, h₂, …) · hᵢ = neuron(earlier signals)</p>
           <p class="dim">no llm anywhere in this loop.</p>
         </div>
       </details>
@@ -99,22 +99,17 @@
           <p class="hint">row order = 000, 001, 010, 011, … (last input fastest)</p>
         </div>
 
-        <h2 class="mt">training</h2>
-        <label class="slider">degree <b id="v-degree">auto</b>
-          <input type="range" id="s-degree" min="1" max="4" step="1" value="4">
+        <h2 class="mt">learning</h2>
+        <label class="slider">training examples <b id="v-examples">50%</b>
+          <input type="range" id="s-examples" min="10" max="100" step="5" value="50">
         </label>
-        <label class="slider">L1 sparsity <b id="v-l1">0.02</b>
-          <input type="range" id="s-l1" min="0" max="100" step="5" value="20">
-        </label>
-        <label class="slider">epochs <b id="v-epochs">400</b>
-          <input type="range" id="s-epochs" min="100" max="1200" step="50" value="400">
-        </label>
+        <label class="seed-row">membership queries <input type="checkbox" id="s-queries" class="toggle" checked></label>
         <label class="seed-row">seed <input id="s-seed" placeholder="random" spellcheck="false"></label>
 
-        <button id="btn-train" class="train" type="button">train from scratch</button>
-        <div id="status" class="status">random weights · untrained</div>
+        <button id="btn-train" class="train" type="button">learn from scratch</button>
+        <div id="status" class="status">not learned yet</div>
 
-        <h2 class="mt">truth table</h2>
+        <h2 class="mt">truth table <span class="hint">(bright rows = shown to the learner)</span></h2>
         <div id="tt" class="tt"></div>
       </section>
 
@@ -129,20 +124,21 @@
         </div>
 
         <div class="chart-block">
-          <div class="chart-head"><span>training curve</span><span id="curve-note" class="dim">loss · accuracy · active
-              terms</span></div>
+          <div class="chart-head"><span>peeling rounds</span><span id="curve-note" class="dim">outputs solved · examples
+              seen</span></div>
           <canvas id="curve" height="130"></canvas>
         </div>
 
         <div class="stage">
-          <div class="chart-head stage-legend"><span>discovered circuit</span><span class="dim">inputs → product gates →
-              threshold · filled = 1</span></div>
+          <div class="chart-head stage-legend"><span>discovered circuit</span><span class="dim">inputs → hidden signals →
+              output · filled = 1 · hover a gate</span></div>
           <canvas id="cv" height="360"></canvas>
         </div>
 
         <div class="formula">
           <div><span class="k">poly</span> <code id="f-poly">—</code></div>
           <div><span class="k">ring</span> <code id="f-ring">—</code></div>
+          <div><span class="k">net</span> <code id="f-net">—</code></div>
           <div class="sparse" id="f-sparse">—</div>
         </div>
       </section>
@@ -297,7 +293,7 @@
 
   <footer>neural circuits · live prototype · <span id="foot-info">—</span></footer>
 
-  <script src="/static/app.js?v=3"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 
 </html>

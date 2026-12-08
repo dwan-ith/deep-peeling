@@ -74,22 +74,11 @@ function selectBuiltin(key, autoTrain) {
 }
 
 function showCustom() { $('custom-form').classList.remove('hidden'); }
-function resetDegree() {
-  autoDegree = true;
-  const n = customOpen ? +$('cf-n').value : (problems.find(x => x.key === selKey)?.n_inputs || 4);
-  const s = $('s-degree');
-  s.max = n; s.value = n;
-  $('v-degree').textContent = 'auto';
-}
+function resetDegree() { autoDegree = true; }  // (the deep peeling learner has no degree setting)
 
 /* ── controls ───────────────────────────────────────────────────────── */
 function bindControls() {
-  $('s-degree').addEventListener('input', e => {
-    autoDegree = false;
-    $('v-degree').textContent = e.target.value;
-  });
-  $('s-l1').addEventListener('input', e => { $('v-l1').textContent = (e.target.value / 1000).toFixed(3); });
-  $('s-epochs').addEventListener('input', e => { $('v-epochs').textContent = e.target.value; });
+  $('s-examples').addEventListener('input', e => { $('v-examples').textContent = e.target.value + '%'; });
   $('cf-n').addEventListener('change', () => {
     updateNeed();
     fillBits('parity');
@@ -136,9 +125,8 @@ let es = null; // live training stream
 
 function streamURL() {
   const q = new URLSearchParams();
-  q.set('epochs', $('s-epochs').value);
-  q.set('l1', (+$('s-l1').value / 1000).toString());
-  if (!autoDegree) q.set('degree', $('s-degree').value);
+  q.set('examples', $('s-examples').value);
+  q.set('queries', $('s-queries').checked ? '1' : '0');
   const s = $('s-seed').value.trim();
   if (s !== '') {
     if (!/^-?\d+$/.test(s)) throw new Error('seed must be an integer');
@@ -185,7 +173,7 @@ function train() {
   btn.disabled = true;
   st.className = 'status training';
   st.textContent = 'connecting…';
-  $('cdesc').textContent = 'training…';
+  $('cdesc').textContent = 'peeling…';
   es = new EventSource(url);
   es.onmessage = onStream;
   es.onerror = () => {
@@ -213,12 +201,16 @@ function onStream(ev) {
     sig = {}; cur.input_names.forEach(n => sig[n] = 0);
     $('cname').textContent = cur.name;
     $('cdesc').textContent = cur.description;
-    $('foot-info').textContent = `${cur.name} · deg ${cur.degree} · seed ${cur.seed}`;
+    $('foot-info').textContent = `${cur.name} · ${cur.examples}% of rows · seed ${cur.seed}`;
     buildOutTabs(); buildInputs(); buildOuts(); buildTT();
-    $('cmp').innerHTML = '<tr><td>training…</td><td></td></tr>';
-    $('f-poly').textContent = 'random init → watching weights move…';
+    $('cmp').innerHTML = '<tr><td>learning…</td><td></td></tr>';
+    $('f-poly').textContent = 'peeling…';
     $('f-ring').textContent = '…';
+    $('f-net').textContent = '…';
     $('f-sparse').textContent = '…';
+    st.className = 'status training';
+    st.textContent = `seed ${cur.seed} · learning from ${cur.examples}% of the rows` +
+      (cur.queries ? ' + membership queries' : '') + '…';
     evalAll(); drawCurve(); draw();
   } else if (m.t === 'prog') {
     const o = cur.outputs[m.out];
@@ -253,13 +245,14 @@ function onStream(ev) {
   } else if (m.t === 'done') {
     cur = m.result;
     render();
-    const o = activeObj();
-    const kept = o.monomials.filter(x => x.active).length;
-    st.className = 'status ok';
-    st.innerHTML = `<b>${cur.accuracy}% exact</b> · seed ${cur.seed} · ${kept}/${o.monomials.length} terms kept by L1 · ` +
-      `${cur.verify_mode} ✓ · ${cur.train_ms} ms`;
+    const d = cur.deep;
+    const seen = `${d.rows_given}/${d.rows_total} rows` + (d.membership ? ` + ${d.queries} queries` : '');
+    st.className = d.proven ? 'status ok' : 'status err';
+    st.innerHTML = d.proven
+      ? `<b>proven exact</b> · ${cur.verify_mode} ✓ · learned from ${seen} · ${d.hidden} hidden signals · depth ${d.depth} · ${cur.train_ms} ms`
+      : `<b>${d.proven_outputs}/${cur.n_outputs} outputs proven</b> · ${cur.accuracy}% of rows right · learned from ${seen} — try more examples`;
     $('foot-info').textContent =
-      `${cur.name} · deg ${cur.degree} · ${cur.epochs} epochs · l1 ${cur.l1} · seed ${cur.seed}`;
+      `${cur.name} · ${cur.examples}% of rows${d.membership ? ' + queries' : ''} · seed ${cur.seed}`;
     if (es) { es.close(); es = null; }
     btn.disabled = false;
   } else if (m.t === 'error') {
@@ -322,25 +315,37 @@ function buildOuts() {
 function buildCmp() {
   const b = cur.baselines;
   $('cmp').innerHTML = `
-    <tr><td>linear perceptron</td><td>${b.perceptron}%</td></tr>
-    <tr><td>mlp (2-layer)</td><td>${b.mlp}%</td></tr>
-    <tr class="hi"><td>neural circuit (ours)</td><td>${b.circuit}%</td></tr>`;
+    <tr><td>linear perceptron (same rows)</td><td>${b.perceptron}%</td></tr>
+    <tr><td>mlp 2-layer (same rows)</td><td>${b.mlp}%</td></tr>
+    <tr class="hi"><td>deep peeling (ours)</td><td>${b.circuit}%</td></tr>
+    <tr><td class="dim" colspan="2">% of all ${2 ** cur.n_inputs} rows right</td></tr>`;
 }
 
 function updateFormula() {
   const o = activeObj();
   $('f-poly').textContent = o.symbolic_expr;
   $('f-ring').textContent = o.boolean_ring;
+  if (cur.deep) {
+    $('f-net').textContent = o.definition || 'unsolved — give the learner more examples';
+    const nodes = deepClosure();
+    $('f-sparse').textContent = o.verified
+      ? `exact on all ${2 ** cur.n_inputs} rows · ${nodes.length - 1} hidden signal${nodes.length === 2 ? '' : 's'} feed this output · polynomial has ${o.n_terms} terms`
+      : `not exact: ${o.accuracy}% of rows right`;
+    return;
+  }
   const kept = o.monomials.filter(m => m.active).length;
-  $('f-sparse').textContent = `${kept} / ${o.monomials.length} monomials active (${o.history.active.at(-1)} live during training)${hiddenNote()}`;
+  $('f-sparse').textContent = `${kept} / ${o.monomials.length} monomials active${hiddenNote()}`;
 }
 
 function buildTT() {
   const el = $('tt');
   const outs = cur.output_names;
   let h = `<table><thead><tr>${cur.input_names.map(n => `<th>${n}</th>`).join('')}${outs.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody>`;
+  const given = new Set((cur.train_rows || []).map(r => r.join('')));
+  el.classList.toggle('partial', !!cur.train_rows && cur.train_rows.length < cur.truth_table.length);
   cur.truth_table.forEach((r, i) => {
-    h += `<tr id="row-${i}">` + cur.input_names.map(n => `<td>${r.inputs[n] ?? 0}</td>`).join('');
+    const key = cur.input_names.map(n => r.inputs[n] ?? 0).join('');
+    h += `<tr id="row-${i}"${given.has(key) ? ' class="given"' : ''}>` + cur.input_names.map(n => `<td>${r.inputs[n] ?? 0}</td>`).join('');
     if (cur.n_outputs > 1) h += outs.map(n => `<td>${r.outputs[n]}</td>`).join('');
     else h += `<td>${r.output}</td>`;
     h += '</tr>';
@@ -372,15 +377,15 @@ function evalAll() {
     d.classList.toggle('on', !!sig[n]);
     d.querySelector('span').textContent = sig[n];
   });
-  const z = zOf(activeObj());
+  const z = cur.deep ? (outBit(outIdx) ? 1 : -1) : zOf(activeObj());
   $('zval').textContent = (z >= 0 ? '+' : '') + z.toFixed(2);
   const pct = Math.min(50, Math.abs(z) / 8 * 50), fill = $('zfill');
   fill.style.width = pct + '%';
   fill.style.left = z >= 0 ? '50%' : (50 - pct) + '%';
   $('zbadge').textContent = z > 0 ? 'fire · z > 0' : 'inhibit · z ≤ 0';
 
-  if (cur.n_outputs > 1) cur.outputs.forEach(o => {
-    const bit = zOf(o) > 0 ? 1 : 0;
+  if (cur.n_outputs > 1) cur.outputs.forEach((o, j) => {
+    const bit = cur.deep ? outBit(j) : (zOf(o) > 0 ? 1 : 0);
     const el = $('out-' + o.name); if (!el) return;
     el.classList.toggle('hit', bit === 1);
     el.querySelector('i').textContent = bit;
@@ -436,8 +441,49 @@ function updateTermsBreakdown(obj, z) {
 
 function setEach(fn) { cur.input_names.forEach(n => sig[n] = fn(n)); evalAll(); draw(); }
 
+/* ── deep peeling: signal values on the current input row ────────────── */
+function rowIndex() {
+  const n = cur.input_names.length;
+  let r = 0;
+  cur.input_names.forEach((nm, i) => { if (sig[nm]) r |= 1 << (n - 1 - i); });
+  return r;
+}
+
+function hexBit(hex, r) { return (parseInt(hex[r >> 2], 16) >> (3 - (r & 3))) & 1; }
+
+function nodeById(id) {
+  if (!cur._byId) { cur._byId = {}; cur.deep.nodes.forEach(nd => cur._byId[nd.id] = nd); }
+  return cur._byId[id];
+}
+
+function nodeBit(id) { const nd = nodeById(id); return nd ? hexBit(nd.bits, rowIndex()) : 0; }
+
+function srcBit(src) { return 'input' in src ? (sig[cur.input_names[src.input]] ? 1 : 0) : nodeBit(src.node); }
+
+function outBit(j) {
+  const id = cur.deep && cur.deep.outputs[j];
+  return id === null || id === undefined ? 0 : nodeBit(id);
+}
+
+/* every signal feeding the active output, in topological (pool) order */
+function deepClosure() {
+  const root = cur.deep.outputs[outIdx];
+  if (root === null || root === undefined) return [];
+  const need = new Set(), stack = [root];
+  while (stack.length) {
+    const id = stack.pop();
+    if (need.has(id)) continue;
+    const nd = nodeById(id); if (!nd) continue;
+    need.add(id);
+    nd.ins.forEach(x => { if ('node' in x) stack.push(x.node); });
+  }
+  return cur.deep.nodes.filter(nd => need.has(nd.id));
+}
+
 /* ── training curve (loss / accuracy / active terms) ────────────────── */
 function drawCurve() {
+  if (cur && cur.deep) return drawRounds();
+  if (cur && cur.deep === null) { const c = $('curve'); c.getContext('2d').clearRect(0, 0, c.width, c.height); return; }
   const o = activeObj(), h = o.history;
   const canvas = $('curve'), box = canvas.parentElement;
   const dpr = window.devicePixelRatio || 1;
@@ -483,6 +529,48 @@ function drawCurve() {
   x.fillText('0', 4, H - 4);
 }
 
+
+/* ── peeling rounds: outputs solved (solid) · examples seen (dashed) ─── */
+function drawRounds() {
+  const d = cur.deep, R = d.rounds;
+  const canvas = $('curve'), box = canvas.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  const W = box.clientWidth - 36, H = 130;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const x = canvas.getContext('2d'); x.scale(dpr, dpr);
+  x.clearRect(0, 0, W, H);
+  const solved = [0, ...R.solved], seen = [d.rows_given, ...R.examples];
+  const n = solved.length;
+  const X = i => 4 + (i / Math.max(n - 1, 1)) * (W - 8);
+  const maxSeen = Math.max(...seen, 1);
+  const yS = v => H - 16 - (v / 100) * (H - 30);
+  const yE = v => H - 16 - (v / maxSeen) * (H - 30);
+
+  x.strokeStyle = 'rgba(255,255,255,.25)';
+  x.beginPath(); x.moveTo(0, H - 15.5); x.lineTo(W, H - 15.5); x.stroke();
+  const line = (ys, vals, alpha, dash) => {
+    x.save(); x.globalAlpha = alpha; x.strokeStyle = '#fff'; x.lineWidth = 1.6;
+    x.setLineDash(dash); x.beginPath();
+    vals.forEach((v, i) => i ? x.lineTo(X(i), ys(v)) : x.moveTo(X(i), ys(v)));
+    x.stroke(); x.restore();
+    vals.forEach((v, i) => { x.beginPath(); x.arc(X(i), ys(v), 2.2, 0, Math.PI * 2); x.fillStyle = `rgba(255,255,255,${alpha})`; x.fill(); });
+  };
+  line(yE, seen, .45, [5, 4]);
+  line(yS, solved, .95, []);
+
+  x.font = '9px JetBrains Mono'; x.textAlign = 'left';
+  x.fillStyle = 'rgba(255,255,255,.8)';
+  x.fillText(`outputs solved 0→100%`, 4, 10);
+  x.fillStyle = 'rgba(255,255,255,.5)';
+  x.fillText(`examples seen ${d.rows_given}→${maxSeen}`, 170, 10);
+  x.fillStyle = 'rgba(255,255,255,.55)';
+  x.textAlign = 'right';
+  x.fillText(`round ${R.round.length ? R.round[R.round.length - 1] : 0}`, W - 4, H - 4);
+  x.textAlign = 'left';
+  x.fillText('start', 4, H - 4);
+}
+
 /* ── discovered circuit: classic gate silhouettes, white ink on blue ─── */
 function prod(m) {
   let v = 1;
@@ -525,6 +613,7 @@ function truncate(x, s, maxW) {
 
 function draw() {
   if (!cur) return;
+  if (cur.deep !== undefined) return drawDeep();
   const canvas = $('cv'), box = canvas.parentElement;
   const dpr = window.devicePixelRatio || 1;
   const W = box.clientWidth, H = 360;
@@ -678,6 +767,192 @@ function draw() {
     x.fillText('random weights — no terms ≥ 0.05 yet', (xGate + xSum) / 2, 18);
   }
 }
+
+
+/* ── deep peeling circuit: inputs → hidden signals by depth → output ─── */
+const COL_CAP = 9;      // signals drawn per column
+let hitBoxes = [];      // [x0, y0, x1, y1, text] for the hover note
+
+function boxGate(x, left, cy, w, h, fired, sym) {
+  x.beginPath(); x.roundRect(left, cy - h / 2, w, h, 9);
+  x.fillStyle = fired ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.30)';
+  x.fill();
+  x.font = '700 13px JetBrains Mono'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = fired ? '#2e3f9e' : '#fff';
+  x.fillText(sym, left + w / 2, cy + .5);
+}
+
+const SYM = { XOR: '⊕', COUNT: '#', THRESHOLD: 'θ', 'DECISION LIST': 'if' };
+
+function drawDeep() {
+  const canvas = $('cv'), box = canvas.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  const W = box.clientWidth, H = 360;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.height = H + 'px';
+  const x = canvas.getContext('2d'); x.scale(dpr, dpr);
+  x.clearRect(0, 0, W, H);
+  hitBoxes = [];
+
+  const o = activeObj();
+  const nodes = cur.deep ? deepClosure() : [];
+  const root = nodes.length ? nodes[nodes.length - 1] : null;
+  const n = cur.input_names.length, cy = H / 2;
+  const xIn = 44, xOut = W - 40, rOut = 17;
+  const spreadIn = Math.min(H * .7, n * 54);
+  const inY = cur.input_names.map((_, i) => cy - spreadIn / 2 + (i + .5) * (spreadIn / n));
+  const rIn = Math.max(9, Math.min(15, spreadIn / n / 2 - 5));
+
+  /* columns: hidden signals by depth; the output's own neuron last */
+  const hidden = nodes.filter(nd => nd !== root);
+  const depths = [...new Set(hidden.map(nd => nd.depth))].sort((a, b) => a - b);
+  const cols = depths.map(dp => hidden.filter(nd => nd.depth === dp));
+  const xRoot = W - 150, rootW = 58;
+  const xFirst = Math.max(xIn + rIn + 80, W * 0.22);
+  const colGap = cols.length ? (xRoot - 40 - xFirst) / cols.length : 0;
+  const pos = {};   // node id → {x, y, w, h}
+  x.font = '600 10px JetBrains Mono';
+  cols.forEach((col, c) => {
+    const shown = col.slice(0, COL_CAP);
+    const spread = Math.min(H * .78, shown.length * 46);
+    const gh = Math.max(18, Math.min(30, spread / shown.length - 10));
+    shown.forEach((nd, k) => {
+      const isAnd = nd.sym === 'AND';
+      const room = Math.max(22, colGap - 22);   // gates never overlap the next column
+      const w = isAnd ? Math.min(Math.max(48, x.measureText(nd.label).width + 26), room) : Math.min(40, room);
+      pos[nd.id] = { x: xFirst + c * colGap, y: cy - spread / 2 + (k + .5) * (spread / shown.length), w, h: gh };
+    });
+    if (col.length > shown.length) {
+      x.font = '9px JetBrains Mono'; x.textAlign = 'left'; x.fillStyle = 'rgba(255,255,255,.5)';
+      x.fillText(`+${col.length - shown.length} more`, xFirst + c * colGap, cy + spread / 2 + 14);
+    }
+  });
+  if (root) {
+    const ins = root.ins.length;
+    pos[root.id] = { x: xRoot, y: cy, w: rootW, h: Math.min(H - 46, Math.max(46, (ins + 1) * 11 + 16)) };
+  }
+
+  /* wires: each signal's inputs enter its left edge at evenly spaced heights */
+  const usedIn = new Set();
+  const edges = [];
+  nodes.forEach(nd => {
+    const p = pos[nd.id]; if (!p) return;
+    nd.ins.forEach((src, k) => {
+      const sp = 'input' in src ? null : pos[src.node];
+      if (!('input' in src) && !sp) return;   // source not drawn (column cap)
+      if ('input' in src) usedIn.add(src.input);
+      const ty = p.y - p.h / 2 + (k + 1) * p.h / (nd.ins.length + 1);
+      edges.push({ src, sp, p, ty });
+    });
+  });
+  /* vertical runs spread across the gap in front of each target */
+  const byTarget = {};
+  edges.forEach(e => (byTarget[e.p.x] = byTarget[e.p.x] || []).push(e));
+  Object.values(byTarget).forEach(list => list.forEach((e, k) => {
+    /* an input turns down just in front of its gate, so long input wires stay on their own row */
+    const gapL = e.sp ? e.sp.x + e.sp.w : Math.max(xIn + rIn, e.p.x - colGap + 46);
+    const span = Math.max(10, e.p.x - gapL - 24);
+    e.vx = gapL + 12 + (list.length > 1 ? k * span / (list.length - 1) : span / 2);
+  }));
+  edges.forEach(e => {
+    const live = srcBit(e.src) === 1;
+    const sx = e.sp ? e.sp.x + e.sp.w : xIn + rIn - 1, sy = e.sp ? e.sp.y : inY[e.src.input];
+    wire(x, [[sx, sy], [e.vx, sy], [e.vx, e.ty], [e.p.x + 1, e.ty]], live);
+    if (!e.sp) dot(x, e.vx, sy, 1.8);
+  });
+
+  /* inputs not used by this output: dashed, as before */
+  cur.input_names.forEach((nm, i) => {
+    if (usedIn.has(i) || !root) return;
+    const on = !!sig[nm];
+    x.save(); x.beginPath(); x.setLineDash([3, 4]);
+    x.moveTo(xIn + rIn - 1, inY[i]); x.lineTo(xFirst - 14, inY[i]);
+    x.strokeStyle = on ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.12)';
+    x.lineWidth = 1.0; x.stroke(); x.setLineDash([]);
+    x.font = '8px JetBrains Mono'; x.fillStyle = 'rgba(255,255,255,.28)';
+    x.textAlign = 'right'; x.textBaseline = 'middle';
+    x.fillText(`unused by ${o.name}`, xFirst - 18, inY[i] - 5);
+    x.restore();
+  });
+
+  /* input nodes */
+  cur.input_names.forEach((nm, i) => {
+    const on = !!sig[nm], y = inY[i];
+    x.beginPath(); x.arc(xIn, y, rIn, 0, Math.PI * 2);
+    if (on) { x.fillStyle = '#fff'; x.fill(); }
+    else { x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1.4; x.stroke(); }
+    x.font = (rIn >= 13 ? '600 10.5px ' : '600 8.5px ') + 'JetBrains Mono';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = on ? '#2e3f9e' : 'rgba(255,255,255,.85)';
+    x.fillText(truncate(x, nm, rIn * 2 - 6), xIn, y + .5);
+  });
+
+  /* hidden signals */
+  hidden.forEach(nd => {
+    const p = pos[nd.id]; if (!p) return;
+    const fired = nodeBit(nd.id) === 1;
+    if (nd.sym === 'AND') {
+      andGate(x, p.x, p.y, p.w, p.h, fired);
+      x.font = '600 10px JetBrains Mono'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillStyle = fired ? '#2e3f9e' : 'rgba(255,255,255,.88)';
+      x.fillText(truncate(x, nd.label, p.w - p.h / 2 - 10), p.x + (p.w - p.h / 2) / 2, p.y + .5);
+    } else {
+      boxGate(x, p.x, p.y, p.w, p.h, fired, nd.sym === 'COUNT' ? nd.label : (SYM[nd.sym] || nd.label));
+    }
+    x.font = '8.5px JetBrains Mono'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    x.fillStyle = 'rgba(255,255,255,.6)';
+    x.fillText(nd.name, p.x + 2, p.y - p.h / 2 - 4);
+    hitBoxes.push([p.x, p.y - p.h / 2, p.x + p.w, p.y + p.h / 2, `${nd.name} = ${nd.def}`]);
+  });
+
+  /* the output's neuron and the output node */
+  const bit = root ? nodeBit(root.id) : 0;
+  if (root) {
+    const p = pos[root.id];
+    x.beginPath(); x.roundRect(p.x, p.y - p.h / 2, p.w, p.h, 10);
+    x.fillStyle = bit ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.30)';
+    x.fill();
+    x.font = '700 17px JetBrains Mono'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = bit ? '#2e3f9e' : '#fff';
+    const sym = root.sym === 'AND' ? '∧' : root.sym === 'COUNT' ? root.label : (SYM[root.sym] || root.label);
+    x.fillText(sym, p.x + p.w / 2, cy - 7);
+    x.font = '9.5px JetBrains Mono';
+    x.fillStyle = bit ? 'rgba(46,63,158,.85)' : 'rgba(255,255,255,.8)';
+    x.fillText(root.sym.toLowerCase().slice(0, 9), p.x + p.w / 2, cy + 9);
+    hitBoxes.push([p.x, p.y - p.h / 2, p.x + p.w, p.y + p.h / 2, `${root.name} = ${root.def}`]);
+    wire(x, [[p.x + p.w, cy], [xOut - rOut, cy]], bit === 1);
+  }
+  x.beginPath(); x.arc(xOut, cy, rOut, 0, Math.PI * 2);
+  if (bit) { x.fillStyle = '#fff'; x.fill(); }
+  else { x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1.6; x.stroke(); }
+  x.font = '700 14px JetBrains Mono'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = bit ? '#2e3f9e' : 'rgba(255,255,255,.85)';
+  x.fillText(String(bit), xOut, cy + .5);
+  x.font = '600 9.5px JetBrains Mono';
+  x.fillStyle = 'rgba(255,255,255,.7)';
+  x.fillText(truncate(x, o.name, 76), xOut, cy + rOut + 13);
+
+  x.font = '600 10px JetBrains Mono'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = 'rgba(255,255,255,.65)';
+  const mid = (xFirst + xRoot) / 2;
+  if (!cur.deep) x.fillText('peeling…', mid, 18);
+  else if (!root) x.fillText(`${o.name}: unsolved — give the learner more examples`, mid, 18);
+  else if (cur.n_outputs > 1)
+    x.fillText(truncate(x, `${o.name} (${outIdx + 1}/${cur.n_outputs}) · ${hidden.length} hidden · depth ${root.depth}`, W - 40), mid, 16);
+  else x.fillText(`${hidden.length} hidden signal${hidden.length === 1 ? '' : 's'} · depth ${root.depth}`, mid, 16);
+}
+
+/* hover a gate: its definition in the canvas tooltip */
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = $('cv');
+  if (!cv) return;
+  cv.addEventListener('mousemove', e => {
+    const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    const hit = hitBoxes.find(b => px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]);
+    cv.title = hit ? hit[4] : '';
+    cv.style.cursor = hit ? 'help' : '';
+  });
+});
 
 /* ════════════════════════════════════════════════════════════════════════════
    BOOLEAN SAT NEURAL SOLVER & CONTINUOUS FACTOR GRAPH ENGINE

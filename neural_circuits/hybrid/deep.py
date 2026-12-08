@@ -283,8 +283,10 @@ class DeepPeeler:
                  cofactor_min_rows: int = 48, dlist_rule: bool = True, dlist_k: int = 2,
                  dlist_literals: int = 96, dlist_max_rules: int = 64, dlist_region: int = 32, dlist_min_cover: int = 24,
                  support_rule: bool = True, support_bases: int = 8, product_support: int = 40,
-                 time_limit: Optional[float] = None):
+                 time_limit: Optional[float] = None, complete_table: bool = False):
         self.slack, self.max_rounds, self.products = slack, max_rounds, products
+        # the data are the whole truth table: no product cap and no Occam guards (nothing to overfit to)
+        self.complete_table = complete_table
         self.shallow_pool, self.max_count_set, self.seed, self.verbose = shallow_pool, max_count_set, seed, verbose
         self.count_rule, self.snap_tol, self.max_weight = count_rule, snap_tol, max_weight
         self.solver_check, self.query_budget = solver_check, query_budget
@@ -398,7 +400,7 @@ class DeepPeeler:
     def _detect_support(self, m: int, log):
         """Flip each input on a few base rows and see which outputs change."""
         n = self._X.shape[1]
-        B = max(2, min(self.support_bases, 16384 // max(n, 1)))
+        B = min(len(self._X), max(2, min(self.support_bases, 16384 // max(n, 1))))  # fewer rows than bases: use all
         base = self._X[self._rng.choice(len(self._X), B, replace=False)]
         flips = np.repeat(base, n, axis=0)
         flips[np.arange(B * n), np.tile(np.arange(n), B)] ^= 1
@@ -684,7 +686,7 @@ class DeepPeeler:
                 weight += len(u.coeffs)
             else:
                 return None
-        if sum(len(u.support) for u in units) * 8 > len(y):  # Occam guard
+        if sum(len(u.support) for u in units) * 8 > len(y) and not self.complete_table:  # Occam guard
             return None
         circ = HybridCircuit(len(used), tuple(units), m.circuit.formula)
         return tuple(gidx[i] for i in used), circ, weight > self.max_weight
@@ -829,7 +831,7 @@ class DeepPeeler:
             t, leaf = best
             rules.append((tuple(lits[a] for a in terms[int(tid[t])]), leaf))
             R = R & ~T[t]
-        if len(rules) * (self.dlist_k + 1) * 8 > n:  # Occam guard
+        if len(rules) * (self.dlist_k + 1) * 8 > n and not self.complete_table:  # Occam guard
             self._dl_why = ("occam", len(rules))
             return None
         used = sorted({i for term, lf in rules for i, _ in term} | {lf[1] for _, lf in rules if lf[0] == "l"})
@@ -1035,7 +1037,8 @@ class DeepPeeler:
                         groups = sorted((sorted(self._osupp[j]) for j in unsolved
                                          if self._osupp.get(j) is not None
                                          and len(self._osupp[j]) <= self.product_support), key=len)
-                    cap = max(0, len(self._X) // 2 - len(self.pool))  # keep GF(2) fits feasible
+                    cap = max(0, len(self._X) // 2 - len(self.pool)) if not self.complete_table else 1 << 30
+                    # (the cap keeps GF(2) fits feasible on samples; a complete table needs none)
                     for g in groups:
                         new = {(g[a], g[b]) for a in range(len(g)) for b in range(a + 1, len(g))} - pairs
                         if len(pairs) + len(new) > cap:

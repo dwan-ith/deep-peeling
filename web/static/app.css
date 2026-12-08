@@ -799,6 +799,23 @@ footer {
   background: rgba(255, 255, 255, .12)
 }
 
+.tt.partial tr:not(.given) td {
+  color: var(--ink-faint);
+  opacity: .55
+}
+
+.seed-row input.toggle {
+  width: auto;
+  accent-color: #fff;
+  transform: scale(1.15)
+}
+
+.formula #f-net {
+  white-space: pre-wrap;
+  font-size: 11.5px;
+  color: var(--ink-dim)
+}
+
 /* ── Mode navigation ─────────────────────────────────────────────────── */
 .mode-nav {
   display: flex;

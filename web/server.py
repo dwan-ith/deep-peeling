@@ -66,6 +66,8 @@ async def train_stream(
     l1: float = 0.02,
     lr: float = 0.05,
     seed: Optional[int] = None,
+    examples: float = 50.0,
+    queries: int = 1,
 ):
     """Server-sent live training: start/prog/out/done/error events as JSON."""
     if problem:
@@ -75,7 +77,8 @@ async def train_stream(
     else:
         err_body = "data: " + _json.dumps({"t": "error", "message": "pass ?problem=key or ?n=N&bits=..."}) + "\n\n"
         return Response(content=err_body, media_type="text/event-stream")
-    payload.update({"degree": degree, "epochs": epochs, "l1": l1, "lr": lr, "seed": seed})
+    payload.update({"degree": degree, "epochs": epochs, "l1": l1, "lr": lr, "seed": seed,
+                    "examples": examples, "queries": bool(queries)})
     try:
         job = prepare(payload)
     except (KeyError, ValueError, TypeError) as e:

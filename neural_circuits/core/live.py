@@ -130,11 +130,15 @@ def prepare(payload: Dict[str, Any]) -> Dict[str, Any]:
         degree = degree or n_in
 
     degree = max(1, min(degree, n_in))
+    examples = float(payload.get("examples", 50))
+    examples = max(5.0, min(100.0, examples))
+    queries = payload.get("queries", True)
+    queries = str(queries).lower() not in ("0", "false", "no", "off")
     return {
         "X": X, "Y": Y, "n_in": n_in, "n_out": n_out,
         "names": names, "onames": onames, "name": name,
         "description": description, "degree": degree, "epochs": epochs,
-        "lr": lr, "l1": l1, "seed": seed,
+        "lr": lr, "l1": l1, "seed": seed, "examples": examples, "queries": queries,
     }
 
 
@@ -203,12 +207,18 @@ def _truth_table(X, Y, names, onames, n_out) -> List[Dict[str, Any]]:
     return tt
 
 
-def _baselines(X, Y, n_in, n_out, epochs):
-    """Linear perceptron + small MLP on the same truth table (comparison)."""
+def _baselines(X, Y, n_in, n_out, epochs, X_eval=None, Y_eval=None):
+    """Linear perceptron + small MLP trained on (X, Y) for comparison; accuracy
+    is measured on (X_eval, Y_eval) -- all rows -- when given."""
     Yt = Y if n_out > 1 else Y.unsqueeze(-1)
     epochs = min(epochs, 350)
+    Xe = X if X_eval is None else X_eval
+    Ye = Yt if Y_eval is None else (Y_eval if n_out > 1 else Y_eval.unsqueeze(-1))
 
     def acc_of(model):
+        return round((model.forward_discrete(Xe) == Ye).float().mean().item() * 100, 1)
+
+    def train_acc(model):
         return round((model.forward_discrete(X) == Yt).float().mean().item() * 100, 1)
 
     lp = LinearPerceptron(n_in, n_out)
@@ -219,7 +229,7 @@ def _baselines(X, Y, n_in, n_out, epochs):
         loss = lp_bce(lp(X), Yt)
         loss.backward()
         lp_opt.step()
-        if acc_of(lp) == 100.0:
+        if train_acc(lp) == 100.0:
             break
 
     mlp = StandardMLP(n_in, max(4, n_in * 2), n_out)
@@ -230,7 +240,7 @@ def _baselines(X, Y, n_in, n_out, epochs):
         loss = mlp_bce(mlp(X), Yt)
         loss.backward()
         mlp_opt.step()
-        if acc_of(mlp) == 100.0 and loss.item() < 0.01:
+        if train_acc(mlp) == 100.0 and loss.item() < 0.01:
             break
 
     return {"perceptron": acc_of(lp), "mlp": acc_of(mlp)}
@@ -282,12 +292,32 @@ def _finalize(D: Dict[str, Any], outputs_res: List[Dict[str, Any]],
     }
 
 
-def train_job(payload: Dict[str, Any]) -> Dict[str, Any]:
-    D = prepare(payload)
+def _deep_result(D: Dict[str, Any], cancelled=None) -> Dict[str, Any]:
+    """Deep peeling on a share of the truth table, proved on all rows, plus baselines
+    trained on the same rows (scored on all rows)."""
+    from neural_circuits.core.live_deep import deep_job
+
     t0 = time.time()
-    outputs_res = _train_outputs(D, sample_every=25)
-    baselines = _baselines(D["X"], D["Y"], D["n_in"], D["n_out"], D["epochs"])
-    return _finalize(D, outputs_res, baselines, (time.time() - t0) * 1000)
+    res = deep_job(D, D["examples"], D["queries"], cancelled)
+    Xall = torch.tensor(res["Xall"], dtype=torch.float32)
+    Yall = torch.tensor(res["Yall"], dtype=torch.float32)
+    if D["n_out"] == 1:
+        Yall = Yall[:, 0]
+    idx = torch.tensor(res["Xtr_idx"], dtype=torch.long)
+    baselines = _baselines(Xall[idx], Yall[idx], D["n_in"], D["n_out"], D["epochs"], Xall, Yall)
+    out = _finalize(D, res["outputs"], baselines, (time.time() - t0) * 1000)
+    dp = res["deep"]
+    n = D["n_in"]
+    out.update({
+        "deep": dp, "examples": D["examples"], "queries": D["queries"],
+        "train_rows": [list(map(int, r)) for r in res["Xall"][res["Xtr_idx"]].tolist()],
+        "verify_mode": f"checked on all 2^{n} = {2 ** n} rows",
+    })
+    return out
+
+
+def train_job(payload: Dict[str, Any]) -> Dict[str, Any]:
+    return _deep_result(prepare(payload))
 
 
 HEARTBEAT_INTERVAL = 10.0  # seconds between keep-alives so the client never stalls
@@ -332,8 +362,11 @@ def stream_events(D: Dict[str, Any], cancel: Optional[threading.Event] = None) -
         "n_inputs": D["n_in"], "n_outputs": D["n_out"],
         "input_names": D["names"], "output_names": D["onames"],
         "degree": D["degree"], "epochs": D["epochs"], "l1": D["l1"],
-        "seed": D["seed"],
-        "outputs": _skeleton_outputs(D),
+        "seed": D["seed"], "examples": D["examples"], "queries": D["queries"], "deep": None,
+        "outputs": [{"name": o, "symbolic_expr": "peeling…", "boolean_ring": "peeling…", "bias": -1.0,
+                     "monomials": [], "accuracy": 0.0, "verified": False,
+                     "history": {"epoch": [], "loss": [], "accuracy": [], "active": []}}
+                    for o in D["onames"]],
         "truth_table": _truth_table(D["X"], D["Y"], D["names"], D["onames"], D["n_out"]),
     }
 
@@ -344,17 +377,10 @@ def stream_events(D: Dict[str, Any], cancel: Optional[threading.Event] = None) -
 
     def run():
         try:
-            t0 = time.time()
-            outputs_res = _train_outputs(
-                D, sample_every=5,
-                on_sample=_on_sample,
-            )
-            for j, snap in enumerate(outputs_res):
-                if cancelled.is_set():
-                    raise _Cancelled()
-                q.put(("out", j, snap))
-            baselines = _baselines(D["X"], D["Y"], D["n_in"], D["n_out"], D["epochs"])
-            q.put(("done", _finalize(D, outputs_res, baselines, (time.time() - t0) * 1000)))
+            res = _deep_result(D, cancelled)
+            if cancelled.is_set():
+                raise _Cancelled()
+            q.put(("done", res))
         except _Cancelled:
             # client went away — stop quietly
             pass
