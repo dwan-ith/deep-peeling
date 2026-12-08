@@ -96,8 +96,8 @@ hidden targets are found:
 
 ## Frozen method for unseen benchmarks
 
-**Version 4 (current).** Merged at **dde3043** (8 December 2026), with two
-later fixes that change no result on circuits that already worked: the exact
+**Version 4 (current).** Merged at **dde3043** (8 December 2026). It includes two
+late fixes that change no result on circuits that already worked: the exact
 GF(2) fit refines its row sample on mismatches (**9a7ab62**, fixed the 8-bit
 multiplier on seed 1) and a faster decision-list leaf search with identical
 output (**5f0b601**). What changed from v3: lazy support detection, products
