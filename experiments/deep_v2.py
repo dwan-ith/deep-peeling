@@ -19,7 +19,7 @@ Changes from v1, each answering a problem in the critical review:
     python -u experiments/deep_v2.py --suite core
     python -u experiments/deep_v2.py --report-only
 
-Rows go to results/hybrid/deep_v2.jsonl as soon as each job finishes.
+Rows go to results/hybrid/deep_v4.jsonl as soon as each job finishes.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 OUT = os.path.join(ROOT, "results", "hybrid")
-JSONL = os.path.join(OUT, "deep_v2.jsonl")
+JSONL = os.path.join(OUT, "deep_v4.jsonl")
 
 ARITH = [("add", 8, 2000), ("add", 32, 4000), ("add", 128, 8000), ("sub", 8, 4000),
          ("mul", 4, 2000), ("mul", 6, 4000), ("mul", 8, 8000), ("max", 4, 2000), ("max", 8, 4000)]
@@ -105,7 +105,8 @@ def run(spec, max_rounds=8):
 
             checker = Z3Checker(ref)
     X = np.random.default_rng(seed).integers(0, 2, (N, n), dtype=np.uint8)
-    learner = DeepPeeler(seed=seed, **ABLATIONS[spec["ablation"]])
+    tl = float(os.environ.get("NC_FIT_LIMIT", "0")) or None  # v4: stop fitting, keep what was learned
+    learner = DeepPeeler(seed=seed, time_limit=tl, **ABLATIONS[spec["ablation"]])
     t0 = time.time()
     r = certify_deep(learner, X, f, checker, max_rounds=max_rounds, membership=spec["membership"])
     M = r["model"]
@@ -116,6 +117,7 @@ def run(spec, max_rounds=8):
                 equivalence_cex=r["queries"], membership_queries=r["membership_queries"],
                 wide_outputs=r["wide_outputs"], depth=M.depth(), pool=len(M.pool),
                 min_test_acc=float(acc.min()), seconds=round(time.time() - t0, 1),
+                fit_time_limit_hit=bool(getattr(M, "timed_out", False)),
                 how=sorted({e.get("how", "") for e in M.log if "output" in e}),
                 steps=[e["how"] for e in M.log if "output" not in e][:12])
 
@@ -191,7 +193,7 @@ def report():
           base[:1] + [("variant", lambda r: r["ablation"]), ("proven", lambda r: f"{r['proven']}/{r['n_outputs']}"),
                       ("equivalence cex", lambda r: r["equivalence_cex"]),
                       ("wide fits", lambda r: len(r["wide_outputs"])), ("seconds", lambda r: r["seconds"])])
-    with open(os.path.join(OUT, "DEEP_V2.md"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(OUT, "DEEP_V4.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L))
 
@@ -228,7 +230,8 @@ if __name__ == "__main__":
         from _resources import is_oom, wait_for_memory
 
         lock = threading.Lock()
-        env = dict(os.environ, OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2", MKL_NUM_THREADS="2")
+        env = dict(os.environ, OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2", MKL_NUM_THREADS="2",
+                   NC_FIT_LIMIT=str(int(a.limit * 0.8)))
 
         def job(suite, spec):
             t0 = time.time()
@@ -253,7 +256,7 @@ if __name__ == "__main__":
             with lock:
                 with open(JSONL, "a") as fh:
                     fh.write(json.dumps(row) + "\n")
-                print(f"[v3:{suite}] {spec['family']} {spec['m']} N={spec['N']} seed={spec['seed']} "
+                print(f"[v4:{suite}] {spec['family']} {spec['m']} N={spec['N']} seed={spec['seed']} "
                       f"mem={spec['membership']} order={spec['order']} {spec['ablation']}: "
                       f"{row.get('proven')}/{row.get('n_outputs')} proven, eq-cex {row.get('equivalence_cex')}, "
                       f"mq {row.get('membership_queries')}, {time.time() - t0:.0f}s {row.get('error', '')}", flush=True)
