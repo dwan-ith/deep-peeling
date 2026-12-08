@@ -40,7 +40,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 OUT = os.path.join(ROOT, "results", "hybrid")
-JSONL = os.path.join(OUT, "nn_internals_v2.jsonl")
+JSONL = os.path.join(OUT, "nn_internals_v4.jsonl")
 TASKS = [("add", 8, 4000), ("add", 16, 8000), ("mul", 4, 4000), ("mul", 6, 8000)]
 STEPS = 15000
 
