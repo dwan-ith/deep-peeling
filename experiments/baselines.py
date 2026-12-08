@@ -47,7 +47,11 @@ JSONL = os.path.join(OUT, "baselines.jsonl")
 TASKS = [("add", 8, 2000), ("add", 32, 4000), ("add", 128, 8000), ("sub", 8, 4000), ("mul", 6, 4000),
          ("mul", 8, 8000), ("max", 8, 4000), ("comparator", 8, 4000), ("priority", 16, 4000),
          ("shifter", 8, 4000), ("popcount", 16, 4000), ("vote", 5, 4000)]
-METHODS = ["mlp", "mlp_10x", "difflogic", "dtree", "rnn"]
+METHODS = ["mlp", "mlp_10x", "difflogic", "dtree", "rnn", "espresso"]
+# ESPRESSO (Berkeley two-level logic minimiser), built from source into data/external
+ESPRESSO = os.environ.get("ESPRESSO") or os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "external", "espresso-src",
+    "espresso-logic-master", "espresso.exe")
 LIMIT_S = 900
 TEST = 200_000
 
@@ -171,6 +175,46 @@ def train_dtree(X, Y, deadline, seed):
     return pred, {"leaves": int(t.get_n_leaves())}
 
 
+def train_espresso(X, Y, deadline, seed):
+    """Logic-synthesis baseline (IWLS 2020 style): the examples become a multi-output PLA with
+    on-set and off-set given (.type fr), every unseen input is a don't-care, and ESPRESSO
+    returns a minimal sum-of-products cover. The cover is the learned circuit."""
+    import subprocess
+    import tempfile
+    rows = {}
+    for x, y in zip(X, Y):  # duplicate examples: keep one
+        rows["".join("01"[v] for v in x)] = "".join("01"[v] for v in y)
+    pla = [f".i {X.shape[1]}", f".o {Y.shape[1]}", ".type fr", f".p {len(rows)}"]
+    pla += [f"{a} {b}" for a, b in rows.items()] + [".e"]
+    with tempfile.NamedTemporaryFile("w", suffix=".pla", delete=False) as fh:
+        fh.write("\n".join(pla) + "\n")
+        path = fh.name
+    try:
+        out = subprocess.run([ESPRESSO, path], capture_output=True, text=True,
+                             timeout=max(1.0, deadline - time.time())).stdout
+    except subprocess.TimeoutExpired:
+        raise TimeoutError("espresso hit the time limit")
+    finally:
+        os.unlink(path)
+    cubes = []
+    for line in out.splitlines():
+        line = line.strip()
+        if not line or line[0] in ".#":
+            continue
+        a, b = line.split()
+        care = np.array([c != "-" for c in a])
+        val = np.array([c == "1" for c in a], dtype=np.uint8)
+        cubes.append((care, val[care], np.array([c == "1" for c in b])))
+
+    def predict(Xn):
+        P = np.zeros((len(Xn), Y.shape[1]), dtype=np.uint8)
+        for care, val, outs in cubes:
+            hit = (Xn[:, care] == val).all(1)
+            P[np.ix_(hit, outs)] = 1
+        return P
+    return predict, {"cubes": len(cubes), "literals": int(sum(c[0].sum() for c in cubes))}
+
+
 def train_rnn(X, Y, deadline, seed, m):
     """Bit-serial GRU: step i reads (a_i, b_i) and emits output bit i (one extra step for the carry)."""
     import torch
@@ -232,6 +276,9 @@ def run(fam, m, N, method):
     n, k, f, _ = get_family(fam, m)
     if method == "rnn" and fam not in ("add", "sub"):
         return None
+    if method == "espresso" and not os.path.exists(ESPRESSO):
+        print(f"[baselines] espresso: binary not found at {ESPRESSO}; skipped", flush=True)
+        return None
     rng = np.random.default_rng(0)
     NN = N * 10 if method == "mlp_10x" else N
     X = rng.integers(0, 2, (NN, n), dtype=np.uint8)
@@ -246,6 +293,8 @@ def run(fam, m, N, method):
             pred, info = train_difflogic(X, Y, deadline, 0)
         elif method == "dtree":
             pred, info = train_dtree(X, Y, deadline, 0)
+        elif method == "espresso":
+            pred, info = train_espresso(X, Y, deadline, 0)
         else:
             pw, info = train_rnn(X, Y, deadline, 0, m)
             pred = lambda Xn: pw(Xn, m, k)
@@ -281,7 +330,7 @@ def report():
          "or proved with Z3 (deep peeling). "
          f"{LIMIT_S // 60}-minute training limit per baseline run.", "",
          "| circuit | inputs | N | **deep peeling** (queries) | mlp | mlp 10x data | difflogic | decision tree | "
-         "bit-serial RNN (given the structure) |", "|---|---:|---:|---|---|---|---|---|---|"]
+         "espresso (logic synthesis) | bit-serial RNN (given the structure) |", "|---|---:|---:|---|---|---|---|---|---|---|"]
     for fam, m, N in TASKS:
         d = deep.get((fam, m))
         ds = f"**{d['proven']}/{d['n_outputs']}** ({d.get('membership_queries', 0)})" if d else "—"
@@ -301,7 +350,7 @@ def report():
             return s
         n = d["n_inputs"] if d else ""
         L.append(f"| {fam} {m} | {n} | {N} | {ds} | {c('mlp')} | {c('mlp_10x')} | {c('difflogic')} | "
-                 f"{c('dtree')} | {c('rnn') if fam in ('add', 'sub') else 'n/a'} |")
+                 f"{c('dtree')} | {c('espresso')} | {c('rnn') if fam in ('add', 'sub') else 'n/a'} |")
     with open(os.path.join(OUT, "BASELINES.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L))
