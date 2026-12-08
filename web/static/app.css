@@ -1332,3 +1332,90 @@ footer {
     padding-left: 0
   }
 }
+
+/* ── sat tab (deep peeling) ──────────────────────────────────────────── */
+.sat-pill {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-dim);
+  background: rgba(255, 255, 255, .1);
+  padding: 4px 8px;
+  border-radius: 6px
+}
+
+.sat-try {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  line-height: 1.7
+}
+
+.sat-note {
+  font-size: 11.5px
+}
+
+.sat-note .dim {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-faint)
+}
+
+.inputs.sat-vars {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  gap: 6px
+}
+
+.inputs.sat-vars .inp {
+  padding: 5px 8px
+}
+
+.sat-models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 11px
+}
+
+.sat-models button {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: #fff;
+  border-radius: 6px;
+  padding: 3px 7px;
+  cursor: pointer;
+  letter-spacing: .08em
+}
+
+.sat-models button:hover {
+  background: #fff;
+  color: var(--on-white)
+}
+
+.sat-unsat {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #ffd0d0
+}
+
+.custom-cnf-area {
+  width: 100%;
+  min-height: 74px;
+  background: rgba(0, 0, 0, .15);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  outline: none;
+  resize: vertical
+}
+
+.inspect .meter .zero {
+  display: none
+}

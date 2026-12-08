@@ -9,7 +9,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/static/app.css?v=9">
+  <link rel="stylesheet" href="/static/app.css?v=11">
 </head>
 
 <body>
@@ -68,7 +68,7 @@
       circuit atlas & training
     </button>
     <button id="mode-sat" class="mode-tab" type="button" onclick="switchMode('sat')">
-      boolean sat neural solver
+      sat formulas · deep peeling
     </button>
   </nav>
 
@@ -135,9 +135,9 @@
         </div>
 
         <div class="formula">
-          <div><span class="k">poly</span> <code id="f-poly">—</code></div>
-          <div><span class="k">ring</span> <code id="f-ring">—</code></div>
+          <div><span class="k">neuron</span> <code id="f-poly">—</code></div>
           <div><span class="k">net</span> <code id="f-net">—</code></div>
+          <div><span class="k">anf</span> <code id="f-ring">—</code></div>
           <div class="sparse" id="f-sparse">—</div>
         </div>
       </section>
@@ -155,13 +155,13 @@
         </div>
 
         <div class="ix ix-acc">
-          <h2>accumulator</h2>
-          <div id="zval" class="z">+0.00</div>
+          <h2>output neuron <span class="hint" id="z-name"></span></h2>
+          <div id="zval" class="z">—</div>
           <div class="meter">
             <div id="zfill"></div>
             <div class="zero"></div>
           </div>
-          <div id="zbadge" class="badge">inhibit · z ≤ 0</div>
+          <div id="zbadge" class="badge">—</div>
           <h2 class="mt">outputs</h2>
           <div id="outs" class="outs"></div>
         </div>
@@ -174,11 +174,11 @@
         </div>
 
         <div class="ix ix-terms">
-          <h2>term breakdown <span class="hint">(z = Σ w·x)</span></h2>
+          <h2>signals on this row <span class="hint">(everything feeding this output)</span></h2>
           <div id="terms-box" class="terms-card"></div>
           <div class="margin-box">
-            <span>decision margin |z|</span>
-            <b id="term-margin">+0.00</b>
+            <span id="term-margin-k">circuit</span>
+            <b id="term-margin">—</b>
           </div>
         </div>
       </section>
@@ -189,117 +189,98 @@
        VIEW 2: BOOLEAN SAT NEURAL SOLVER & FACTOR GRAPH
        ═══════════════════════════════════════════════════════════════════ -->
   <div id="view-sat" class="sat-workspace">
-    <nav id="sat-presets" class="chips" aria-label="sat-instances"></nav>
-
     <main class="sat-grid">
-      <!-- Left: Instance & Relaxation Controls -->
+      <!-- Left: the formula and the learner -->
       <section class="card">
-        <h2>sat problem instance</h2>
-        <div id="sat-info" class="def-info">loading problem…</div>
-
-        <div id="sat-custom-box" class="custom-form hidden">
-          <label style="display:block; margin-bottom:4px;">enter cnf formula:</label>
-          <textarea id="sat-cnf-input" class="custom-cnf-area" spellcheck="false"
-            placeholder="(x1 | ~x2 | x3) & (~x1 | x2 | ~x4) & (x2 | x3 | x4)"></textarea>
-          <div class="preset-row" style="margin-top:6px;">
-            <button type="button" id="btn-sat-parse">parse & load</button>
-            <button type="button" id="btn-sat-rand3">random 3-sat</button>
-            <span id="sat-cnf-hint" class="hint">e.g. (x1 | ~x2 | x3)</span>
-          </div>
+        <h2>cnf formula</h2>
+        <div id="sat-info" class="def-info">loading…</div>
+        <textarea id="sat-cnf-input" class="custom-cnf-area" spellcheck="false"
+          placeholder="(x1 | ~x2 | x3) & (~x1 | x2 | ~x4) & (x2 | x3 | x4)"></textarea>
+        <div class="preset-row" style="margin-top:6px;">
+          <button type="button" id="btn-sat-parse">load</button>
+          <button type="button" id="btn-sat-rand3">random 3-sat</button>
+          <span id="sat-cnf-hint" class="hint">| = or · ~ = not · & between clauses</span>
         </div>
+        <div class="fx-try sat-try">e.g. <i data-k="php">pigeonhole 3→2 (unsat)</i> · <i data-k="color">triangle 3-colouring</i> · <i data-k="one">exactly one of 4</i></div>
 
-        <h2 class="mt">continuous neural flow</h2>
-        <label class="slider">learning rate η <b id="v-sat-lr">0.18</b>
-          <input type="range" id="s-sat-lr" min="5" max="50" step="1" value="18">
+        <h2 class="mt">learning</h2>
+        <label class="slider">assignments shown <b id="v-sat-examples">50%</b>
+          <input type="range" id="s-sat-examples" min="10" max="100" step="5" value="50">
         </label>
-        <label class="slider">thermal noise ξ <b id="v-sat-noise">0.04</b>
-          <input type="range" id="s-sat-noise" min="0" max="15" step="1" value="4">
-        </label>
-        <label class="slider">integrality snap λ <b id="v-sat-lam">0.08</b>
-          <input type="range" id="s-sat-lam" min="0" max="30" step="2" value="8">
-        </label>
+        <label class="seed-row">membership queries <input type="checkbox" id="s-sat-queries" class="toggle" checked></label>
+        <button id="btn-sat-learn" class="train" type="button">learn the formula</button>
+        <div id="sat-status" class="status">not learned yet</div>
 
-        <div class="sat-btn-row">
-          <button type="button" id="btn-sat-run" class="btn-solve">▶ run flow</button>
-          <button type="button" id="btn-sat-step">step</button>
-          <button type="button" id="btn-sat-reset">randomize</button>
-        </div>
-
-        <div id="sat-status" class="sat-status relaxing">initializing neural state…</div>
-
-        <h2 class="mt">continuous boolean energy</h2>
-        <div class="def-info" style="font-size:11.5px; line-height: 1.5; color: var(--ink-dim); margin-top: 4px;">
-          For clause <code style="color:#fff">C_j = l₁ ∨ l₂ ∨ l₃</code>, the continuous violation energy is:
-          <div
-            style="font-family:var(--mono); background:rgba(0,0,0,.25); border:1px solid var(--line); padding:6px 8px; border-radius:6px; margin:6px 0; color:#a5ffc9;">
-            E_j(x) = ∏_{l ∈ C_j} (1 - l)
-          </div>
-          <code style="color:#fff">E(x) = Σ E_j(x)</code>. All clauses satisfied ⟺ <b style="color:#7bf5b0">E(x) =
-            0.00</b>.
+        <h2 class="mt">what this shows</h2>
+        <div class="def-info sat-note">
+          the formula is a black box: the learner only sees some assignments with the value of each clause
+          and of the whole formula (and may ask about assignments it picks). deep peeling learns one exact
+          neuron per clause and a neuron for <b style="display:inline">sat</b> over them. the learned circuit is
+          then checked on every assignment, so its satisfying rows are exactly the formula's models — or a proof
+          that there are none.
+          <span class="dim">at these sizes the check visits all 2ⁿ assignments: this shows the learner recovering
+          the formula's structure, not a fast sat solver.</span>
         </div>
       </section>
 
-      <!-- Center: Factor Graph & Energy Timeline -->
+      <!-- Center: learned factor graph -->
       <section class="card stage-card">
         <div class="stage-head">
           <div>
-            <div id="sat-name" class="cname">3-SAT Neural Factor Graph</div>
-            <div id="sat-desc" class="cdesc">continuous neural relaxation solving boolean satisfiability</div>
+            <div id="sat-name" class="cname">cnf formula</div>
+            <div id="sat-desc" class="cdesc">—</div>
           </div>
           <div class="out-tabs" style="align-items:center;">
-            <span id="sat-step-count"
-              style="font-family:var(--mono); font-size:11.5px; color:var(--ink-dim); background:rgba(255,255,255,.1); padding:4px 8px; border-radius:6px;">step
-              0</span>
+            <span id="sat-step-count" class="sat-pill">—</span>
           </div>
         </div>
 
         <div class="chart-block">
-          <div class="chart-head"><span>energy relaxation timeline</span><span class="dim">E(t) = Σ ∏(1 - l_k) →
-              0.00</span></div>
+          <div class="chart-head"><span>peeling steps</span><span class="dim">clauses learned · assignments seen</span></div>
           <canvas id="sat-curve" height="120"></canvas>
         </div>
 
         <div class="sat-stage">
           <div class="chart-head stage-legend" style="padding:6px 16px 2px;">
-            <span>neural bipartite factor graph</span>
-            <span class="dim">variables x_i (left) → clause units C_j (right) · glowing green = satisfied</span>
+            <span>learned factor graph</span>
+            <span class="dim">variables → learned clause neurons → sat · wires = what the learner connected · filled = 1</span>
           </div>
           <canvas id="sat-canvas" height="370"></canvas>
         </div>
 
         <div class="formula">
           <div><span class="k">cnf</span> <code id="sat-f-cnf">—</code></div>
-          <div><span class="k">energy</span> <code id="sat-f-energy">E(x) = Σ ∏(1 - l_k)</code></div>
+          <div><span class="k">net</span> <code id="sat-f-net">—</code></div>
+          <div class="sparse" id="sat-f-check">—</div>
         </div>
       </section>
 
-      <!-- Right: Variables & Clauses Inspector -->
+      <!-- Right: assignment, clauses, models -->
       <section class="card">
-        <h2>variable activations <span class="hint">(continuous voltage)</span></h2>
-        <div id="sat-vars-list" class="var-slider-list"></div>
+        <h2>assignment <span class="hint">(click to flip)</span></h2>
+        <div id="sat-vars-list" class="inputs sat-vars"></div>
         <div class="row">
-          <button id="btn-sat-all-zero" type="button">all 0</button>
-          <button id="btn-sat-all-half" type="button">all 0.5</button>
-          <button id="btn-sat-all-one" type="button">all 1</button>
+          <button id="btn-sat-rand" type="button">random</button>
+          <button id="btn-sat-zero" type="button">all 0</button>
+          <button id="btn-sat-flip" type="button">invert</button>
         </div>
 
-        <h2 class="mt">master energy & model</h2>
-        <div id="sat-eval" class="z" style="font-size: 26px;">E = 0.00</div>
-        <div class="meter">
-          <div id="sat-efill"></div>
-          <div class="zero"></div>
-        </div>
-        <div id="sat-ebadge" class="badge">checking…</div>
+        <h2 class="mt">learned circuit says</h2>
+        <div id="sat-eval" class="z" style="font-size: 24px;">—</div>
+        <div id="sat-ebadge" class="badge">not learned yet</div>
 
-        <h2 class="mt">clause resolution <span class="hint" id="sat-clause-count">(0/0 sat)</span></h2>
+        <h2 class="mt">clauses <span class="hint" id="sat-clause-count"></span></h2>
         <div id="sat-clauses-box" class="sat-clauses-box"></div>
+
+        <h2 class="mt">models <span class="hint" id="sat-model-count"></span></h2>
+        <div id="sat-models" class="sat-models"></div>
       </section>
     </main>
   </div><!-- /view-sat -->
 
   <footer>neural circuits · live prototype · <span id="foot-info">—</span></footer>
 
-  <script src="/static/app.js?v=9"></script>
+  <script src="/static/app.js?v=11"></script>
 </body>
 
 </html>

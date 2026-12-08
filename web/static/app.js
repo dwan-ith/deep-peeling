@@ -362,6 +362,7 @@ function updateFormula() {
   $('f-poly').textContent = o.symbolic_expr;
   $('f-ring').textContent = o.boolean_ring;
   if (cur.deep) {
+    updateDeepPanels();
     $('f-net').textContent = o.definition || 'unsolved — give the learner more examples';
     const nodes = deepClosure();
     $('f-sparse').textContent = o.verified
@@ -441,11 +442,14 @@ function evalAll() {
     d.querySelector('span').textContent = sig[n];
   });
   const z = cur.deep ? (outBit(outIdx) ? 1 : -1) : zOf(activeObj());
-  $('zval').textContent = (z >= 0 ? '+' : '') + z.toFixed(2);
-  const pct = Math.min(50, Math.abs(z) / 8 * 50), fill = $('zfill');
-  fill.style.width = pct + '%';
-  fill.style.left = z >= 0 ? '50%' : (50 - pct) + '%';
-  $('zbadge').textContent = z > 0 ? 'fire · z > 0' : 'inhibit · z ≤ 0';
+  if (cur.deep) updateDeepPanels();
+  else {
+    $('zval').textContent = (z >= 0 ? '+' : '') + z.toFixed(2);
+    const pct = Math.min(50, Math.abs(z) / 8 * 50), fill = $('zfill');
+    fill.style.width = pct + '%';
+    fill.style.left = z >= 0 ? '50%' : (50 - pct) + '%';
+    $('zbadge').textContent = z > 0 ? 'fire · z > 0' : 'inhibit · z ≤ 0';
+  }
 
   if (cur.n_outputs > 1) cur.outputs.forEach((o, j) => {
     const bit = cur.deep ? outBit(j) : (zOf(o) > 0 ? 1 : 0);
@@ -461,7 +465,49 @@ function evalAll() {
     cur.input_names.every(n => (r.inputs[n] ?? 0) === (sig[n] || 0)));
   const row = $('row-' + idx); if (row) row.classList.add('cur');
 
-  updateTermsBreakdown(activeObj(), z);
+  if (!cur.deep) updateTermsBreakdown(activeObj(), z);
+}
+
+/* deep peeling: the output's own neuron, and every signal feeding it, on the poked row */
+const KIND = { XOR: 'parity', COUNT: 'count digit', THRESHOLD: 'threshold', 'DECISION LIST': 'decision list', AND: 'and' };
+
+function srcName(src) { return 'input' in src ? cur.input_names[src.input] : (nodeById(src.node) || {}).name || '?'; }
+
+function updateDeepPanels() {
+  const o = activeObj(), nodes = deepClosure(), root = nodes[nodes.length - 1];
+  const fill = $('zfill'), box = $('terms-box');
+  $('z-name').textContent = `(${o.name})`;
+  if (!root) {
+    $('zval').textContent = '—'; fill.style.width = '0%';
+    $('zbadge').textContent = cur.deep.live ? 'being learned…' : 'not learned';
+    $('f-poly').textContent = cur.deep.live ? $('f-poly').textContent : 'not learned';
+    box.innerHTML = ''; $('term-margin').textContent = '—';
+    return;
+  }
+  const v = nodeBit(root.id);
+  const ins = root.ins.map(s => ({ name: srcName(s), v: srcBit(s) }));
+  $('zval').textContent = `${o.name} = ${v}`;
+  // meter: how many of the neuron's inputs are 1 on this row
+  const on = ins.filter(i => i.v).length;
+  fill.style.left = '0%';
+  fill.style.width = (ins.length ? 100 * on / ins.length : 0) + '%';
+  $('zbadge').textContent = `${KIND[root.sym] || root.sym.toLowerCase()} of ${ins.length} signal${ins.length === 1 ? '' : 's'} · ${on} on`;
+  // the neuron with this row's values substituted
+  $('f-poly').textContent = `${root.name} = ${root.def}` +
+    (ins.length ? `   ← ${ins.map(i => `${i.name}=${i.v}`).join(' ')} → ${v}` : '');
+  // every signal feeding the output, deepest first
+  let h = '';
+  [...nodes].reverse().forEach(nd => {
+    const b = nodeBit(nd.id), isRoot = nd === root;
+    h += `<div class="term-row ${b ? 'firing' : ''}" title="${esc(nd.name + ' = ' + nd.def)}">
+      <span class="term-sym">${esc(nd.name)}${isRoot ? ' (out)' : ''}</span>
+      <span class="term-val">${esc(KIND[nd.sym] || nd.sym.toLowerCase())} · ${nd.ins.length} in</span>
+      <span class="term-contrib ${b ? 'pos' : 'zero'}">${b}</span>
+    </div>`;
+  });
+  box.innerHTML = h;
+  $('term-margin-k').textContent = 'circuit for this output';
+  $('term-margin').textContent = `${nodes.length - 1} hidden · depth ${root.depth}`;
 }
 
 function updateTermsBreakdown(obj, z) {
@@ -1085,828 +1131,391 @@ function switchMode(mode) {
     setTimeout(() => {
       satDrawCanvas();
       satDrawCurve();
+      if (!sat.res && !satEs && !satPlayer && !es) satLearn();   // learn the example on first visit
     }, 25);
   }
 }
 
-const SAT_PRESETS = [
-  {
-    key: 'phase3',
-    name: '3-SAT Phase Transition',
-    meta: '4 vars · 10 clauses',
-    desc: 'Dense 3-SAT formula near algorithmic hardness. Continuous relaxation finds an exact satisfying assignment via continuous gradient descent without discrete branching.',
-    nVars: 4,
-    varNames: ['x1', 'x2', 'x3', 'x4'],
-    clauses: [
-      [1, 2, -3],
-      [-1, 3, 4],
-      [2, -3, -4],
-      [-2, 3, 4],
-      [1, -2, 4],
-      [-1, -3, 4],
-      [1, 3, -4],
-      [-1, 2, -4],
-      [2, 3, 4],
-      [-2, -3, -4]
-    ]
-  },
-  {
-    key: 'factor6',
-    name: 'Circuit Factor 6 = A × B',
-    meta: '4 vars · 8 clauses',
-    desc: 'CNF Boolean circuit inversion for 2-bit multiplier: find factors A, B > 1 such that A × B = 6. Solves integer factorization through continuous algebraic relaxation.',
-    nVars: 4,
-    varNames: ['a1', 'a0', 'b1', 'b0'],
-    clauses: [
-      [1],           // a1 = 1 (A >= 2)
-      [3],           // b1 = 1 (B >= 2)
-      [-2, -4],      // ~(a0 & b0) -> product ends in 0 (even)
-      [2, 4],        // a0 | b0 -> at least one factor is odd
-      [-1, -2, -3],  // bound product <= 6
-      [-1, -3, -4],  // bounds check
-      [1, -2],       // consistency
-      [3, -4]        // symmetry
-    ]
-  },
-  {
-    key: 'php',
-    name: 'Pigeonhole PHP(2,1) [UNSAT]',
-    meta: '2 vars · 3 clauses · UNSAT',
-    desc: '2 pigeons into 1 hole. Mathematically impossible to satisfy all clauses simultaneously. Continuous flow gets trapped at an energy floor (E ≥ 1.00), demonstrating UNSAT detection.',
-    nVars: 2,
-    varNames: ['p1', 'p2'],
-    clauses: [
-      [1],       // Pigeon 1 in hole 1
-      [2],       // Pigeon 2 in hole 1
-      [-1, -2]   // At most one pigeon in hole 1
-    ]
-  },
-  {
-    key: 'color3',
-    name: 'Graph 3-Coloring (Triangle K₃)',
-    meta: '6 vars · 9 clauses',
-    desc: 'Coloring 3 vertices of a triangle with 2 bits each (x_2i, x_2i+1) such that no two connected vertices share the same color code.',
-    nVars: 6,
-    varNames: ['v1_a', 'v1_b', 'v2_a', 'v2_b', 'v3_a', 'v3_b'],
-    clauses: [
-      [1, 2],
-      [3, 4],
-      [5, 6],
-      [-1, -3, -2, -4],
-      [1, 3, 2, 4],
-      [-3, -5, -4, -6],
-      [3, 5, 4, 6],
-      [-1, -5, -2, -6],
-      [1, 5, 2, 6]
-    ]
-  },
-  {
-    key: 'custom',
-    name: '+ Custom CNF Formula',
-    meta: 'user defined',
-    desc: 'Enter any arbitrary CNF formula using text or click Random 3-SAT to generate one.',
-    isCustom: true
+/* example formulas (clauses: signed 1-based variable indices) */
+function satExample(k) {
+  if (k === 'php') {          // 3 pigeons, 2 holes: p_ij = pigeon i sits in hole j — unsatisfiable
+    const v = (i, j) => (i - 1) * 2 + j;
+    const cl = [[v(1, 1), v(1, 2)], [v(2, 1), v(2, 2)], [v(3, 1), v(3, 2)]];
+    for (let j = 1; j <= 2; j++) for (let i = 1; i <= 3; i++) for (let k2 = i + 1; k2 <= 3; k2++) cl.push([-v(i, j), -v(k2, j)]);
+    return { name: 'pigeonhole: 3 pigeons, 2 holes', varNames: ['p11', 'p12', 'p21', 'p22', 'p31', 'p32'], clauses: cl };
   }
-];
+  if (k === 'color') {        // triangle, colours r g b: every vertex coloured, neighbours differ
+    const names = [], v = (u, c) => (u - 1) * 3 + c;
+    for (let u = 1; u <= 3; u++) for (const c of 'rgb') names.push(c + u);
+    const cl = [[v(1, 1), v(1, 2), v(1, 3)], [v(2, 1), v(2, 2), v(2, 3)], [v(3, 1), v(3, 2), v(3, 3)]];
+    for (const [a, b] of [[1, 2], [1, 3], [2, 3]]) for (let c = 1; c <= 3; c++) cl.push([-v(a, c), -v(b, c)]);
+    return { name: 'triangle 3-colouring', varNames: names, clauses: cl };
+  }
+  if (k === 'one') {
+    const cl = [[1, 2, 3, 4]];
+    for (let i = 1; i <= 4; i++) for (let j = i + 1; j <= 4; j++) cl.push([-i, -j]);
+    return { name: 'exactly one of x1..x4', varNames: ['x1', 'x2', 'x3', 'x4'], clauses: cl };
+  }
+  const g = generateRandom3Sat(5, 14);
+  return { name: 'random 3-sat · 5 variables · 14 clauses', varNames: g.varNames, clauses: g.clauses };
+}
 
-let satState = {
-  presetKey: 'phase3',
-  nVars: 4,
-  varNames: ['x1', 'x2', 'x3', 'x4'],
-  clauses: [],
-  x: [0.5, 0.5, 0.5, 0.5],
-  lr: 0.18,
-  noise: 0.04,
-  lambda: 0.08,
-  step: 0,
-  running: false,
-  animId: null,
-  history: [],
-  energy: 0,
-  satCount: 0,
-  allSat: false,
-  clauseStatuses: []
-};
+let sat = { name: '', varNames: [], clauses: [], x: [], res: null, live: null, hist: null };
+let satEs = null, satFrames = [], satPlayer = null, satPending = null, satFlick = null;
 
 function initSatSolver() {
-  renderSatPresets();
-  bindSatControls();
-  loadSatPreset('phase3');
-}
-
-function renderSatPresets() {
-  const container = $('sat-presets');
-  if (!container) return;
-  container.innerHTML = '';
-
-  SAT_PRESETS.forEach(p => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (satState.presetKey === p.key ? ' on' : '');
-    b.innerHTML = `${p.name}<small>${p.meta}</small>`;
-    b.onclick = () => {
-      loadSatPreset(p.key);
-      renderSatPresets();
-    };
-    container.appendChild(b);
-  });
-}
-
-function loadSatPreset(key) {
-  satStop();
-  satState.presetKey = key;
-  const p = SAT_PRESETS.find(x => x.key === key);
-  const customBox = $('sat-custom-box');
-
-  if (p && !p.isCustom) {
-    if (customBox) customBox.classList.add('hidden');
-    $('sat-info').innerHTML = `<b>${p.name}</b>${p.desc}`;
-    $('sat-name').textContent = p.name;
-    $('sat-desc').textContent = p.desc;
-    satState.nVars = p.nVars;
-    satState.varNames = [...p.varNames];
-    satState.clauses = p.clauses.map(c => [...c]);
-  } else {
-    if (customBox) customBox.classList.remove('hidden');
-    $('sat-info').innerHTML = `<b>Custom CNF Formula</b>Enter clauses in text or generate random 3-SAT instances.`;
-    $('sat-name').textContent = 'Custom Boolean SAT Instance';
-    $('sat-desc').textContent = 'continuous relaxation of user-defined CNF problem';
-    if (!satState.clauses || satState.clauses.length === 0) {
-      const generated = generateRandom3Sat(4, 8);
-      satState.nVars = generated.nVars;
-      satState.varNames = generated.varNames;
-      satState.clauses = generated.clauses;
-      $('sat-cnf-input').value = satFormatCNF();
-    }
-  }
-
-  // Randomize initial activations gently around 0.5
-  satState.x = Array.from({ length: satState.nVars }, () => +(0.35 + Math.random() * 0.3).toFixed(3));
-  satState.step = 0;
-  satState.history = [];
-
-  const initialEval = computeSatEnergyAndGrad();
-  satState.energy = initialEval.totalEnergy;
-  satState.satCount = initialEval.satCount;
-  satState.clauseStatuses = initialEval.clauseStatuses;
-  satState.allSat = initialEval.allSat;
-  satState.history.push(satState.energy);
-
-  satUpdateUI();
-  satDrawCanvas();
-  satDrawCurve();
-}
-
-function bindSatControls() {
-  // Sliders
-  $('s-sat-lr').addEventListener('input', e => {
-    satState.lr = +e.target.value / 100;
-    $('v-sat-lr').textContent = satState.lr.toFixed(2);
-  });
-  $('s-sat-noise').addEventListener('input', e => {
-    satState.noise = +e.target.value / 100;
-    $('v-sat-noise').textContent = satState.noise.toFixed(2);
-  });
-  $('s-sat-lam').addEventListener('input', e => {
-    satState.lambda = +e.target.value / 100;
-    $('v-sat-lam').textContent = satState.lambda.toFixed(2);
-  });
-
-  // Action buttons
-  $('btn-sat-run').onclick = () => satToggleRun();
-  $('btn-sat-step').onclick = () => { satStop(); satStep(false); };
-  $('btn-sat-reset').onclick = () => {
-    satStop();
-    satState.x = Array.from({ length: satState.nVars }, () => +(0.2 + Math.random() * 0.6).toFixed(3));
-    satState.step = 0;
-    satState.history = [];
-    const ev = computeSatEnergyAndGrad();
-    satState.energy = ev.totalEnergy;
-    satState.satCount = ev.satCount;
-    satState.clauseStatuses = ev.clauseStatuses;
-    satState.allSat = ev.allSat;
-    satState.history.push(satState.energy);
-    satUpdateUI();
-    satDrawCanvas();
-    satDrawCurve();
-  };
-
-  // Quick variable values
-  $('btn-sat-all-zero').onclick = () => {
-    satStop();
-    satState.x = new Array(satState.nVars).fill(0.02);
-    satRefreshAfterManualEdit();
-  };
-  $('btn-sat-all-half').onclick = () => {
-    satStop();
-    satState.x = new Array(satState.nVars).fill(0.50);
-    satRefreshAfterManualEdit();
-  };
-  $('btn-sat-all-one').onclick = () => {
-    satStop();
-    satState.x = new Array(satState.nVars).fill(0.98);
-    satRefreshAfterManualEdit();
-  };
-
-  // Custom CNF actions
   $('btn-sat-parse').onclick = () => {
-    satStop();
     try {
-      const text = $('sat-cnf-input').value;
-      const parsed = parseCNFText(text);
-      satState.nVars = parsed.nVars;
-      satState.varNames = parsed.varNames;
-      satState.clauses = parsed.clauses;
-      satState.x = Array.from({ length: satState.nVars }, () => +(0.35 + Math.random() * 0.3).toFixed(3));
-      satState.step = 0;
-      satState.history = [];
-      const ev = computeSatEnergyAndGrad();
-      satState.energy = ev.totalEnergy;
-      satState.satCount = ev.satCount;
-      satState.clauseStatuses = ev.clauseStatuses;
-      satState.allSat = ev.allSat;
-      satState.history.push(satState.energy);
-      satUpdateUI();
-      satDrawCanvas();
-      satDrawCurve();
-    } catch (err) {
-      alert('CNF Syntax Error: ' + err.message);
-    }
+      const p = parseCNFText($('sat-cnf-input').value);
+      satLoad({ name: 'your formula', varNames: p.varNames, clauses: p.clauses });
+    } catch (e) { satMsg(e.message, true); }
   };
-
-  $('btn-sat-rand3').onclick = () => {
-    satStop();
-    const generated = generateRandom3Sat(4, 8);
-    satState.nVars = generated.nVars;
-    satState.varNames = generated.varNames;
-    satState.clauses = generated.clauses;
-    $('sat-cnf-input').value = satFormatCNF();
-    satState.x = Array.from({ length: satState.nVars }, () => +(0.35 + Math.random() * 0.3).toFixed(3));
-    satState.step = 0;
-    satState.history = [];
-    const ev = computeSatEnergyAndGrad();
-    satState.energy = ev.totalEnergy;
-    satState.satCount = ev.satCount;
-    satState.clauseStatuses = ev.clauseStatuses;
-    satState.allSat = ev.allSat;
-    satState.history.push(satState.energy);
-    satUpdateUI();
-    satDrawCanvas();
-    satDrawCurve();
-  };
+  $('btn-sat-rand3').onclick = () => satLoad(satExample('random'));
+  document.querySelectorAll('.sat-try i').forEach(el => el.onclick = () => satLoad(satExample(el.dataset.k)));
+  $('s-sat-examples').addEventListener('input', e => { $('v-sat-examples').textContent = e.target.value + '%'; });
+  $('btn-sat-learn').onclick = () => satLearn();
+  $('btn-sat-rand').onclick = () => satSetX(() => Math.random() > .5 ? 1 : 0);
+  $('btn-sat-zero').onclick = () => satSetX(() => 0);
+  $('btn-sat-flip').onclick = () => satSetX((_, i) => 1 - sat.x[i]);
+  satLoad(satExample('one'), false);
 }
 
-function satRefreshAfterManualEdit() {
-  const ev = computeSatEnergyAndGrad();
-  satState.energy = ev.totalEnergy;
-  satState.satCount = ev.satCount;
-  satState.clauseStatuses = ev.clauseStatuses;
-  satState.allSat = ev.allSat;
-  satState.history.push(satState.energy);
-  if (satState.history.length > 80) satState.history.shift();
-  satUpdateUI();
-  satDrawCanvas();
-  satDrawCurve();
+function satMsg(t, bad) { const st = $('sat-status'); st.className = 'status' + (bad ? ' err' : ''); st.textContent = t; }
+
+function satLoad(f, learn = true) {
+  if (satEs) { satEs.close(); satEs = null; }
+  satStopPlayer();
+  if (f.varNames.length > MAX_INPUTS) { satMsg(`${f.varNames.length} variables; the studio checks every assignment, so it takes at most ${MAX_INPUTS}`, true); return; }
+  if ((f.clauses.length + 1) << f.varNames.length > 15000) { satMsg('too many clauses for this many variables in the studio — use fewer', true); return; }
+  sat = { name: f.name, varNames: f.varNames, clauses: f.clauses, x: f.varNames.map(() => 0), res: null, live: null, hist: null };
+  $('sat-cnf-input').value = f.clauses.map(c => '(' + c.map(l => (l < 0 ? '~' : '') + f.varNames[Math.abs(l) - 1]).join(' | ') + ')').join(' & ');
+  $('sat-info').innerHTML = `<b>${esc(f.name)}</b>${f.varNames.length} variables · ${f.clauses.length} clauses · ${2 ** f.varNames.length} assignments`;
+  $('sat-name').textContent = f.name;
+  $('sat-desc').textContent = `${f.varNames.length} variables · ${f.clauses.length} clauses`;
+  $('sat-f-cnf').textContent = f.clauses.map(satClauseText).join(' ∧ ');
+  $('sat-f-net').textContent = '—'; $('sat-f-check').textContent = '—';
+  $('sat-models').innerHTML = ''; $('sat-model-count').textContent = '';
+  satMsg('not learned yet');
+  satBuildVars(); satRefresh();
+  if (learn) satLearn();
 }
 
-function computeSatEnergyAndGrad() {
-  const n = satState.nVars;
-  const grad = new Array(n).fill(0);
-  let totalEnergy = 0;
-  let satCount = 0;
-  const clauseStatuses = [];
+function satClauseText(c) {
+  return '(' + c.map(l => (l < 0 ? '¬' : '') + sat.varNames[Math.abs(l) - 1]).join(' ∨ ') + ')';
+}
 
-  for (let cIdx = 0; cIdx < satState.clauses.length; cIdx++) {
-    const clause = satState.clauses[cIdx];
-    let violationProd = 1;
-    const uList = [];
-    let isDiscretelySat = false;
-
-    for (let l of clause) {
-      const vIdx = Math.abs(l) - 1;
-      const xv = satState.x[vIdx] !== undefined ? satState.x[vIdx] : 0.5;
-      const u = l > 0 ? (1 - xv) : xv;
-      uList.push({ vIdx, sign: l > 0 ? 1 : -1, u });
-      violationProd *= u;
-
-      const rounded = xv >= 0.5 ? 1 : 0;
-      if ((l > 0 && rounded === 1) || (l < 0 && rounded === 0)) {
-        isDiscretelySat = true;
-      }
-    }
-
-    totalEnergy += violationProd;
-    if (isDiscretelySat) satCount++;
-
-    clauseStatuses.push({
-      clause,
-      violation: violationProd,
-      sat: isDiscretelySat
+/* the truth table the learner gets: every clause's value, then the formula's */
+function satTable() {
+  const n = sat.varNames.length, rows = 1 << n;
+  const cols = sat.clauses.map(() => []), all = [];
+  for (let r = 0; r < rows; r++) {
+    const x = i => (r >> (n - 1 - i)) & 1;
+    let ok = 1;
+    sat.clauses.forEach((c, j) => {
+      const v = c.some(l => l > 0 ? x(l - 1) : !x(-l - 1)) ? 1 : 0;
+      cols[j].push(v); ok &= v;
     });
-
-    // Gradients for this clause: d(∏ u)/dx_k
-    for (let i = 0; i < uList.length; i++) {
-      const item = uList[i];
-      let otherProd = 1;
-      for (let j = 0; j < uList.length; j++) {
-        if (i !== j) otherProd *= uList[j].u;
-      }
-      const dEdx = item.sign > 0 ? -otherProd : otherProd;
-      grad[item.vIdx] += dEdx;
-    }
+    all.push(ok);
   }
+  return [...cols.map(c => c.join('')), all.join('')];
+}
 
-  // Integrality double-well potential: 4 * lambda * x * (1 - x)
-  const lam = satState.lambda;
-  if (lam > 0) {
-    for (let i = 0; i < n; i++) {
-      const xv = satState.x[i];
-      totalEnergy += 4 * lam * xv * (1 - xv);
-      grad[i] += 4 * lam * (1 - 2 * xv);
+function satLearn() {
+  if (satEs) { satEs.close(); satEs = null; }
+  satStopPlayer();
+  const q = new URLSearchParams();
+  q.set('examples', $('s-sat-examples').value);
+  q.set('queries', $('s-sat-queries').checked ? '1' : '0');
+  q.set('n', sat.varNames.length);
+  satTable().forEach(b => q.append('bits', b));
+  q.set('names', sat.varNames.join(','));
+  q.set('onames', [...sat.clauses.map((_, j) => 'C' + (j + 1)), 'sat'].join(','));
+  q.set('name', sat.name);
+  q.set('desc', `${sat.varNames.length} variables · ${sat.clauses.length} clauses`);
+  sat.res = null; sat.live = null; sat.hist = { solved: [], rows: [] };
+  $('btn-sat-learn').disabled = true;
+  $('sat-status').className = 'status training';
+  $('sat-status').textContent = 'connecting…';
+  satEs = new EventSource('/api/train_stream?' + q.toString());
+  satEs.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if (m.t === 'start') {
+      $('sat-status').textContent = `learning from ${m.examples}% of the assignments` + (m.queries ? ' + queries' : '') + '…';
+    } else if (m.t === 'frame') {
+      satFrames.push(m); if (!satPlayer) satPump();
+    } else if (m.t === 'done') {
+      if (satEs) { satEs.close(); satEs = null; }
+      satPending = m.result; if (!satPlayer) satPump();
+    } else if (m.t === 'error') {
+      if (satEs) { satEs.close(); satEs = null; }
+      satStopPlayer(); satMsg(m.message, true); $('btn-sat-learn').disabled = false;
     }
-  }
-
-  return {
-    totalEnergy,
-    grad,
-    satCount,
-    clauseStatuses,
-    allSat: satCount === satState.clauses.length && satState.clauses.length > 0
   };
+  satEs.onerror = () => { if (satEs) { satEs.close(); satEs = null; } satMsg('stream error — check the server', true); $('btn-sat-learn').disabled = false; };
 }
 
-function satStep(addNoise = true) {
-  const { totalEnergy, grad, satCount, clauseStatuses, allSat } = computeSatEnergyAndGrad();
-  satState.energy = totalEnergy;
-  satState.satCount = satCount;
-  satState.clauseStatuses = clauseStatuses;
-  satState.allSat = allSat;
-
-  satState.history.push(totalEnergy);
-  if (satState.history.length > 80) satState.history.shift();
-
-  // If already satisfied with zero violations, snap to discrete and finish
-  if (allSat && totalEnergy < 0.005) {
-    satState.x = satState.x.map(v => (v >= 0.5 ? 1.0 : 0.0));
-    satUpdateUI();
-    satDrawCanvas();
-    satDrawCurve();
-    return true; // solved
-  }
-
-  // Update variables via continuous gradient flow
-  const eta = satState.lr;
-  const noiseScale = addNoise ? satState.noise : 0;
-
-  for (let i = 0; i < satState.nVars; i++) {
-    // Normal noise via Box-Muller
-    const u1 = Math.max(1e-7, Math.random());
-    const u2 = Math.random();
-    const gNoise = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
-
-    let nextVal = satState.x[i] - eta * grad[i] + noiseScale * gNoise;
-    satState.x[i] = Math.max(0.001, Math.min(0.999, nextVal));
-  }
-
-  satState.step++;
-  satUpdateUI();
-  satDrawCanvas();
-  satDrawCurve();
-
-  return allSat && totalEnergy < 0.005;
+function satStopPlayer() {
+  satFrames = []; satPending = null;
+  if (satPlayer) { clearTimeout(satPlayer); satPlayer = null; }
+  if (satFlick) { clearTimeout(satFlick); satFlick = null; }
 }
 
-function satToggleRun() {
-  if (satState.running) {
-    satStop();
-  } else {
-    satStart();
+function satPump() {
+  satPlayer = null;
+  if (satFrames.length) {
+    const f = satFrames.shift();
+    satShowFrame(f);
+    const d = Math.max(150, Math.min(550, 6000 / (satFrames.length + 4)));
+    satPlayer = setTimeout(satPump, f.phase === 'try' ? d * 1.5 : d);
+  } else if (satPending) {
+    const r = satPending; satPending = null; satFinish(r);
   }
 }
 
-function satStart() {
-  satState.running = true;
-  $('btn-sat-run').textContent = '⏸ pause flow';
-  $('btn-sat-run').style.background = '#7bf5b0';
-  $('btn-sat-run').style.color = '#15256e';
-
-  let stepsPerFrame = 2;
-  function loop() {
-    if (!satState.running) return;
-    let solved = false;
-    for (let s = 0; s < stepsPerFrame; s++) {
-      solved = satStep(true);
-      if (solved) break;
-    }
-
-    if (solved) {
-      satStop();
-      return;
-    }
-    satState.animId = requestAnimationFrame(loop);
-  }
-  satState.animId = requestAnimationFrame(loop);
-}
-
-function satStop() {
-  satState.running = false;
-  if (satState.animId) {
-    cancelAnimationFrame(satState.animId);
-    satState.animId = null;
-  }
-  const btn = $('btn-sat-run');
-  if (btn) {
-    btn.textContent = '▶ run flow';
-    btn.style.background = '';
-    btn.style.color = '';
+function satShowFrame(f) {
+  sat.live = f; sat._byId = null;
+  const m = sat.clauses.length;
+  sat.hist.solved.push(Math.round(100 * f.solved / (m + 1)));
+  sat.hist.rows.push(f.rows);
+  const nm = j => j === m ? 'sat' : 'C' + (j + 1);
+  const st = $('sat-status'); st.className = 'status training';
+  if (f.phase === 'try') st.textContent = `fitting ${nm(f.out)} · searching one neuron over ${f.tries.length} signals · ${f.rows} assignments seen`;
+  else if (f.phase === 'solved') st.textContent = `${nm(f.out)} locked in · ${f.solved}/${m + 1} learned`;
+  else st.textContent = `peeling · ${f.solved}/${m + 1} learned · ${f.rows} assignments seen`;
+  $('sat-step-count').textContent = `${f.solved}/${m + 1} learned`;
+  satRefresh();
+  if (f.phase === 'try' && !satFlick) {
+    const loop = () => { satFlick = null; if (!(sat.live && sat.live.phase === 'try' && !sat.res)) return; satDrawCanvas(); satFlick = setTimeout(loop, 70); };
+    loop();
   }
 }
 
-function satUpdateUI() {
-  $('sat-step-count').textContent = `step ${satState.step}`;
-
-  // Status Badge
+function satFinish(r) {
+  if (satFlick) { clearTimeout(satFlick); satFlick = null; }
+  sat.res = r; sat.live = { phase: 'done', nodes: r.deep.nodes, outputs: r.deep.outputs, tries: [] }; sat._byId = null;
+  $('btn-sat-learn').disabled = false;
+  const d = r.deep, m = sat.clauses.length, so = r.outputs[m];
+  const seen = `${d.rows_given}/${d.rows_total} assignments` + (d.membership ? ` + ${d.queries} queries` : '');
   const st = $('sat-status');
-  if (st) {
-    st.className = 'sat-status';
-    if (satState.allSat) {
-      st.classList.add('sat');
-      const model = satState.varNames.map((nm, i) => `${nm}=${satState.x[i] >= 0.5 ? 1 : 0}`).join(', ');
-      st.innerHTML = `<b>✔ MODEL FOUND IN ${satState.step} STEPS</b>Satisfying assignment: <code style="color:#fff">[${model}]</code>`;
-    } else if (satState.presetKey === 'php' && satState.step > 40 && satState.energy >= 0.8) {
-      st.classList.add('stuck');
-      st.innerHTML = `<b>✖ UNSAT DETECTED (ENERGY FLOOR)</b>Continuous relaxation trapped at E = ${satState.energy.toFixed(2)} ≥ 1.00. No satisfying model exists.`;
-    } else {
-      st.classList.add('relaxing');
-      const unsat = satState.clauses.length - satState.satCount;
-      st.innerHTML = `<b>Continuous gradient flow active</b>Violations: ${unsat} / ${satState.clauses.length} · Master Energy: ${satState.energy.toFixed(3)}`;
-    }
-  }
-
-  // Right Panel: Variables List
-  const varsList = $('sat-vars-list');
-  if (varsList) {
-    // Only re-create DOM elements if var count changed, else update values to avoid losing slider focus
-    if (varsList.children.length !== satState.nVars) {
-      varsList.innerHTML = '';
-      satState.varNames.forEach((nm, i) => {
-        const row = document.createElement('div');
-        row.className = 'var-ctrl';
-        row.id = `vctrl-${i}`;
-        row.innerHTML = `
-          <span>${nm}</span>
-          <input type="range" min="0" max="100" step="1" value="${Math.round(satState.x[i] * 100)}" id="s-var-${i}">
-          <b id="v-val-${i}">${satState.x[i].toFixed(2)}</b>
-          <button type="button" id="btn-toggle-var-${i}">0/1</button>
-        `;
-        varsList.appendChild(row);
-
-        row.querySelector(`#s-var-${i}`).addEventListener('input', e => {
-          satState.x[i] = +e.target.value / 100;
-          row.querySelector(`#v-val-${i}`).textContent = satState.x[i].toFixed(2);
-          satRefreshAfterManualEdit();
-        });
-
-        row.querySelector(`#btn-toggle-var-${i}`).onclick = () => {
-          satState.x[i] = satState.x[i] >= 0.5 ? 0.05 : 0.95;
-          row.querySelector(`#s-var-${i}`).value = Math.round(satState.x[i] * 100);
-          row.querySelector(`#v-val-${i}`).textContent = satState.x[i].toFixed(2);
-          satRefreshAfterManualEdit();
-        };
-      });
-    } else {
-      satState.varNames.forEach((_, i) => {
-        const slider = $(`s-var-${i}`);
-        const valText = $(`v-val-${i}`);
-        if (slider && document.activeElement !== slider) {
-          slider.value = Math.round(satState.x[i] * 100);
-        }
-        if (valText) valText.textContent = satState.x[i].toFixed(2);
-      });
-    }
-  }
-
-  // Right Panel: Master Energy & Model Gauge
-  $('sat-eval').textContent = `E = ${satState.energy.toFixed(3)}`;
-  const maxRef = Math.max(satState.clauses.length, 1);
-  const pct = Math.min(100, Math.max(0, (satState.energy / maxRef) * 100));
-  $('sat-efill').style.width = `${pct}%`;
-  $('sat-efill').style.background = satState.allSat ? '#7bf5b0' : 'rgba(255,141,141,.8)';
-
-  const badge = $('sat-ebadge');
-  if (badge) {
-    if (satState.allSat) {
-      badge.className = 'badge on';
-      badge.textContent = 'SATISFIABLE · MODEL FOUND';
-    } else {
-      badge.className = 'badge';
-      badge.textContent = `${satState.satCount}/${satState.clauses.length} SAT · VIOLATIONS REMAIN`;
-    }
-  }
-
-  // Right Panel: Clause Resolution List
-  $('sat-clause-count').textContent = `(${satState.satCount}/${satState.clauses.length} sat)`;
-  const cBox = $('sat-clauses-box');
-  if (cBox) {
-    cBox.innerHTML = '';
-    satState.clauseStatuses.forEach((cs, idx) => {
-      const item = document.createElement('div');
-      item.className = 'clause-item ' + (cs.sat ? 'sat' : 'unsat');
-      const expr = formatClauseExpr(cs.clause);
-      item.innerHTML = `
-        <span class="c-expr">C${idx + 1}: ${expr}</span>
-        <span class="c-badge">${cs.sat ? 'SAT' : 'E=' + cs.violation.toFixed(2)}</span>
-      `;
-      cBox.appendChild(item);
-    });
-  }
-
-  // Formulas
-  $('sat-f-cnf').textContent = satFormatCNF();
-  $('sat-f-energy').textContent = satFormatEnergy();
+  st.className = d.proven ? 'status ok' : 'status err';
+  st.innerHTML = d.proven
+    ? `<b>formula learned exactly</b> · checked on all ${d.rows_total} assignments ✓ · from ${seen} · ${d.hidden} hidden signals`
+    : `<b>${d.proven_outputs}/${m + 1} learned exactly</b> · from ${seen} — try more assignments`;
+  $('sat-step-count').textContent = `${d.proven_outputs}/${m + 1} exact`;
+  $('sat-f-net').textContent = so.definition ? so.definition.split('\n').slice(-1)[0] : 'sat: not learned';
+  satModels();
+  satRefresh();
 }
 
-function formatClauseExpr(clause) {
-  return '(' + clause.map(l => {
-    const vIdx = Math.abs(l) - 1;
-    const nm = satState.varNames[vIdx] || `x${vIdx + 1}`;
-    return (l < 0 ? '¬' : '') + nm;
-  }).join(' ∨ ') + ')';
+/* the learned circuit's satisfying assignments (exact when "sat" was proven) */
+function satModels() {
+  const m = sat.clauses.length, d = sat.res.deep, id = d.outputs[m], n = sat.varNames.length;
+  const box = $('sat-models'), so = sat.res.outputs[m];
+  if (id === null || id === undefined) { box.innerHTML = '<div class="dim">sat not learned — no models to read off</div>'; $('sat-model-count').textContent = ''; return; }
+  const nd = satNode(id), rows = [];
+  for (let r = 0; r < (1 << n); r++) if (hexBit(nd.bits, r)) rows.push(r);
+  const proven = so.verified;
+  $('sat-model-count').textContent = `(${rows.length} of ${1 << n}${proven ? ', exact' : ', not proven'})`;
+  $('sat-f-check').textContent = proven
+    ? (rows.length ? `sat is exact on all ${1 << n} assignments → the formula has exactly ${rows.length} model${rows.length > 1 ? 's' : ''}`
+      : `sat is exact on all ${1 << n} assignments and never 1 → the formula is unsatisfiable`)
+    : 'sat is not exact yet — its models are not trustworthy';
+  if (!rows.length) { box.innerHTML = `<div class="sat-unsat">${proven ? 'unsatisfiable (proved)' : 'no models found'}</div>`; return; }
+  box.innerHTML = rows.slice(0, 12).map(r => `<button type="button" data-r="${r}">${sat.varNames.map((v, i) => ((r >> (n - 1 - i)) & 1)).join('')}</button>`).join('') +
+    (rows.length > 12 ? `<span class="dim">+${rows.length - 12} more</span>` : '');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { const r = +b.dataset.r; satSetX((_, i) => (r >> (n - 1 - i)) & 1); });
 }
 
-function satFormatCNF() {
-  if (!satState.clauses || satState.clauses.length === 0) return '—';
-  return satState.clauses.map(formatClauseExpr).join(' ∧ ');
-}
-
-function satFormatEnergy() {
-  if (!satState.clauses || satState.clauses.length === 0) return 'E(x) = 0';
-  const terms = satState.clauses.map(c => {
-    return c.map(l => {
-      const vIdx = Math.abs(l) - 1;
-      const nm = satState.varNames[vIdx] || `x${vIdx + 1}`;
-      return l > 0 ? `(1-${nm})` : `${nm}`;
-    }).join('·');
+function satBuildVars() {
+  const el = $('sat-vars-list'); el.innerHTML = '';
+  sat.varNames.forEach((nm, i) => {
+    const d = document.createElement('div');
+    d.className = 'inp'; d.id = 'sv-' + i;
+    d.innerHTML = `<b>${esc(nm)}</b><span>0</span>`;
+    d.onclick = () => { sat.x[i] ^= 1; satRefresh(); };
+    el.appendChild(d);
   });
-  return 'E(x) = ' + terms.join(' + ');
 }
 
-/* ── Factor Graph Visualizer ────────────────────────────────────────── */
+function satSetX(fn) { sat.x = sat.x.map((v, i) => fn(v, i) ? 1 : 0); satRefresh(); }
+
+function satRow() { const n = sat.x.length; return sat.x.reduce((r, v, i) => r | (v << (n - 1 - i)), 0); }
+function satNode(id) {
+  if (!sat.live) return null;
+  if (!sat._byId) { sat._byId = {}; sat.live.nodes.forEach(nd => sat._byId[nd.id] = nd); }
+  return sat._byId[id];
+}
+function satOut(j) {    // learned value of output j (clause or sat) on the current assignment; null = not learned
+  const id = sat.live && sat.live.outputs[j];
+  if (id === null || id === undefined) return null;
+  const nd = satNode(id); return nd ? hexBit(nd.bits, satRow()) : null;
+}
+
+function satRefresh() {
+  sat.x.forEach((v, i) => { const d = $('sv-' + i); if (!d) return; d.classList.toggle('on', !!v); d.querySelector('span').textContent = v; });
+  const m = sat.clauses.length;
+  const lit = l => l > 0 ? sat.x[l - 1] : 1 - sat.x[-l - 1];
+  const truth = sat.clauses.map(c => c.some(l => lit(l)) ? 1 : 0);
+  const learned = sat.clauses.map((_, j) => satOut(j));
+  const s = satOut(m);
+  const ev = $('sat-eval'), badge = $('sat-ebadge');
+  if (s === null) { ev.textContent = sat.live ? 'sat = ?' : '—'; badge.className = 'badge'; badge.textContent = sat.live ? 'sat not learned yet' : 'not learned yet'; }
+  else {
+    ev.textContent = `sat = ${s}`;
+    badge.className = 'badge' + (s ? ' on' : '');
+    const unsat = learned.filter(v => v === 0).length;
+    badge.textContent = s ? 'this assignment is a model' : `${unsat} clause${unsat === 1 ? '' : 's'} false here`;
+  }
+  $('sat-clause-count').textContent = `(${truth.filter(Boolean).length}/${m} true here)`;
+  const box = $('sat-clauses-box'); box.innerHTML = '';
+  sat.clauses.forEach((c, j) => {
+    const L = learned[j], out = sat.res && sat.res.outputs[j];
+    const item = document.createElement('div');
+    item.className = 'clause-item ' + (truth[j] ? 'sat' : 'unsat');
+    const tag = L === null ? '…' : (out && !out.verified ? 'not exact' : (L === truth[j] ? `= ${L}` : `≠ ${truth[j]}`));
+    item.innerHTML = `<span class="c-expr">C${j + 1}: ${esc(satClauseText(c))}</span><span class="c-badge">${tag}</span>`;
+    if (out && out.definition) item.title = out.definition;
+    box.appendChild(item);
+  });
+  satDrawCanvas(); satDrawCurve();
+}
+
+/* ── learned factor graph ─────────────────────────────────────────────── */
 function satDrawCanvas() {
   const canvas = $('sat-canvas');
-  if (!canvas) return;
-  const box = canvas.parentElement;
-  const dpr = window.devicePixelRatio || 1;
-  const W = box.clientWidth || 580;
-  const H = 370;
+  if (!canvas || !canvas.parentElement.clientWidth) return;
+  const box = canvas.parentElement, dpr = window.devicePixelRatio || 1;
+  const W = box.clientWidth, H = 370;
+  canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.height = H + 'px';
+  const x = canvas.getContext('2d'); x.scale(dpr, dpr); x.clearRect(0, 0, W, H);
+  const n = sat.varNames.length, m = sat.clauses.length;
+  if (!n) return;
+  const L = sat.live, now = performance.now();
+  const xV = 44, xC = Math.round(W * .52), xS = W - 130, rV = Math.max(9, Math.min(15, (H - 40) / n / 2 - 4));
+  const vY = i => 24 + (i + .5) * (H - 40) / n;
+  const cY = j => 22 + (j + .5) * (H - 36) / m;
+  const ch = Math.max(10, Math.min(24, (H - 36) / m - 5)), cw = 54;
 
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
-  canvas.style.height = H + 'px';
-  const ctx = canvas.getContext('2d');
-  ctx.resetTransform?.();
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, W, H);
-
-  const n = satState.nVars;
-  const m = satState.clauses.length;
-  if (n === 0 || m === 0) return;
-
-  const xVar = 75;
-  const xClause = W - 110;
-  const clauseW = 92;
-  const clauseH = Math.max(18, Math.min(26, (H - 40) / m - 6));
-
-  const varGap = (H - 60) / (n + 1);
-  const clauseGap = (H - 50) / (m + 1);
-
-  const varY = i => 30 + (i + 1) * varGap;
-  const clauseY = j => 25 + (j + 1) * clauseGap;
-
-  // 1. Draw Wires (Bipartite Factor Graph)
-  const time = Date.now() / 1000;
-  satState.clauses.forEach((clause, j) => {
-    const cy = clauseY(j);
-    clause.forEach(l => {
-      const vIdx = Math.abs(l) - 1;
-      const vy = varY(vIdx);
-      const isNeg = l < 0;
-      const xv = satState.x[vIdx] !== undefined ? satState.x[vIdx] : 0.5;
-
-      // Is this specific literal satisfying the clause?
-      const litSatisfied = (l > 0 && xv >= 0.5) || (l < 0 && xv < 0.5);
-
-      ctx.beginPath();
-      const xStart = xVar + 17;
-      const xEnd = xClause;
-      const dx = xEnd - xStart;
-      ctx.moveTo(xStart, vy);
-      ctx.bezierCurveTo(xStart + dx * 0.45, vy, xEnd - dx * 0.45, cy, xEnd, cy);
-
-      if (isNeg) {
-        ctx.setLineDash([4, 3]);
-      } else {
-        ctx.setLineDash([]);
-      }
-
-      if (litSatisfied) {
-        ctx.strokeStyle = '#7bf5b0';
-        ctx.lineWidth = 2.0;
-        ctx.stroke();
-
-        // Animated neural energy pulse traveling along satisfying wires
-        const pulseT = (time * 1.5 + vIdx * 0.2 + j * 0.1) % 1;
-        const u = 1 - pulseT;
-        const px = u * u * u * xStart + 3 * u * u * pulseT * (xStart + dx * 0.45) + 3 * u * pulseT * pulseT * (xEnd - dx * 0.45) + pulseT * pulseT * pulseT * xEnd;
-        const py = u * u * u * vy + 3 * u * u * pulseT * vy + 3 * u * pulseT * pulseT * cy + pulseT * pulseT * pulseT * cy;
-
-        ctx.beginPath();
-        ctx.arc(px, py, 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = '#7bf5b0';
-        ctx.shadowBlur = 6;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-      } else {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-        ctx.lineWidth = 1.0;
-        ctx.stroke();
-      }
-    });
-  });
-  ctx.setLineDash([]);
-
-  // 2. Draw Variable Neurons (Left Column)
-  satState.varNames.forEach((nm, i) => {
-    const vy = varY(i);
-    const xv = satState.x[i];
-    const isHigh = xv >= 0.5;
-
-    // Outer glow for active neuron
-    ctx.beginPath();
-    ctx.arc(xVar, vy, 17, 0, Math.PI * 2);
-    if (isHigh) {
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(255,255,255,.5)';
-      ctx.shadowBlur = 8;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-    } else {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-      ctx.lineWidth = 1.5;
-      ctx.fill();
-      ctx.stroke();
+  /* which inputs (and clause outputs) feed a learned node */
+  const outOf = {};
+  if (L) L.outputs.forEach((id, j) => { if (id !== null && id !== undefined) outOf[id] = j; });
+  const support = id => {          // inputs reached through hidden signals, stopping at clause outputs
+    const ins = new Set(), cls = new Set(), seen = new Set(), stack = [id];
+    let first = true;
+    while (stack.length) {
+      const k = stack.pop(); if (seen.has(k)) continue; seen.add(k);
+      if (!first && k in outOf && outOf[k] < m) { cls.add(outOf[k]); continue; }
+      first = false;
+      const nd = satNode(k); if (!nd) continue;
+      nd.ins.forEach(s => 'input' in s ? ins.add(s.input) : stack.push(s.node));
     }
+    return { ins: [...ins], cls: [...cls] };
+  };
+  const curve = (x0, y0, x1, y1) => { x.beginPath(); x.moveTo(x0, y0); const dx = x1 - x0; x.bezierCurveTo(x0 + dx * .5, y0, x1 - dx * .5, y1, x1, y1); };
+  /* a clause that uses another clause: an arc on the right of the clause column */
+  const loop = (y0, y1, c) => {
+    const bow = 18 + Math.min(60, Math.abs(y1 - y0) * .25) + (c % 3) * 4;
+    x.beginPath(); x.moveTo(xC + cw, y0); x.bezierCurveTo(xC + cw + bow, y0, xC + cw + bow, y1, xC + cw, y1);
+  };
+  const flick = k => .06 + .62 * Math.pow(Math.abs(Math.sin(now / 260 * (1 + (k % 5) * .23) + k * 1.91)), 3);
 
-    // Name & Continuous Activation
-    ctx.font = '700 11px JetBrains Mono';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = isHigh ? '#2e3f9e' : '#ffffff';
-    ctx.fillText(nm, xVar, vy - 0.5);
-
-    // Below circle: voltage
-    ctx.font = '9px JetBrains Mono';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-    ctx.fillText(xv.toFixed(2), xVar, vy + 24);
-  });
-
-  // 3. Draw Clause Nodes (Right Column)
-  satState.clauses.forEach((c, j) => {
-    const cy = clauseY(j);
-    const cs = satState.clauseStatuses[j] || { sat: false, violation: 1 };
-    const isSat = cs.sat;
-
-    ctx.beginPath();
-    ctx.roundRect(xClause, cy - clauseH / 2, clauseW, clauseH, 6);
-
-    if (isSat) {
-      ctx.fillStyle = 'rgba(123, 245, 176, 0.18)';
-      ctx.strokeStyle = '#7bf5b0';
-      ctx.lineWidth = 1.4;
-    } else {
-      ctx.fillStyle = 'rgba(255, 141, 141, 0.20)';
-      ctx.strokeStyle = '#ff8d8d';
-      ctx.lineWidth = 1.4;
+  /* wires into each clause neuron */
+  for (let j = 0; j <= m; j++) {
+    const ty = j < m ? cY(j) : H / 2, tx = j < m ? xC : xS;
+    const id = L && L.outputs[j];
+    if (id !== null && id !== undefined) {
+      const sp = support(id), on = satOut(j) === 1;
+      sp.ins.forEach(i => { curve(xV + rV, vY(i), tx, ty); x.strokeStyle = sat.x[i] ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.18)'; x.lineWidth = 1.3; x.stroke(); });
+      sp.cls.forEach(c => {
+        if (j < m) loop(cY(c), ty, c); else curve(xC + cw, cY(c), tx, ty);
+        x.strokeStyle = satOut(c) ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.18)'; x.lineWidth = 1.3; x.stroke();
+      });
+      void on;
+    } else if (L && L.phase === 'try' && L.out === j && !sat.res) {
+      L.tries.forEach((s, k) => {
+        x.save(); x.globalAlpha = flick(k);
+        if ('input' in s) curve(xV + rV, vY(s.input), tx, ty);
+        else if (s.node in outOf && outOf[s.node] < m) { if (j < m) loop(cY(outOf[s.node]), ty, outOf[s.node]); else curve(xC + cw, cY(outOf[s.node]), tx, ty); }
+        else { x.restore(); return; }
+        x.strokeStyle = '#fff'; x.lineWidth = 1.3; x.stroke(); x.restore();
+      });
     }
-    ctx.fill();
-    ctx.stroke();
+  }
 
-    // Text inside clause node
-    ctx.font = '600 10px JetBrains Mono';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = isSat ? '#a5ffc9' : '#ffc4c4';
-    const label = isSat ? `C${j + 1} SAT` : `C${j + 1} E=${cs.violation.toFixed(2)}`;
-    ctx.fillText(label, xClause + clauseW / 2, cy);
+  /* variables */
+  sat.varNames.forEach((nm, i) => {
+    const on = !!sat.x[i], y = vY(i);
+    x.beginPath(); x.arc(xV, y, rV, 0, Math.PI * 2);
+    if (on) { x.fillStyle = '#fff'; x.fill(); } else { x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1.4; x.stroke(); }
+    x.font = (rV >= 13 ? '600 10px ' : '600 8.5px ') + 'JetBrains Mono'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = on ? '#2e3f9e' : 'rgba(255,255,255,.85)';
+    x.fillText(truncate(x, nm, rV * 2 - 4), xV, y + .5);
   });
 
-  // Header captions
-  ctx.font = '600 9.5px JetBrains Mono';
-  ctx.fillStyle = 'rgba(255,255,255,.5)';
-  ctx.textAlign = 'center';
-  ctx.fillText('VARIABLES x_i', xVar, 16);
-  ctx.fillText('CLAUSES C_j', xClause + clauseW / 2, 16);
+  /* clause neurons and the sat neuron */
+  const neuron = (j, left, y, w, h) => {
+    const id = L && L.outputs[j], name = j < m ? 'C' + (j + 1) : 'sat';
+    const trying = L && L.phase === 'try' && L.out === j && !sat.res;
+    x.beginPath(); x.roundRect(left, y - h / 2, w, h, Math.min(8, h / 2));
+    if (id === null || id === undefined) {
+      x.save(); x.setLineDash([3, 3]); if (trying) x.lineDashOffset = -now / 40;
+      x.strokeStyle = trying ? `rgba(255,255,255,${.55 + .35 * Math.sin(now / 180)})` : 'rgba(255,255,255,.3)';
+      x.lineWidth = 1.3; x.stroke(); x.restore();
+      x.fillStyle = 'rgba(255,255,255,.7)';
+      x.font = '600 9px JetBrains Mono'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(trying ? name + ' ?' : name, left + w / 2, y + .5);
+      return;
+    }
+    const nd = satNode(id), v = satOut(j);
+    const out = sat.res && sat.res.outputs[j];
+    x.fillStyle = v ? '#fff' : 'rgba(255,255,255,.26)'; x.fill();
+    if (out && !out.verified) { x.strokeStyle = '#ffd0d0'; x.lineWidth = 1.5; x.stroke(); }
+    const SATSYM = { THRESHOLD: '≥', XOR: '⊕', 'DECISION LIST': 'if', AND: '∧' };
+    const constant = nd && nd.ins.length === 0;   // fitted as a constant (e.g. sat ≡ 0)
+    const sym = !nd ? '' : constant ? `≡ ${hexBit(nd.bits, 0)}` : nd.sym === 'COUNT' ? nd.label : (SATSYM[nd.sym] || nd.label);
+    x.fillStyle = v ? '#2e3f9e' : '#fff';
+    x.font = `600 ${h >= 18 ? 9.5 : 8}px JetBrains Mono`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(`${name} ${sym}`, left + w / 2, y + .5);
+  };
+  sat.clauses.forEach((_, j) => neuron(j, xC, cY(j), cw, ch));
+  const sh = Math.min(H - 60, Math.max(46, m * 6));
+  neuron(m, xS, H / 2, 58, sh);
+
+  /* output */
+  const sv = satOut(m), xo = W - 34;
+  x.beginPath(); x.moveTo(xS + 58, H / 2); x.lineTo(xo - 16, H / 2);
+  x.strokeStyle = sv ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.18)'; x.lineWidth = 1.4; x.stroke();
+  x.beginPath(); x.arc(xo, H / 2, 16, 0, Math.PI * 2);
+  if (sv) { x.fillStyle = '#fff'; x.fill(); } else { x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1.6; x.stroke(); }
+  x.font = '700 13px JetBrains Mono'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = sv ? '#2e3f9e' : 'rgba(255,255,255,.85)';
+  x.fillText(sv === null ? '?' : String(sv), xo, H / 2 + .5);
+  x.font = '600 9.5px JetBrains Mono'; x.fillStyle = 'rgba(255,255,255,.7)';
+  x.fillText('sat', xo, H / 2 + 29);
+  if (!L) { x.fillStyle = 'rgba(255,255,255,.6)'; x.font = '600 10px JetBrains Mono'; x.fillText('press "learn the formula"', W / 2, 14); }
 }
 
-/* ── Energy Relaxation Timeline Visualizer ───────────────────────────── */
 function satDrawCurve() {
   const canvas = $('sat-curve');
-  if (!canvas) return;
-  const box = canvas.parentElement;
-  const dpr = window.devicePixelRatio || 1;
-  const W = box.clientWidth || 580;
-  const H = 120;
-
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
-  canvas.style.height = H + 'px';
-  const ctx = canvas.getContext('2d');
-  ctx.resetTransform?.();
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, W, H);
-
-  const hist = satState.history;
-  const padL = 40, padR = 20, padT = 16, padB = 22;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-
-  // Compute maximum for vertical scaling
-  let maxE = 1.5;
-  hist.forEach(e => { if (e > maxE) maxE = e; });
-  maxE = Math.ceil(maxE * 1.15 * 10) / 10;
-
-  // Background Grid & Scale
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-  ctx.lineWidth = 1;
-
-  [0, 0.5, 1.0].forEach(frac => {
-    const y = padT + plotH * (1 - frac);
-    ctx.beginPath();
-    ctx.moveTo(padL, y);
-    ctx.lineTo(W - padR, y);
-    ctx.stroke();
-
-    ctx.font = '9px JetBrains Mono';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    ctx.fillText((maxE * frac).toFixed(1), padL - 6, y);
-  });
-
-  // E = 0 Baseline (glowing green threshold)
-  const zeroY = padT + plotH;
-  ctx.beginPath();
-  ctx.moveTo(padL, zeroY);
-  ctx.lineTo(W - padR, zeroY);
-  ctx.strokeStyle = 'rgba(123, 245, 176, 0.4)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  if (hist.length < 2) return;
-
-  const xAt = i => padL + (i / Math.max(hist.length - 1, 1)) * plotW;
-  const yAt = e => padT + plotH - (Math.min(e, maxE) / maxE) * plotH;
-
-  // Gradient fill under curve
-  ctx.beginPath();
-  ctx.moveTo(xAt(0), zeroY);
-  hist.forEach((e, i) => ctx.lineTo(xAt(i), yAt(e)));
-  ctx.lineTo(xAt(hist.length - 1), zeroY);
-  ctx.closePath();
-
-  const grad = ctx.createLinearGradient(0, padT, 0, zeroY);
-  grad.addColorStop(0, 'rgba(123, 245, 176, 0.28)');
-  grad.addColorStop(1, 'rgba(123, 245, 176, 0.0)');
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  // Energy Curve Stroke
-  ctx.beginPath();
-  hist.forEach((e, i) => {
-    if (i === 0) ctx.moveTo(xAt(i), yAt(e));
-    else ctx.lineTo(xAt(i), yAt(e));
-  });
-  ctx.strokeStyle = '#7bf5b0';
-  ctx.lineWidth = 2.0;
-  ctx.stroke();
-
-  // Current head dot
-  const lastX = xAt(hist.length - 1);
-  const lastY = yAt(hist[hist.length - 1]);
-  ctx.beginPath();
-  ctx.arc(lastX, lastY, 3.5, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
-  ctx.shadowColor = '#7bf5b0';
-  ctx.shadowBlur = 8;
-  ctx.fill();
-  ctx.shadowBlur = 0;
-
-  // Tag with current energy in top right
-  ctx.font = '600 10px JetBrains Mono';
-  ctx.textAlign = 'right';
-  ctx.fillStyle = satState.allSat ? '#7bf5b0' : 'rgba(255,255,255,.8)';
-  ctx.fillText(`E(t) = ${satState.energy.toFixed(3)}`, W - padR, padT + 2);
+  if (!canvas || !canvas.parentElement.clientWidth) return;
+  const dpr = window.devicePixelRatio || 1, W = canvas.parentElement.clientWidth - 36, H = 120;
+  canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const x = canvas.getContext('2d'); x.scale(dpr, dpr); x.clearRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.moveTo(0, H - 15.5); x.lineTo(W, H - 15.5); x.stroke();
+  const h = sat.hist;
+  if (!h || !h.solved.length) return;
+  const S = [0, ...h.solved], R = [h.rows[0], ...h.rows], k = S.length, maxR = Math.max(...R, 1);
+  const X = i => 4 + i / Math.max(k - 1, 1) * (W - 8);
+  const line = (vals, ys, a, dash) => {
+    x.save(); x.globalAlpha = a; x.strokeStyle = '#fff'; x.lineWidth = 1.6; x.setLineDash(dash); x.beginPath();
+    vals.forEach((v, i) => i ? x.lineTo(X(i), ys(v)) : x.moveTo(X(i), ys(v))); x.stroke(); x.restore();
+  };
+  line(R, v => H - 16 - v / maxR * (H - 30), .45, [5, 4]);
+  line(S, v => H - 16 - v / 100 * (H - 30), .95, []);
+  x.font = '9px JetBrains Mono'; x.fillStyle = 'rgba(255,255,255,.8)'; x.textAlign = 'left';
+  x.fillText('learned 0→100%', 4, 10);
+  x.fillStyle = 'rgba(255,255,255,.5)'; x.fillText(`assignments seen ${R[0]}→${maxR}`, 140, 10);
+  x.textAlign = 'right'; x.fillText(`step ${h.solved.length}`, W - 4, H - 4);
 }
 
 /* ── CNF Text Parsing & Generation Helpers ───────────────────────────── */

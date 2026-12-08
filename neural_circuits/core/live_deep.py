@@ -148,6 +148,8 @@ def _graph(model, names: List[str], onames: List[str], Xall: np.ndarray, extra=(
             S, b = a
             label, sym = "⊕" + (" ¬" if b else ""), "XOR"
             d = " ⊕ ".join([nm(j) for j in S] + (["1"] if b else [])) or "0"
+            if all(pool[j].kind == "const" for j in S):
+                d = f"constant {int(cols[i][0])}"
         elif k == "count":
             S, bit = a
             label, sym = f"#{1 << bit}", "COUNT"
