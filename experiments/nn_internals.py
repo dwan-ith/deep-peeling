@@ -41,6 +41,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 OUT = os.path.join(ROOT, "results", "hybrid")
 JSONL = os.path.join(OUT, "nn_internals_v4.jsonl")
+FIT_LIMIT_S = 600  # per fit; a counterexample loop makes at most 9 fits
 TASKS = [("add", 8, 4000), ("add", 16, 8000), ("mul", 4, 4000), ("mul", 6, 8000)]
 STEPS = 15000
 
@@ -207,13 +208,16 @@ def run(family, m, N, seed=0):
     def oracle(Z):
         return np.stack(list(true_hidden(family, m, Z).values()), axis=1)
 
-    off = {"count_rule": False, "cofactor_rule": False, "dlist_rule": False, "seed": seed}
+    # every fit gets a time limit (v4: without one, a fit over thousands of
+    # binarised-neuron proposals ran for hours on the 8-bit adder)
+    off = {"count_rule": False, "cofactor_rule": False, "dlist_rule": False, "seed": seed,
+           "time_limit": FIT_LIMIT_S}
     variants = {
         "no proposals": (DeepPeeler(**off), None),
         "single neurons": (DeepPeeler(**off), neur_fn),
         "ICA directions": (DeepPeeler(**off), ica_fn),
         "true signals (upper bound)": (DeepPeeler(**off), oracle),
-        "algebra (our learner)": (DeepPeeler(seed=seed), None),
+        "algebra (our learner)": (DeepPeeler(seed=seed, time_limit=FIT_LIMIT_S), None),
     }
     for name, (learner, prop) in variants.items():
         t1 = time.time()

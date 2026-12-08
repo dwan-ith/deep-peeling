@@ -196,49 +196,51 @@ boosting.
 ### 5.5 Deep peeling: multi-layer circuits from random examples (the headline)
 
 Every "proven" below means exact on **all** inputs (Z3 proof, or a check of
-every input).
+every input). Method v4, 3 random seeds each, random examples plus membership
+queries (the learner may run the circuit on inputs it picks). Full tables:
+[results/hybrid/DEEP_V4.md](results/hybrid/DEEP_V4.md).
 
-| circuit | inputs | outputs proven | counterexamples | time |
-|---|---:|---:|---:|---:|
-| 8-bit adder | 16 | 9/9 | 0 | < 1 s |
-| 32-bit adder | 64 | 33/33 | 0 | 85 s |
-| 64-bit adder | 128 | 65/65 | 0 | 2 s |
-| **128-bit adder** | **256** | **129/129** | **0** | **10.5 s** |
-| 8-bit subtraction | 16 | 9/9 | 0 | < 1 s |
-| 4-bit multiplier | 8 | 8/8 | 0 | 3 s |
-| 6-bit multiplier | 12 | 12/12 | 10 | 25 s |
-| 8-bit multiplier | 16 | 9/16, **failed** (first try) | 120 | 63 min |
-| 4-bit max(a, b) | 8 | 4/4 | 0 | < 1 s |
-| 8-bit max(a, b) | 16 | 6/8 | 120 | 5 min |
+| circuit | inputs | outputs proven (3 seeds) | counterexamples | queries | time per seed |
+|---|---:|---|---:|---:|---:|
+| 8-bit adder | 16 | 9/9 on all | 0 | 0 | < 1 s |
+| 32-bit adder | 64 | 33/33 on all | 0 | 0 | 1 s |
+| **128-bit adder** | **256** | **129/129 on all** | **0** | **0** | **15 s** |
+| 8-bit subtraction | 16 | 9/9 on all | 0 | 7–13 | < 1 s |
+| 4 / 6 / 8-bit multiplier | 8 / 12 / 16 | all proven on all | 0 | 0–43 | 3–6 s |
+| popcount 16, Hamming, vote, decoder | — | all proven on all | 0 | 0–1 | < 8 s |
+| 8-bit shifter | 11 | 8/8 on all | 0 | 2–8 | 24–47 s |
+| 8-bit comparator | 16 | 2/2 on all | 0–2 | 780–1,080 | 48–80 s |
+| 8-bit max(a, b) | 16 | 8/8 on all | 2–4 | 1,770–2,330 | 4–7 min |
+| 16-bit priority encoder | 16 | 5/5 on all | 0 | 345–517 | 70–105 s |
+| **16-bit barrel shifter** | 20 | **0/16 on all: fails** | 0 | ~1,700–2,100 | 9–24 min |
 
-*The 64-bit adder first had 2 proof timeouts. Re-encoding the carries as plain
-logic for Z3 fixed that, and cut proof time from 33 minutes to 2 seconds. The
-8-bit multiplier is being retried with more counterexamples per round and 3
-random seeds (running as of 1 December).*
+**What the supporting runs show:**
 
-**The "is it just arithmetic?" test.** Same rules, non-arithmetic circuits,
-every input checked:
-
-| circuit | outputs proven | learned depth |
-|---|---:|---:|
-| Hamming code encoder | 4/4 | 1 |
-| popcount (count the ones) | 5/5 | 1 |
-| two-level majority vote | 6/6 | 2 |
-| comparator (a > b, a = b) | 2/2 (31 counterexamples) | 2 |
-| decoder (4 bits → 16 one-hot) | 16/16 | 4 |
-| priority encoder | 4/5 | 2 |
-| **barrel shifter (8 and 16 bits)** | **0/8 and 0/16, total failure** | — |
+- **Without queries** (random examples only), every arithmetic circuit is
+  still proven. The comparator (1/2), max (6/8), priority encoder (3/5) and
+  16-bit shifter (0/16) fail. Queries are what make control logic work.
+- **Few examples:** a 32-bit adder is proven from 256 random examples on all
+  seeds; a 6-bit multiplier from 256 plus 1 query.
+- **Ablations** (switch one rule off): no count rule or no pairwise products →
+  6-bit multiplier 3/12; no decision lists → comparator 1/2, priority 3/5;
+  a single layer → adder 1/33, multiplier 1/12. On the comparator the count
+  rule *slows* learning (64 s with it, 7 s without).
+- **Shuffled input positions:** still proven, but a 32-bit adder takes ~55 s
+  instead of 1 s, and the comparator needs more queries.
+- **Real circuits (EPFL suite, seen for v4):** adder 129/129, cavlc 11/11,
+  int2float 7/7, dec 256/256, ctrl 26/26, router 27/30. Large arithmetic
+  (div, hyp, log2, sin, multiplier) and large control (arbiter, mem_ctrl,
+  i2c) are not solved or only partly ([EPFL_V4.md](results/hybrid/EPFL_V4.md)).
+- **Theory:** Theorem 1 in [docs/THEORY.md](docs/THEORY.md) proves exact
+  learning of parity–count circuits (adders, multiplier columns) from
+  uniform examples. Cofactoring and decision lists have no guarantee.
 
 **What this means:**
 
-- The rules do not break on non-arithmetic logic. But most of those circuits
-  are *shallow*, so this shows generality, not deep learning beyond
-  arithmetic.
-- Deep learning of hidden signals works where the hidden signals are
-  **sums**: carries in adders, multipliers, popcount.
-- It fails on **multiplexer logic** (the shifter). Its hidden signals (decoded
-  select lines) are not sums and appear in no output, so no rule proposes them.
-- This is a real limitation, reported in the paper.
+- The rules work beyond arithmetic: comparators, max, priority encoders and
+  8-bit shifters are all proven, with membership queries.
+- The clear failure is the 16-bit barrel shifter, and most large real
+  circuits. Both are reported as limits.
 
 ### 5.6 Your original question, measured: what does a backprop network discover?
 
@@ -323,7 +325,7 @@ hidden circuit; use ordinary machine learning.
    - The single-layer method and real benchmarks are the foundation.
    - Deep peeling is the headline.
    - The backprop measurement answers your original question with data.
-   - The limits (multiplexers, possibly 8-bit multipliers) are reported.
+   - The limits (the 16-bit barrel shifter, most large real circuits) are reported.
    - **Venue:** realistic for machine-learning-for-chip-design venues; a
      main ML conference is possible if the remaining results are clean. No
      acceptance is guaranteed.
@@ -337,19 +339,16 @@ hidden circuit; use ordinary machine learning.
 
 ---
 
-## 9. Still open (as of 1 December 2026)
+## 9. Still open (as of 9 December 2026)
 
 | item | status |
 |---|---|
-| 8-bit multiplier with more counterexamples, 3 seeds | running |
-| Backprop measurement on 16-bit adder and multipliers | running |
-| Multiplexer logic (shifter) | fails; reported as a limit |
-| Proof that results are stable across random seeds | needed for every table |
-| Real circuits (EPFL benchmark suite) | not started; needs a download (will ask first) |
-| Baseline: HINT-style decomposition | not started |
-| Packaging the tool; moving old code to `legacy/` | not started |
-| **Committing the work to git** | **nothing since the v1 frontend is committed yet** |
-| The web frontend | untouched (still v1), by your instruction |
+| Gradient baselines (MLP, MLP 10× data, DiffLogic, decision tree, bit-serial RNN) | written (`experiments/baselines.py`), queued to run |
+| Backprop-internals measurement on v4 (adders 8/16, multipliers 4/6) | queued; its first attempt hung on one case and needs a restart with a time limit |
+| An **unseen** benchmark (ISCAS-85 proposed) | waiting for permission to download |
+| Logic-synthesis baseline (ESPRESSO / ABC) | not installed; needs a download |
+| 16-bit barrel shifter, most large EPFL circuits | fail; reported as limits |
+| The web frontend | rebuilt around deep peeling (live learning, proofs, CNF tab) |
 
 ---
 
@@ -363,11 +362,13 @@ hidden circuit; use ordinary machine learning.
 | `neural_circuits/hybrid/learner.py` | single-layer peeling, XOR and polynomial peeling |
 | `neural_circuits/hybrid/aig.py` | converts circuits to AND-gate form (AIG / `.aag`) for the contest rules |
 | `docs/HYBRID.md` | the theory (more technical) |
-| `results/hybrid/DEEP.md` | deep peeling results table |
+| `results/hybrid/DEEP_V4.md` | deep peeling v4 results (core, ablations, order, examples needed, no queries) |
+| `results/hybrid/EPFL_V4.md`, `V3_VS_V4.md` | real circuits, and what changed from v3 |
+| `docs/THEORY.md` | Theorem 1: what is proved, and what is not |
 | `results/hybrid/REAL_REPORT.md`, `REAL_CONTEST.md`, `REAL_LOGICSR.md` | real-benchmark results |
 | `results/hybrid/REPORT.md` | all synthetic experiment tables |
 | `experiments/` | scripts that regenerate every number |
-| `web/` | the **old v1 frontend** (not the current method) |
+| `web/` | the studio: write a function, watch deep peeling build and prove it |
 
 ---
 

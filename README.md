@@ -22,6 +22,58 @@ $ python -m neural_circuits.cli peel -f mod3_and_thr -n 200 -N 6000 --compare ml
 
 ---
 
+## 0. Deep peeling (the current headline)
+
+The single-layer learner below is the foundation. **Deep peeling** stacks it:
+each output is fitted by one exact neuron over a growing *pool* of signals, and
+when no neuron fits, algebraic rules propose hidden signals (count digits such
+as carries, multiplexer selects found by cofactoring, decision lists) that
+become a new layer. Every result is then **proved** equal to the reference
+circuit (Z3, or every input for small widths).
+
+Method version **v4** (`neural_circuits/hybrid/deep.py`), 17 circuit families ×
+3 seeds, random examples + membership queries
+([results/hybrid/DEEP_V4.md](results/hybrid/DEEP_V4.md)):
+
+| | result |
+|---|---|
+| adders 8 / 32 / **128** bits | all outputs proven, 0 counterexamples, **128-bit in 15 s from 8,000 examples** |
+| multipliers 4 / 6 / 8 bits, subtractor | all proven on every seed |
+| popcount, Hamming encoder, two-level vote, decoder | all proven |
+| comparator, max, priority encoder, 8-bit shifter | all proven (these need membership queries) |
+| 16-bit barrel shifter | **fails** (0/16 on every seed) |
+| random examples only, no queries | all arithmetic families still proven; comparator, max, priority and 16-bit shifter fail |
+| examples needed | 32-bit adder: 256 examples suffice on all seeds |
+
+- **Ablations:** without the count rule or the pairwise products, the 6-bit
+  multiplier drops to 3/12 outputs. Without decision lists, the comparator
+  (1/2) and priority encoder (3/5) fail. A single layer gets 1/33 adder outputs.
+- **Real circuits (EPFL suite):** adder 129/129, cavlc 11/11, int2float 7/7,
+  dec 256/256, ctrl 26/26, router 27/30. Most of the large arithmetic and
+  control circuits are only partly solved or not at all
+  ([EPFL_V4.md](results/hybrid/EPFL_V4.md)). EPFL is *seen* for v4: v4's fixes
+  came from v3's EPFL failures ([V3_VS_V4.md](results/hybrid/V3_VS_V4.md)).
+- **Theory:** exact identification of parity–count circuits (adders,
+  multiplier columns) from uniform examples, with a sample bound
+  ([docs/THEORY.md](docs/THEORY.md)). Everything else is heuristic and
+  covered by experiments.
+- **Still to come:** gradient baselines (MLP, DiffLogic, tree, RNN;
+  `experiments/baselines.py`), the backprop-internals measurement, and an
+  unseen benchmark.
+
+```bash
+python experiments/deep_v2.py --suite core --workers 2     # the tables above (v4 learner)
+python -m uvicorn web.server:app --port 8765                # the studio (below)
+```
+
+**Studio** (`web/`): type a function of input words (`a + b`, `a < b`,
+`s ? b : a`, `maj(a, b, c)`), watch deep peeling build the circuit from part
+of the truth table, and poke the proven result. A second tab learns CNF
+formulas the same way and reads the models (or a proof of unsatisfiability)
+off the learned circuit. Up to 10 input bits, because every row is checked.
+
+---
+
 ## 1. The idea
 
 There are two classical "perceptrons", and each has an exact learning rule:
@@ -260,6 +312,9 @@ Tests: `python -m pytest tests/ -q`.
 
 ```
 neural_circuits/hybrid/        <- the threshold-modular learner (current work)
+├── deep.py        deep peeling (v4): pool, count rule, cofactoring, decision lists, queries, proofs
+├── families.py    the 17 test circuit families and their exact checkers
+├── aiger.py       AIGER reader (EPFL circuits, run by experiments/epfl.py)
 ├── zp.py          exact linear algebra over Z_p (streaming null space)
 ├── circuit.py     ThrUnit / ModUnit circuits, Z3 equivalence, Verilog export
 ├── learner.py     peel-and-learn, exact & soft halfspace fits, RANSAC, certify
@@ -272,7 +327,8 @@ results/hybrid/                                  raw JSONL results, REPORT.md, f
 
 neural_circuits/{algebra,neurons,architecture,training,verification,synthesis,benchmarks}
                    the earlier polynomial-threshold pipeline (below)
-web/               interactive studio for the earlier pipeline
+neural_circuits/core/live_deep.py   deep peeling for the studio (frames, graph, proof on all rows)
+web/               the studio: expression -> live deep peeling -> proven circuit; CNF tab
 ```
 
 ---

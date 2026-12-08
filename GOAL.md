@@ -41,8 +41,8 @@ hidden targets are found:
 | part | what | status |
 |---|---|---|
 | **3. Single-layer peeling** | threshold + modulus neuron learned exactly; XOR / polynomial peeling; theory; IWLS 2020; LogicSR | ~85% (results in `results/hybrid/`) |
-| **1. Deep peeling** | multi-layer, multi-output circuits learned exactly, layer by layer | ~40% (`neural_circuits/hybrid/deep.py`) |
-| **2. Network-proposed hidden neurons** | backprop network → snap hidden units to gates → exact refit → proof | ~0%; novelty check first |
+| **1. Deep peeling** | multi-layer, multi-output circuits learned exactly, layer by layer | ~80%: v4 proves 16 of 17 families on 3 seeds; ablations, sweeps, no-query runs and Theorem 1 done; baselines and an unseen benchmark pending (`neural_circuits/hybrid/deep.py`) |
+| **2. Network-proposed hidden neurons** | backprop network → snap hidden units to gates → exact refit → proof | measurement on v4 queued (`experiments/nn_internals.py`) |
 
 ## Success criteria (all measurable)
 
@@ -75,8 +75,8 @@ hidden targets are found:
 
 - Claiming gradient-trained networks alone learn large circuits exactly
   (contradicted by theorems and by our measurements).
-- Neural SAT solving.
-- Changing the web frontend (`web/`), unless asked.
+- Neural SAT solving. (The studio's CNF tab learns a formula's circuit and
+  reads its models off the proof; it makes no SAT-solving speed claim.)
 
 ## Claims we must not make
 
@@ -96,7 +96,17 @@ hidden targets are found:
 
 ## Frozen method for unseen benchmarks
 
-**Version 3 (current).** Frozen at the commit that adds decision-list neurons
+**Version 4 (current).** Merged at **dde3043** (8 December 2026), with two
+later fixes that change no result on circuits that already worked: the exact
+GF(2) fit refines its row sample on mismatches (**9a7ab62**, fixed the 8-bit
+multiplier on seed 1) and a faster decision-list leaf search with identical
+output (**5f0b601**). What changed from v3: lazy support detection, products
+only among relevant inputs, a stage guard against fruitless re-runs, deadlines
+inside stages, a complete-data rule. **EPFL is seen for v4**: its fixes came
+from v3's EPFL failures, so v4's EPFL numbers are not an unseen-benchmark
+result. An unseen benchmark must be run on frozen v4 before any further change.
+
+**Version 3.** Frozen at the commit that adds decision-list neurons
 (5 December 2026), before any v3 run on EPFL. What changed from v2:
 
 - a *decision-list* unit for lexicographic logic (comparison, priority, max).
