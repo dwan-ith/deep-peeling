@@ -9,7 +9,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/static/app.css?v=8">
+  <link rel="stylesheet" href="/static/app.css?v=9">
 </head>
 
 <body>
@@ -142,37 +142,44 @@
         </div>
       </section>
 
-      <!-- live inspection -->
-      <section class="card">
-        <h2>inputs <span class="hint">(click to poke the learned circuit)</span></h2>
-        <div id="inputs" class="inputs"></div>
-        <div class="row">
-          <button id="btn-rand" type="button">random</button>
-          <button id="btn-zero" type="button">all 0</button>
-          <button id="btn-flip" type="button">invert</button>
+      <!-- live inspection: a horizontal strip under the two cards -->
+      <section class="card inspect">
+        <div class="ix ix-inputs">
+          <h2>inputs <span class="hint">(click to poke the learned circuit)</span></h2>
+          <div id="inputs" class="inputs"></div>
+          <div class="row">
+            <button id="btn-rand" type="button">random</button>
+            <button id="btn-zero" type="button">all 0</button>
+            <button id="btn-flip" type="button">invert</button>
+          </div>
         </div>
 
-        <h2 class="mt">accumulator</h2>
-        <div id="zval" class="z">+0.00</div>
-        <div class="meter">
-          <div id="zfill"></div>
-          <div class="zero"></div>
+        <div class="ix ix-acc">
+          <h2>accumulator</h2>
+          <div id="zval" class="z">+0.00</div>
+          <div class="meter">
+            <div id="zfill"></div>
+            <div class="zero"></div>
+          </div>
+          <div id="zbadge" class="badge">inhibit · z ≤ 0</div>
+          <h2 class="mt">outputs</h2>
+          <div id="outs" class="outs"></div>
         </div>
-        <div id="zbadge" class="badge">inhibit · z ≤ 0</div>
 
-        <h2 class="mt">outputs</h2>
-        <div id="outs" class="outs"></div>
+        <div class="ix ix-cmp">
+          <h2>comparison</h2>
+          <table class="cmp" id="cmp">
+            <tbody></tbody>
+          </table>
+        </div>
 
-        <h2 class="mt">comparison</h2>
-        <table class="cmp" id="cmp">
-          <tbody></tbody>
-        </table>
-
-        <h2 class="mt">term breakdown <span class="hint">(z = Σ w·x)</span></h2>
-        <div id="terms-box" class="terms-card"></div>
-        <div class="margin-box">
-          <span>decision margin |z|</span>
-          <b id="term-margin">+0.00</b>
+        <div class="ix ix-terms">
+          <h2>term breakdown <span class="hint">(z = Σ w·x)</span></h2>
+          <div id="terms-box" class="terms-card"></div>
+          <div class="margin-box">
+            <span>decision margin |z|</span>
+            <b id="term-margin">+0.00</b>
+          </div>
         </div>
       </section>
     </main>
@@ -292,7 +299,7 @@
 
   <footer>neural circuits · live prototype · <span id="foot-info">—</span></footer>
 
-  <script src="/static/app.js?v=8"></script>
+  <script src="/static/app.js?v=9"></script>
 </body>
 
 </html>

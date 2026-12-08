@@ -1269,3 +1269,66 @@ footer {
   max-height: 80vh;
   overflow: auto
 }
+
+/* ── layout: function | circuit on top, inspection strip below ───────── */
+#view-atlas .grid {
+  grid-template-columns: 270px 1fr
+}
+
+.card.inspect {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(260px, 1.4fr) minmax(200px, 1fr) minmax(210px, .9fr) minmax(220px, 1fr);
+  gap: 22px;
+  align-items: start
+}
+
+.inspect .ix+.ix {
+  border-left: 1px solid rgba(255, 255, 255, .12);
+  padding-left: 22px
+}
+
+.inspect .inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px
+}
+
+.inspect .inp {
+  padding: 6px 8px
+}
+
+.inspect .outs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px
+}
+
+.inspect .out {
+  padding: 5px 8px
+}
+
+.inspect .out i {
+  font-size: 14px;
+  width: 26px
+}
+
+.inspect .terms-card {
+  max-height: 190px;
+  overflow: auto
+}
+
+@media(max-width:1000px) {
+  #view-atlas .grid {
+    grid-template-columns: 1fr
+  }
+
+  .card.inspect {
+    grid-template-columns: 1fr 1fr
+  }
+
+  .inspect .ix+.ix {
+    border-left: none;
+    padding-left: 0
+  }
+}
