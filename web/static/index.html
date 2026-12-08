@@ -9,7 +9,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/static/app.css?v=7">
+  <link rel="stylesheet" href="/static/app.css?v=8">
 </head>
 
 <body>
@@ -45,11 +45,18 @@
       <details class="about">
         <summary>how it works</summary>
         <div class="about-body">
-          <p><b>1.</b> the learner sees a random share of the truth table (and may ask about inputs it picks)</p>
-          <p><b>2.</b> deep peeling: each output is fitted by one exact neuron over a pool of signals; when none fits, algebraic rules propose hidden signals (carries, selects, decision lists) and the pool grows a layer</p>
-          <p><b>3.</b> the learned circuit is checked on every 2ⁿ row — a proof for these sizes</p>
-          <p><b>4.</b> perceptron & MLP trained on the same rows for comparison</p>
-          <p class="mono">y = neuron(inputs, h₁, h₂, …) · hᵢ = neuron(earlier signals)</p>
+          <h3>pick a function</h3>
+          <p>type it in the top bar as an expression over <b>words</b>: any single letter you use (a, b, c, s …) becomes an input word</p>
+          <p><b>bits per word</b> sets how wide each word is; a0 is the lowest bit of a. the result's bits are the outputs f0 (lowest), f1, …</p>
+          <p class="mono">a + b  ·  a * b  ·  a &lt; b  ·  s ? b : a<br>maj(a, b, c)  ·  popcount(a) &gt;= 2  ·  max(a, b)</p>
+          <p class="dim">operators: + − * / % &amp; | ^ ~ &lt;&lt; &gt;&gt; &lt; &lt;= == != ?: — note <b>^ is xor</b>; for a square write a*a. up to 10 input bits in total (1,024 rows), since every row is checked.</p>
+          <p>or click any output bit in the truth table to flip it and learn your own table</p>
+          <h3>how it learns</h3>
+          <p><b>1.</b> the learner sees a random share of the rows (the slider), and may ask about inputs it picks (membership queries)</p>
+          <p><b>2.</b> deep peeling: each output is fitted by one exact neuron over a pool of signals. on the canvas the dashed <b>?</b> neuron is that search — candidate wires flicker until one exact combination locks in</p>
+          <p><b>3.</b> when nothing fits, algebraic rules add hidden signals (carries, selects, decision lists) and the pool grows a layer</p>
+          <p><b>4.</b> the finished circuit is checked on every row — a proof at these sizes. perceptron &amp; mlp are trained on the same rows for comparison</p>
+          <p class="mono">y = neuron(inputs, h₁, h₂, …)<br>hᵢ = neuron(earlier signals)</p>
           <p class="dim">no llm anywhere in this loop.</p>
         </div>
       </details>
@@ -285,7 +292,7 @@
 
   <footer>neural circuits · live prototype · <span id="foot-info">—</span></footer>
 
-  <script src="/static/app.js?v=7"></script>
+  <script src="/static/app.js?v=8"></script>
 </body>
 
 </html>

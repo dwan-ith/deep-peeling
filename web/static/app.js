@@ -78,7 +78,8 @@ function defineFromExpr() {
     inp.classList.remove('bad'); box.classList.remove('err');
     $('fb-head').textContent = `f(${fn.vars.join(', ')}) =`;
     $('fb-shape').textContent = `${fn.nIn} in → ${fn.nOut} out`;
-    msg.textContent = `${2 ** fn.nIn} rows · the learner sees ${$('s-examples').value}% of them`;
+    msg.textContent = `${2 ** fn.nIn} rows · the learner sees ${$('s-examples').value}% of them` +
+      (/\^\s*\d/.test(inp.value) ? '  ·  note: ^ is xor here — for a square write a*a' : '');
     $('def-info').innerHTML = `<b>${esc(fn.name)}</b>${esc(fn.desc)}`;
     return true;
   } catch (e) {

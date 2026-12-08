@@ -1234,3 +1234,38 @@ footer {
   background: rgba(255, 255, 255, .28);
   font-weight: 700
 }
+
+/* the header (and its "how it works" popup) sits above the page */
+.top {
+  z-index: 30
+}
+
+.top .about-body p {
+  color: #2e3f9e;
+  font-size: 12.5px;
+  margin-top: 6px
+}
+
+.top .about-body p.dim {
+  color: #7d86c9
+}
+
+.top .about-body h3 {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: #7d86c9;
+  font-weight: 600;
+  margin: 12px 0 2px
+}
+
+.top .about-body h3:first-child {
+  margin-top: 0
+}
+
+.about-body {
+  width: 360px;
+  max-width: calc(100vw - 40px);
+  max-height: 80vh;
+  overflow: auto
+}
