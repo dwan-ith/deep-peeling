@@ -298,6 +298,13 @@ class DeepPeeler:
         self.dlist_min_cover = dlist_min_cover
         self.support_rule, self.support_bases = support_rule, support_bases
         self.product_support, self.time_limit = product_support, time_limit
+        # optional observer (the live studio): on_step(kind, info) with kind in
+        # "round" | "try" | "solved"; it only reads state and never changes the result
+        self.on_step: Optional[Callable] = None
+
+    def _notify(self, kind: str, **info):
+        if self.on_step is not None:
+            self.on_step(kind, info)
 
     # -- z3 view of the pool ------------------------------------------------- #
     def _z3_of(self, i: int):
@@ -892,6 +899,7 @@ class DeepPeeler:
             self._add(Signal("input", (i,), f"x{i}", 0), self._X[:, i].copy())
         self._one = self._add(Signal("const", (1,), "1", 0), np.ones(len(self._X), dtype=np.uint8))
         outputs: List[Optional[int]] = [None] * m
+        self._live_outputs = outputs  # read by on_step observers
         wide_outputs: set = set()
         log: List[Dict] = []
         products_added = False
@@ -924,6 +932,7 @@ class DeepPeeler:
         last_try: Dict[Tuple[str, int], Tuple[int, int, bool]] = {}
 
         for rnd in range(self.max_rounds):
+            self._notify("round", round=rnd)
             if self.time_limit is not None and time.time() - t0 > self.time_limit:
                 timed_out = True
                 log.append({"round": rnd, "how": f"time limit ({self.time_limit:.0f} s): stopped"})
@@ -961,6 +970,7 @@ class DeepPeeler:
                 if hit is not None:
                     outputs[j] = hit
                     log.append({"round": rnd, "output": j, "how": "pool signal"})
+                    self._notify("solved", out=j)
                     progress = True
                     continue
                 comp = self._index.get((1 - y).astype(np.uint8).tobytes())
@@ -968,6 +978,7 @@ class DeepPeeler:
                     sig = Signal("parity", ((comp,), 1), f"y{j}", self._depth([comp]))
                     outputs[j] = self._append(sig, y.copy(), y.tobytes())
                     log.append({"round": rnd, "output": j, "how": "complement of pool signal"})
+                    self._notify("solved", out=j)
                     progress = True
                     continue
                 state = (len(self.pool), len(self._X), allow_wide)
@@ -979,6 +990,7 @@ class DeepPeeler:
                 # subset can pick a different but equivalent parity set, and
                 # the count rule then proposes less useful carries)
                 rel = self._relevant(j)
+                self._notify("try", out=j, cands=list(rel))
                 if len(y) >= len(self.pool) + 1 + self.slack:
                     aff = self._fit_affine(y)
                 else:
@@ -989,6 +1001,7 @@ class DeepPeeler:
                     outputs[j] = self._append(sig, y.copy(), y.tobytes())
                     self._propose_counts(S, b)
                     log.append({"round": rnd, "output": j, "how": f"parity of {len(S)} pool signals"})
+                    self._notify("solved", out=j)
                     progress = True
                     continue
                 sh = None
@@ -1006,6 +1019,7 @@ class DeepPeeler:
                         log.append({"round": rnd, "output": j,
                                     "how": "WIDE threshold-modular circuit over pool (last resort)" if wide
                                     else "threshold-modular circuit over pool"})
+                        self._notify("solved", out=j)
                         progress = True
             if self._run_queries(outputs, log, rnd):
                 progress = True
@@ -1069,6 +1083,7 @@ class DeepPeeler:
                             break
                         if outputs[j] is not None:
                             continue
+                        self._notify("try", out=j, cands=list(self._relevant(j)))
                         dl = self._fit_dlist(j, outputs, log, rnd)
                         if dl is None:
                             continue
@@ -1078,6 +1093,7 @@ class DeepPeeler:
                         outputs[j] = self._append(sig, y.copy(), y.tobytes())
                         added += 1
                         log.append({"round": rnd, "output": j, "how": f"decision list of {len(rules)} rules"})
+                        self._notify("solved", out=j)
                         if self._oracle is not None:  # exercise every rule on inputs we choose
                             import z3
 
@@ -1098,6 +1114,7 @@ class DeepPeeler:
                     log.append({"round": rnd, "how": "no small explanation left: allowing wide single-neuron fits"})
                     continue
                 break
+        self._notify("round", round=-1)  # final state
         model = DeepModel(n, list(self.pool), outputs, log, time.time() - t0)
         model.queries = self._queries + self._support_queries
         model.support_queries = self._support_queries

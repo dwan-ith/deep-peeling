@@ -9,7 +9,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/static/app.css?v=5">
+  <link rel="stylesheet" href="/static/app.css?v=7">
 </head>
 
 <body>
@@ -69,7 +69,20 @@
        VIEW 1: CIRCUIT ATLAS & LIVE TRAINER
        ═══════════════════════════════════════════════════════════════════ -->
   <div id="view-atlas">
-    <nav id="chips" class="chips" aria-label="functions"></nav>
+    <nav class="builder" aria-label="function">
+      <div class="fx">
+        <span class="fx-head" id="fb-head">f(a, b) =</span>
+        <input id="fb-expr" value="a + b" spellcheck="false" autocomplete="off" aria-label="function of the input words">
+        <span class="fx-sep"></span>
+        <label class="fx-w" title="bits in each input word">bits per word
+          <button type="button" id="fb-wm" aria-label="fewer bits">−</button><b id="fb-w">3</b><button type="button" id="fb-wp" aria-label="more bits">+</button>
+        </label>
+        <span id="fb-shape" class="fx-shape">6 in → 4 out</span>
+      </div>
+      <div class="fx-hint"><span id="fb-msg">write any expression over single-letter words — + − * &amp; | ^ ~ &lt;&lt; &gt;&gt; &lt; == ?: · maj() popcount() max() min()</span>
+        <span class="fx-try">e.g. <i>a + b</i> · <i>a * b</i> · <i>a &lt; b</i> · <i>s ? b : a</i> · <i>maj(a, b, c)</i> · <i>popcount(a) &gt;= 2</i> · <i>max(a, b)</i> · <i>a ^ b ^ c</i></span>
+      </div>
+    </nav>
 
     <main class="grid">
       <!-- define & train -->
@@ -77,27 +90,6 @@
         <h2>function</h2>
         <div id="def-info" class="def-info">loading…</div>
 
-        <div id="custom-form" class="custom-form hidden">
-          <label>inputs <select id="cf-n">
-              <option>1</option>
-              <option selected>2</option>
-              <option>3</option>
-              <option>4</option>
-              <option>5</option>
-              <option>6</option>
-              <option>7</option>
-              <option>8</option>
-            </select></label>
-          <label>output bitstring <input id="cf-bits" value="0110" placeholder="0110" spellcheck="false"></label>
-          <label>optional 2nd output <input id="cf-bits2" placeholder="leave empty" spellcheck="false"></label>
-          <div class="preset-row">
-            <button type="button" id="pf-random">random</button>
-            <button type="button" id="pf-parity">parity</button>
-            <button type="button" id="pf-zeros">zeros</button>
-            <span id="cf-need" class="hint">needs 4 chars</span>
-          </div>
-          <p class="hint">row order = 000, 001, 010, 011, … (last input fastest)</p>
-        </div>
 
         <h2 class="mt">learning</h2>
         <label class="slider">training examples <b id="v-examples">50%</b>
@@ -109,7 +101,7 @@
         <button id="btn-train" class="train" type="button">learn from scratch</button>
         <div id="status" class="status">not learned yet</div>
 
-        <h2 class="mt">truth table <span class="hint">(bright rows = shown to the learner)</span></h2>
+        <h2 class="mt">truth table <span class="hint">(bright rows = shown to the learner · click an output bit to flip it)</span></h2>
         <div id="tt" class="tt"></div>
       </section>
 
@@ -124,7 +116,7 @@
         </div>
 
         <div class="chart-block">
-          <div class="chart-head"><span>peeling rounds</span><span id="curve-note" class="dim">outputs solved · examples
+          <div class="chart-head"><span>peeling steps</span><span id="curve-note" class="dim">outputs solved · examples
               seen</span></div>
           <canvas id="curve" height="130"></canvas>
         </div>
@@ -293,7 +285,7 @@
 
   <footer>neural circuits · live prototype · <span id="foot-info">—</span></footer>
 
-  <script src="/static/app.js?v=5"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 
 </html>

@@ -1,97 +1,113 @@
 /* neural circuits — live: define -> train from random weights -> inspect discovery */
-let problems = [], selKey = 'xor2', customOpen = false;
 let cur = null, outIdx = 0, sig = {};
-let autoDegree = true;
+let fn = null;          // the function being learned: {names, onames, bits[], name, desc}
+let wordBits = 3;
 
 const $ = id => document.getElementById(id);
 const activeObj = () => (cur.n_outputs > 1 && cur.outputs) ? cur.outputs[outIdx] : cur.outputs[0];
+const MAX_INPUTS = 10;  // the server's limit (2^10 truth-table rows)
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
   bindControls();
   initModeNav();
   initSatSolver();
-  await loadProblems();
-  renderChips();
-  selectBuiltin('xor2', true);   // auto-train XOR so the page demonstrates the loop
+  if (defineFromExpr()) train();   // learn a + b so the page demonstrates the loop
 });
 
+/* ── function builder: an expression over input words → truth table ─── */
+const FX_FUNCS = {
+  maj: (...v) => +(v.filter(Boolean).length * 2 > v.length),
+  popcount: v => { let c = 0; v = Math.max(0, Math.floor(v)); while (v) { c += v & 1; v >>= 1; } return c; },
+  max: Math.max, min: Math.min, abs: Math.abs,
+};
 
-async function loadProblems() {
-  try {
-    const r = await fetch('/api/problems');
-    problems = r.ok ? await r.json() : [];
-  } catch { problems = []; }
+function parseExpr(expr) {
+  const src = expr.trim();
+  if (!src) throw new Error('write an expression, e.g. a + b');
+  if (!/^[a-z0-9\s+\-*/%&|^~!<>=?:(),]*$/i.test(src)) throw new Error('only words a–z, numbers and + − * / % & | ^ ~ ! < > = ?: ( ) are allowed');
+  const words = src.match(/[a-z_][a-z0-9_]*/gi) || [];
+  const vars = [...new Set(words.filter(w => !(w in FX_FUNCS)))];
+  const bad = vars.find(v => !/^[a-z]$/.test(v));
+  if (bad) throw new Error(`unknown name "${bad}" — inputs are single letters; functions: ${Object.keys(FX_FUNCS).join(', ')}`);
+  if (!vars.length) throw new Error('use at least one input word (a single letter)');
+  vars.sort();
+  let f;
+  try { f = new Function(...vars, ...Object.keys(FX_FUNCS), `"use strict"; return (${src});`); }
+  catch { throw new Error('the expression does not parse'); }
+  return { vars, f };
 }
 
-/* ── chips ──────────────────────────────────────────────────────────── */
-function renderChips() {
-  const nav = $('chips');
-  nav.innerHTML = '';
-  problems.forEach(p => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (!customOpen && selKey === p.key ? ' on' : '');
-    b.innerHTML = `${p.name}<small>${p.n_inputs}→${p.n_outputs}</small>`;
-    if (p.available === false) {
-      b.title = p.unavailable_reason || 'Requires CLI / Compositional mode';
-      b.style.opacity = '.55';
-      b.onclick = () => selectBuiltin(p.key, false);
-    } else {
-      b.onclick = () => selectBuiltin(p.key, true);
-    }
-    nav.appendChild(b);
-  });
-  const c = document.createElement('button');
-  c.className = 'chip' + (customOpen ? ' on' : '');
-  c.textContent = '+ your own truth table';
-  c.onclick = () => {
-    customOpen = true; selKey = 'custom';
-    if (!$('cf-bits').value) $('cf-bits').value = '0110';
-    renderChips(); showCustom(); resetDegree();
-    updateNeed();
-    $('def-info').innerHTML = '<b>custom function</b>write a bitstring for the outputs.';
-    train();
-  };
-  nav.appendChild(c);
-}
-
-function selectBuiltin(key, autoTrain) {
-  customOpen = false; selKey = key;
-  const p = problems.find(x => x.key === key);
-  renderChips();
-  if (p) {
-    if (p.available === false) {
-      $('def-info').innerHTML = `<b>${p.name} (16→9)</b>${p.description}<br><span style="color:#ffd0d0">⚠ Requires 2¹⁶ = 65,536 truth table rows. Designed for the CLI / CEGIS solver: run <code>python -m neural_circuits.cli cegis -p ${p.key}</code> in terminal.</span>`;
-      $('status').className = 'status';
-      $('status').innerHTML = `<b>CLI / CEGIS only</b>: ${p.unavailable_reason || 'Requires 65,536 rows.'}`;
-      $('custom-form').classList.add('hidden');
-      return;
-    }
-    $('def-info').innerHTML = `<b>${p.name}</b>${p.description}`;
-    $('custom-form').classList.add('hidden');
-    resetDegree();
+/* inputs: each word is W bits, a0 = least significant; rows in the server's order
+   (first input = most significant bit of the row index) */
+function tableFromExpr(expr, W) {
+  const { vars, f } = parseExpr(expr);
+  const nIn = vars.length * W;
+  if (nIn > MAX_INPUTS) throw new Error(`${vars.length} words × ${W} bits = ${nIn} inputs; the studio proves up to ${MAX_INPUTS} (2^${MAX_INPUTS} rows) — use fewer bits`);
+  const names = W === 1 ? vars.slice() : vars.flatMap(v => [...Array(W).keys()].map(k => v + k));
+  const rows = 1 << nIn, vals = new Array(rows), fv = Object.values(FX_FUNCS);
+  for (let r = 0; r < rows; r++) {
+    const words = vars.map((_, w) => {
+      let x = 0;
+      for (let k = 0; k < W; k++) x |= ((r >> (nIn - 1 - (w * W + k))) & 1) << k;
+      return x;
+    });
+    let v = f(...words, ...fv);
+    v = typeof v === 'boolean' ? +v : Math.floor(Number(v));
+    if (!Number.isFinite(v)) v = 0;
+    vals[r] = v;
   }
-  if (autoTrain) train();
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const bitsOf = v => v <= 0 ? 1 : Math.floor(Math.log2(v)) + 1;
+  // negative results: two's complement, one bit wider than the magnitude
+  const nOut = Math.min(12, lo < 0 ? Math.max(bitsOf(hi), bitsOf(-lo - 1)) + 1 : bitsOf(hi));
+  const onames = nOut === 1 ? ['f'] : [...Array(nOut).keys()].map(k => 'f' + k);
+  const bits = onames.map((_, k) => vals.map(v => ((v >> k) & 1) ? '1' : '0').join(''));
+  if (bits.every(b => !b.includes('1')) || bits.every(b => !b.includes('0')))
+    throw new Error('this expression is constant on every input — nothing to learn');
+  return {
+    names, onames, bits, nIn, nOut, vars,
+    name: `f(${vars.join(', ')}) = ${expr.trim()}`,
+    desc: `${W}-bit word${vars.length > 1 ? 's' : ''} ${vars.join(', ')} · ${nIn} inputs · ${nOut} output bit${nOut > 1 ? 's' : ''} (f0 = least significant)`,
+  };
 }
 
-function showCustom() { $('custom-form').classList.remove('hidden'); }
-function resetDegree() { autoDegree = true; }  // (the deep peeling learner has no degree setting)
+function defineFromExpr() {
+  const box = document.querySelector('.fx-hint'), msg = $('fb-msg'), inp = $('fb-expr');
+  try {
+    fn = tableFromExpr(inp.value, wordBits);
+    inp.classList.remove('bad'); box.classList.remove('err');
+    $('fb-head').textContent = `f(${fn.vars.join(', ')}) =`;
+    $('fb-shape').textContent = `${fn.nIn} in → ${fn.nOut} out`;
+    msg.textContent = `${2 ** fn.nIn} rows · the learner sees ${$('s-examples').value}% of them`;
+    $('def-info').innerHTML = `<b>${esc(fn.name)}</b>${esc(fn.desc)}`;
+    return true;
+  } catch (e) {
+    inp.classList.add('bad'); box.classList.add('err');
+    msg.textContent = e.message;
+    return false;
+  }
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 /* ── controls ───────────────────────────────────────────────────────── */
 function bindControls() {
-  $('s-examples').addEventListener('input', e => { $('v-examples').textContent = e.target.value + '%'; });
-  $('cf-n').addEventListener('change', () => {
-    updateNeed();
-    fillBits('parity');
-    if (autoDegree) resetDegree();
-    if (customOpen) train();
+  $('s-examples').addEventListener('input', e => {
+    $('v-examples').textContent = e.target.value + '%';
+    if (fn && !fn.edited) defineFromExpr();
   });
-  $('pf-random').onclick = () => { fillBits('random'); if (customOpen) train(); };
-  $('pf-parity').onclick = () => { fillBits('parity'); if (customOpen) train(); };
-  $('pf-zeros').onclick = () => { fillBits('zeros'); if (customOpen) train(); };
-  $('cf-bits').addEventListener('keydown', e => { if (e.key === 'Enter') train(); });
-  $('cf-bits2').addEventListener('keydown', e => { if (e.key === 'Enter') train(); });
-  updateNeed();
-  $('btn-train').onclick = () => train();
+  const inp = $('fb-expr');
+  let t = null;
+  inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(defineFromExpr, 150); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { if (defineFromExpr()) train(); } });
+  const setW = w => { wordBits = Math.max(1, Math.min(6, w)); $('fb-w').textContent = wordBits; if (defineFromExpr()) train(); };
+  $('fb-wm').onclick = () => setW(wordBits - 1);
+  $('fb-wp').onclick = () => setW(wordBits + 1);
+  document.querySelectorAll('.fx-try i').forEach(el => el.onclick = () => {
+    inp.value = el.textContent;
+    if (defineFromExpr()) train();
+  });
+  $('btn-train').onclick = () => { if (fn && fn.edited) train(); else if (defineFromExpr()) train(); };
   $('btn-rand').onclick = () => setEach(() => Math.random() > .5 ? 1 : 0);
   $('btn-zero').onclick = () => setEach(() => 0);
   $('btn-flip').onclick = () => setEach(n => sig[n] ? 0 : 1);
@@ -101,25 +117,6 @@ function bindControls() {
   });
   window.addEventListener('keydown', e => { if (e.key === 'Escape') document.activeElement?.blur?.(); });
 }
-
-function updateNeed() {
-  const need = 2 ** +$('cf-n').value;
-  $('cf-need').textContent = `needs ${need} chars`;
-}
-
-function fillBits(kind) {
-  const need = 2 ** +$('cf-n').value;
-  let s = '';
-  for (let i = 0; i < need; i++) {
-    if (kind === 'zeros') s += '0';
-    else if (kind === 'parity') s += (popcount(i) % 2 ? '1' : '0');
-    else s += (Math.random() > .5 ? '1' : '0');
-  }
-  $('cf-bits').value = s;
-  updateNeed();
-}
-
-function popcount(i) { let c = 0; while (i) { c += i & 1; i >>= 1; } return c; }
 
 let es = null; // live training stream
 
@@ -132,40 +129,20 @@ function streamURL() {
     if (!/^-?\d+$/.test(s)) throw new Error('seed must be an integer');
     q.set('seed', s);
   }
-  if (customOpen) {
-    let bits = $('cf-bits').value.trim();
-    if (!bits) {
-      fillBits('parity');
-      bits = $('cf-bits').value.trim();
-    }
-    const need = 2 ** +$('cf-n').value;
-    if (!/^[01]+$/.test(bits)) throw new Error('output bitstring must be 0/1 only');
-    if (bits.length !== need) throw new Error(`output bitstring must be ${need} characters of 0/1 (got ${bits.length})`);
-
-    const bits2 = $('cf-bits2').value.trim();
-    if (bits2) {
-      if (!/^[01]+$/.test(bits2)) throw new Error('2nd output bitstring must be 0/1 only');
-      if (bits2.length !== need) throw new Error(`2nd output bitstring must be ${need} characters (got ${bits2.length})`);
-    }
-
-    q.set('n', $('cf-n').value);
-    q.append('bits', bits);
-    if (bits2) q.append('bits', bits2);
-  } else q.set('problem', selKey);
+  if (!fn) throw new Error('define a function first');
+  q.set('n', fn.nIn);
+  fn.bits.forEach(b => q.append('bits', b));
+  q.set('names', fn.names.join(','));
+  q.set('onames', fn.onames.join(','));
+  q.set('name', fn.name);
+  q.set('desc', fn.desc);
   return '/api/train_stream?' + q.toString();
 }
 
 function train() {
   if (es) { es.close(); es = null; }
+  stopPlayer();
   const btn = $('btn-train'), st = $('status');
-  if (!customOpen && selKey) {
-    const p = problems.find(x => x.key === selKey);
-    if (p && p.available === false) {
-      st.className = 'status';
-      st.innerHTML = `<b>CLI / CEGIS problem</b>: ${p.unavailable_reason || 'Requires 65,536 rows. Run via CLI.'}`;
-      return;
-    }
-  }
   let url;
   try { url = streamURL(); }
   catch (e) { st.className = 'status err'; st.textContent = e.message; return; }
@@ -178,10 +155,102 @@ function train() {
   es.onmessage = onStream;
   es.onerror = () => {
     st.className = 'status err';
-    st.textContent = 'stream error — check bitstring or server';
+    st.textContent = 'stream error — check the server';
     if (es) { es.close(); es = null; }
     btn.disabled = false;
   };
+}
+
+/* ── live peeling: frames are replayed at a readable pace ─────────────── */
+let frames = [], player = null, pendingDone = null, flick = null;
+
+function stopPlayer() {
+  frames = []; pendingDone = null;
+  if (player) { clearTimeout(player); player = null; }
+  if (flick) { clearTimeout(flick); flick = null; }
+}
+
+function frameDelay() {
+  // a short run plays slowly enough to follow; a long one speeds up
+  return Math.max(170, Math.min(650, 7000 / Math.max(frames.length + 4, 1)));
+}
+
+function pump() {
+  player = null;
+  if (frames.length) {
+    const f = frames.shift();
+    showFrame(f);
+    player = setTimeout(pump, f.phase === 'try' ? frameDelay() * 1.6 : frameDelay());
+  } else if (pendingDone) {
+    const d = pendingDone; pendingDone = null;
+    finish(d);
+  }
+}
+
+function showFrame(f) {
+  if (!cur) return;
+  const prevSolved = cur._live ? cur._live.solvedSet : new Set();
+  cur.deep = { nodes: f.nodes, outputs: f.outputs, live: true };
+  cur._byId = null;
+  const solvedSet = new Set(f.outputs.map((o, j) => o === null ? -1 : j).filter(j => j >= 0));
+  cur._live = { phase: f.phase, out: f.out, tries: f.tries, solvedSet, t0: performance.now() };
+  if (f.out !== null && f.out !== undefined && cur.n_outputs > 1 && outIdx !== f.out) {
+    outIdx = f.out; updateOutTabsHighlight();
+  }
+  // live progress curve: one point per frame
+  const h = cur._hist;
+  h.solved.push(Math.round(100 * f.solved / cur.n_outputs));
+  h.examples.push(f.rows);
+  h.round.push(h.round.length);
+  const on = cur.output_names[outIdx];
+  const st = $('status');
+  st.className = 'status training';
+  if (f.phase === 'try') {
+    const k = f.tries.filter(x => 'node' in x).length;
+    st.textContent = `fitting ${on} · searching one neuron over ${f.tries.length} signals` +
+      (k ? ` (${k} hidden)` : '') + ` · ${f.rows} rows${f.queries ? ` (${f.queries} queried)` : ''}`;
+    $('f-net').textContent = `${on} = neuron( ? ) — trying ${f.tries.length} candidate signals`;
+  } else if (f.phase === 'solved') {
+    const nd = nodeById(f.outputs[f.out]);
+    st.textContent = `${cur.output_names[f.out]} locked in · ${f.solved}/${cur.n_outputs} outputs · pool ${f.pool} signals`;
+    if (f.out === outIdx && nd) $('f-net').textContent = `${nd.name} = ${nd.def}`;
+  } else {
+    st.textContent = `peeling · ${f.solved}/${cur.n_outputs} outputs · pool ${f.pool} signals · ${f.rows} rows`;
+  }
+  $('f-sparse').textContent = `${f.solved}/${cur.n_outputs} outputs solved · ${f.nodes.length} signals in the circuit so far`;
+  void prevSolved;
+  evalAll(); drawCurve(); draw();
+  if (f.phase === 'try') startFlicker();
+}
+
+function startFlicker() {
+  if (flick) return;
+  const loop = () => {
+    flick = null;
+    if (!(cur && cur._live && cur._live.phase === 'try')) return;
+    draw();
+    flick = setTimeout(loop, 70);
+  };
+  loop();
+}
+
+function finish(result) {
+  if (flick) { clearTimeout(flick); flick = null; }
+  const btn = $('btn-train'), st = $('status');
+  const keep = outIdx, hist = cur && cur._hist;
+  cur = result;
+  cur._hist = hist;   // the curve keeps the steps watched live
+  outIdx = Math.min(keep, cur.n_outputs - 1);
+  render();
+  const d = cur.deep;
+  const seen = `${d.rows_given}/${d.rows_total} rows` + (d.membership ? ` + ${d.queries} queries` : '');
+  st.className = d.proven ? 'status ok' : 'status err';
+  st.innerHTML = d.proven
+    ? `<b>proven exact</b> · ${cur.verify_mode} ✓ · learned from ${seen} · ${d.hidden} hidden signals · depth ${d.depth} · ${cur.train_ms} ms`
+    : `<b>${d.proven_outputs}/${cur.n_outputs} outputs proven</b> · ${cur.accuracy}% of rows right · learned from ${seen} — try more examples`;
+  $('foot-info').textContent =
+    `${cur.name} · ${cur.examples}% of rows${d.membership ? ' + queries' : ''} · seed ${cur.seed}`;
+  btn.disabled = false;
 }
 
 const GATE_CAP = 12;   // canvas column can show this many product gates legibly
@@ -198,6 +267,7 @@ function onStream(ev) {
 
   if (m.t === 'start') {
     cur = m; outIdx = 0;
+    cur._hist = { round: [], solved: [], examples: [] };
     sig = {}; cur.input_names.forEach(n => sig[n] = 0);
     $('cname').textContent = cur.name;
     $('cdesc').textContent = cur.description;
@@ -212,50 +282,15 @@ function onStream(ev) {
     st.textContent = `seed ${cur.seed} · learning from ${cur.examples}% of the rows` +
       (cur.queries ? ' + membership queries' : '') + '…';
     evalAll(); drawCurve(); draw();
-  } else if (m.t === 'prog') {
-    const o = cur.outputs[m.out];
-    if (o) {
-      o.bias = m.bias;
-      if (m.weights && o.monomials) {
-        o.monomials.forEach((mo, i) => {
-          mo.weight = m.weights[i];
-          mo.active = Math.abs(m.weights[i]) >= 0.05;
-        });
-      }
-      o.history.epoch.push(m.epoch);
-      o.history.loss.push(m.loss);
-      o.history.accuracy.push(m.accuracy);
-      o.history.active.push(m.active);
-    }
-    // Auto-follow active output being trained so all outputs update live
-    if (cur.n_outputs > 1 && outIdx !== m.out) {
-      outIdx = m.out;
-      updateOutTabsHighlight();
-    }
-    const outName = (cur.output_names && cur.output_names[m.out]) ? cur.output_names[m.out] : `out${m.out}`;
-    st.className = 'status training';
-    st.textContent = `seed ${cur.seed} · out ${m.out + 1}/${cur.n_outputs} (${outName}) · epoch ${m.epoch}/${m.epochs} · loss ${m.loss} · acc ${m.accuracy}% · ${m.active} terms live`;
-    $('f-poly').textContent = `live @epoch ${m.epoch} · out ${outName} · loss ${m.loss}`;
-    if (o) $('f-sparse').textContent = `${m.active} / ${o.monomials.length} terms live (|w| ≥ 0.05)${hiddenNote()}`;
-    evalAll(); drawCurve(); draw();
-  } else if (m.t === 'out') {
-    cur.outputs[m.index] = m.output;
-    updateOutTabsHighlight();
-    if (m.index === outIdx) { updateFormula(); evalAll(); drawCurve(); draw(); }
+  } else if (m.t === 'frame') {
+    frames.push(m);
+    if (!player) pump();
   } else if (m.t === 'done') {
-    cur = m.result;
-    render();
-    const d = cur.deep;
-    const seen = `${d.rows_given}/${d.rows_total} rows` + (d.membership ? ` + ${d.queries} queries` : '');
-    st.className = d.proven ? 'status ok' : 'status err';
-    st.innerHTML = d.proven
-      ? `<b>proven exact</b> · ${cur.verify_mode} ✓ · learned from ${seen} · ${d.hidden} hidden signals · depth ${d.depth} · ${cur.train_ms} ms`
-      : `<b>${d.proven_outputs}/${cur.n_outputs} outputs proven</b> · ${cur.accuracy}% of rows right · learned from ${seen} — try more examples`;
-    $('foot-info').textContent =
-      `${cur.name} · ${cur.examples}% of rows${d.membership ? ' + queries' : ''} · seed ${cur.seed}`;
     if (es) { es.close(); es = null; }
-    btn.disabled = false;
+    pendingDone = m.result;
+    if (!player) pump();
   } else if (m.t === 'error') {
+    stopPlayer();
     st.className = 'status err';
     st.textContent = m.message;
     $('cdesc').textContent = 'training note: ' + m.message;
@@ -343,11 +378,12 @@ function buildTT() {
   let h = `<table><thead><tr>${cur.input_names.map(n => `<th>${n}</th>`).join('')}${outs.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody>`;
   const given = new Set((cur.train_rows || []).map(r => r.join('')));
   el.classList.toggle('partial', !!cur.train_rows && cur.train_rows.length < cur.truth_table.length);
+  const flipped = (fn && fn.flipped) || new Set();
   cur.truth_table.forEach((r, i) => {
     const key = cur.input_names.map(n => r.inputs[n] ?? 0).join('');
     h += `<tr id="row-${i}"${given.has(key) ? ' class="given"' : ''}>` + cur.input_names.map(n => `<td>${r.inputs[n] ?? 0}</td>`).join('');
-    if (cur.n_outputs > 1) h += outs.map(n => `<td>${r.outputs[n]}</td>`).join('');
-    else h += `<td>${r.output}</td>`;
+    const vals = cur.n_outputs > 1 ? outs.map(n => r.outputs[n]) : [r.output];
+    h += vals.map((v, j) => `<td class="ob${flipped.has(i + ':' + j) ? ' flipped' : ''}" data-j="${j}">${v}</td>`).join('');
     h += '</tr>';
   });
   el.innerHTML = h + '</tbody></table>';
@@ -356,6 +392,32 @@ function buildTT() {
     cur.input_names.forEach(n => sig[n] = r.inputs[n] || 0);
     evalAll(); draw();
   });
+  el.querySelectorAll('td.ob').forEach(td => td.onclick = e => {
+    e.stopPropagation();
+    flipBit(+td.parentElement.id.split('-')[1], +td.dataset.j, td);
+  });
+}
+
+/* click an output bit: the function becomes your own edited table */
+function flipBit(i, j, td) {
+  if (!fn || !cur || player || es) return;          // not while learning
+  const r = cur.truth_table[i];
+  const key = cur.input_names.map(n => r.inputs[n] ?? 0).join('');
+  const row = parseInt(key, 2);                      // server row order
+  const b = fn.bits[j];
+  const v = b[row] === '1' ? '0' : '1';
+  fn.bits[j] = b.slice(0, row) + v + b.slice(row + 1);
+  fn.flipped = fn.flipped || new Set();
+  const k = i + ':' + j;
+  fn.flipped.has(k) ? fn.flipped.delete(k) : fn.flipped.add(k);
+  if (!fn.edited) { fn.edited = true; fn.name = fn.name.replace(/^f\(/, 'edited f('); }
+  fn.desc = `${fn.flipped.size} bit${fn.flipped.size === 1 ? '' : 's'} flipped by hand · ${fn.nIn} inputs · ${fn.nOut} outputs`;
+  if (cur.n_outputs > 1) r.outputs[cur.output_names[j]] = +v; else r.output = +v;
+  td.textContent = v; td.classList.toggle('flipped', fn.flipped.has(k));
+  $('def-info').innerHTML = `<b>${esc(fn.name)}</b>${esc(fn.desc)}`;
+  $('fb-msg').textContent = 'table edited by hand — press “learn from scratch” (editing the expression starts over)';
+  $('status').className = 'status';
+  $('status').textContent = 'table edited — press learn from scratch';
 }
 
 /* ── live evaluation ────────────────────────────────────────────────── */
@@ -469,7 +531,11 @@ function outBit(j) {
 function deepClosure() {
   const root = cur.deep.outputs[outIdx];
   if (root === null || root === undefined) return [];
-  const need = new Set(), stack = [root];
+  return closureOf([root]);
+}
+
+function closureOf(ids) {
+  const need = new Set(), stack = [...ids];
   while (stack.length) {
     const id = stack.pop();
     if (need.has(id)) continue;
@@ -532,7 +598,8 @@ function drawCurve() {
 
 /* ── peeling rounds: outputs solved (solid) · examples seen (dashed) ─── */
 function drawRounds() {
-  const d = cur.deep, R = d.rounds;
+  const live = !!(cur._hist && cur._hist.solved.length), R = live ? cur._hist : cur.deep.rounds;
+  const d = { rows_given: live ? (R.examples[0] ?? 0) : cur.deep.rows_given };
   const canvas = $('curve'), box = canvas.parentElement;
   const dpr = window.devicePixelRatio || 1;
   const W = box.clientWidth - 36, H = 130;
@@ -566,7 +633,7 @@ function drawRounds() {
   x.fillText(`examples seen ${d.rows_given}→${maxSeen}`, 170, 10);
   x.fillStyle = 'rgba(255,255,255,.55)';
   x.textAlign = 'right';
-  x.fillText(`round ${R.round.length ? R.round[R.round.length - 1] : 0}`, W - 4, H - 4);
+  x.fillText(live ? `step ${R.round.length}` : `round ${R.round.length ? R.round[R.round.length - 1] : 0}`, W - 4, H - 4);
   x.textAlign = 'left';
   x.fillText('start', 4, H - 4);
 }
@@ -795,7 +862,16 @@ function drawDeep() {
   hitBoxes = [];
 
   const o = activeObj();
-  const nodes = cur.deep ? deepClosure() : [];
+  let nodes = cur.deep ? deepClosure() : [];
+  /* while an output is being fitted: a searching neuron over the candidate signals */
+  const L = cur._live, now = performance.now();
+  const searching = !!(cur.deep && L && L.phase === 'try' && L.out === outIdx && !nodes.length);
+  if (searching) {
+    nodes = closureOf(L.tries.filter(t => 'node' in t).map(t => t.node));
+    const dmax = Math.max(0, ...nodes.map(nd => nd.depth));
+    nodes.push({ id: '?', name: o.name, sym: 'SEARCH', label: '?', def: 'searching for one exact neuron over these signals',
+                 ins: L.tries, depth: dmax + 1, ghost: true });
+  }
   const root = nodes.length ? nodes[nodes.length - 1] : null;
   const n = cur.input_names.length, cy = H / 2;
   const xIn = 44, xOut = W - 40, rOut = 17;
@@ -842,7 +918,7 @@ function drawDeep() {
       if (!('input' in src) && !sp) return;   // source not drawn (column cap)
       if ('input' in src) usedIn.add(src.input);
       const ty = p.y - p.h / 2 + (k + 1) * p.h / (nd.ins.length + 1);
-      edges.push({ src, sp, p, ty });
+      edges.push({ src, sp, p, ty, ghost: !!nd.ghost, k });
     });
   });
   /* vertical runs spread across the gap in front of each target */
@@ -857,7 +933,12 @@ function drawDeep() {
   edges.forEach(e => {
     const live = srcBit(e.src) === 1;
     const sx = e.sp ? e.sp.x + e.sp.w : xIn + rIn - 1, sy = e.sp ? e.sp.y : inY[e.src.input];
-    wire(x, [[sx, sy], [e.vx, sy], [e.vx, e.ty], [e.p.x + 1, e.ty]], live);
+    const pts = [[sx, sy], [e.vx, sy], [e.vx, e.ty], [e.p.x + 1, e.ty]];
+    if (e.ghost) {
+      /* candidate wire: its strength flickers while the learner searches */
+      const a = .06 + .62 * Math.pow(Math.abs(Math.sin(now / 260 * (1 + (e.k % 5) * .23) + e.k * 1.91)), 3);
+      x.save(); x.globalAlpha = a; wire(x, pts, true); x.restore();
+    } else wire(x, pts, live);
     if (!e.sp) dot(x, e.vx, sy, 1.8);
   });
 
@@ -906,8 +987,19 @@ function drawDeep() {
   });
 
   /* the output's neuron and the output node */
-  const bit = root ? nodeBit(root.id) : 0;
-  if (root) {
+  const bit = root && !root.ghost ? nodeBit(root.id) : 0;
+  if (root && root.ghost) {
+    const p = pos[root.id], pulse = .5 + .5 * Math.sin(now / 180);
+    x.save(); x.setLineDash([4, 4]); x.lineDashOffset = -now / 40;
+    x.beginPath(); x.roundRect(p.x, p.y - p.h / 2, p.w, p.h, 10);
+    x.strokeStyle = `rgba(255,255,255,${.45 + .4 * pulse})`; x.lineWidth = 1.6; x.stroke(); x.restore();
+    x.font = '700 17px JetBrains Mono'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = 'rgba(255,255,255,.9)';
+    x.fillText('?', p.x + p.w / 2, cy - 7);
+    x.font = '9.5px JetBrains Mono'; x.fillStyle = 'rgba(255,255,255,.7)';
+    x.fillText('search', p.x + p.w / 2, cy + 9);
+    x.save(); x.setLineDash([3, 4]); wire(x, [[p.x + p.w, cy], [xOut - rOut, cy]], false); x.restore();
+  } else if (root) {
     const p = pos[root.id];
     x.beginPath(); x.roundRect(p.x, p.y - p.h / 2, p.w, p.h, 10);
     x.fillStyle = bit ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.30)';
@@ -936,6 +1028,9 @@ function drawDeep() {
   x.fillStyle = 'rgba(255,255,255,.65)';
   const mid = (xFirst + xRoot) / 2;
   if (!cur.deep) x.fillText('peeling…', mid, 18);
+  else if (searching)
+    x.fillText(truncate(x, `${o.name}: trying ${L.tries.length} signals${hidden.length ? ` · ${hidden.length} hidden so far` : ''}`, W - 40), mid, 16);
+  else if (cur.deep.live && !root) x.fillText(`${o.name}: waiting — the pool is growing`, mid, 18);
   else if (!root) x.fillText(`${o.name}: unsolved — give the learner more examples`, mid, 18);
   else if (cur.n_outputs > 1)
     x.fillText(truncate(x, `${o.name} (${outIdx + 1}/${cur.n_outputs}) · ${hidden.length} hidden · depth ${root.depth}`, W - 40), mid, 16);

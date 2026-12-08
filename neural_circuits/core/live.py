@@ -124,9 +124,11 @@ def prepare(payload: Dict[str, Any]) -> Dict[str, Any]:
             n_in, list(custom.get("bitstrings") or ["01"]),
             custom.get("input_names"),
         )
+        if custom.get("output_names") and len(custom["output_names"]) == len(onames):
+            onames = [str(o) for o in custom["output_names"]]
         n_out = len(onames)
         name = custom.get("name") or f"custom {n_in}-input function"
-        description = f"custom truth table · 2^{n_in} = {2 ** n_in} rows · {n_out} output(s)"
+        description = custom.get("description") or             f"custom truth table · 2^{n_in} = {2 ** n_in} rows · {n_out} output(s)"
         degree = degree or n_in
 
     degree = max(1, min(degree, n_in))
@@ -292,13 +294,13 @@ def _finalize(D: Dict[str, Any], outputs_res: List[Dict[str, Any]],
     }
 
 
-def _deep_result(D: Dict[str, Any], cancelled=None) -> Dict[str, Any]:
+def _deep_result(D: Dict[str, Any], cancelled=None, on_frame=None) -> Dict[str, Any]:
     """Deep peeling on a share of the truth table, proved on all rows, plus baselines
     trained on the same rows (scored on all rows)."""
     from neural_circuits.core.live_deep import deep_job
 
     t0 = time.time()
-    res = deep_job(D, D["examples"], D["queries"], cancelled)
+    res = deep_job(D, D["examples"], D["queries"], cancelled, on_frame)
     Xall = torch.tensor(res["Xall"], dtype=torch.float32)
     Yall = torch.tensor(res["Yall"], dtype=torch.float32)
     if D["n_out"] == 1:
@@ -375,9 +377,14 @@ def stream_events(D: Dict[str, Any], cancel: Optional[threading.Event] = None) -
             raise _Cancelled()
         q.put(("prog", j, ep, info))
 
+    def _on_frame(fr):
+        if cancelled.is_set():
+            raise _Cancelled()
+        q.put(("frame", fr))
+
     def run():
         try:
-            res = _deep_result(D, cancelled)
+            res = _deep_result(D, cancelled, _on_frame)
             if cancelled.is_set():
                 raise _Cancelled()
             q.put(("done", res))
@@ -419,6 +426,8 @@ def stream_events(D: Dict[str, Any], cancel: Optional[threading.Event] = None) -
                     "weights": [round(float(w), 4) for w in info["weights"]],
                     "bias": round(info["bias"], 4),
                 }
+            elif kind == "frame":
+                yield {"t": "frame", **msg[1]}
             elif kind == "out":
                 _, j, snap = msg
                 yield {"t": "out", "index": j, "output": snap}

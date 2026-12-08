@@ -68,12 +68,19 @@ async def train_stream(
     seed: Optional[int] = None,
     examples: float = 50.0,
     queries: int = 1,
+    names: Optional[str] = None,
+    onames: Optional[str] = None,
+    name: Optional[str] = None,
+    desc: Optional[str] = None,
 ):
     """Server-sent live training: start/prog/out/done/error events as JSON."""
     if problem:
         payload: dict = {"problem": problem}
     elif n:
-        payload = {"custom": {"n_inputs": n, "bitstrings": list(bits)}}
+        payload = {"custom": {"n_inputs": n, "bitstrings": list(bits),
+                              "input_names": names.split(",") if names else None,
+                              "output_names": onames.split(",") if onames else None,
+                              "name": name, "description": desc}}
     else:
         err_body = "data: " + _json.dumps({"t": "error", "message": "pass ?problem=key or ?n=N&bits=..."}) + "\n\n"
         return Response(content=err_body, media_type="text/event-stream")
