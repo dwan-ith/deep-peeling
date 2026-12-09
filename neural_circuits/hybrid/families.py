@@ -12,7 +12,8 @@ Every checker returns ({output: "proven" | "counterexample" | "unsolved"},
 
 from __future__ import annotations
 
-from typing import Callable, Dict, List, Tuple
+import time
+from typing import Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -20,11 +21,13 @@ from .deep import DeepModel, arithmetic, prove
 
 
 class Z3Checker:
-    def __init__(self, z3ref: Callable, timeout_ms: int = 600_000):
-        self.z3ref, self.timeout_ms = z3ref, timeout_ms
+    def __init__(self, z3ref: Callable, timeout_ms: int = 600_000, budget_s: Optional[float] = None):
+        # budget_s bounds the whole proof (all outputs), counted from the check call
+        self.z3ref, self.timeout_ms, self.budget_s = z3ref, timeout_ms, budget_s
 
     def check(self, model: DeepModel):
-        return prove(model, self.z3ref, self.timeout_ms, counterexamples=True)
+        deadline = None if self.budget_s is None else time.time() + self.budget_s
+        return prove(model, self.z3ref, self.timeout_ms, counterexamples=True, deadline=deadline)
 
 
 class ExhaustiveChecker:

@@ -26,3 +26,4 @@ data/external/
 # result backups and stray images
 results/hybrid/*.bak
 artifact_*.png
+results/hybrid/rows/

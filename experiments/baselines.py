@@ -2,8 +2,10 @@
 Gradient and classical baselines on the deep-peeling benchmark circuits.
 
 Same circuits and the same number of random examples N as deep peeling (seed 0).
-The baselines get **no membership queries** (deep peeling used a few dozen to a
-few thousand, reported alongside).  For each output bit we ask: is the learned
+The plain baselines get **no membership queries** (deep peeling used a few
+dozen to a few thousand, reported alongside).  The "+q" variants train on
+exactly the rows deep peeling saw (its examples plus its queries), so the
+comparison is also run with equal data.  For each output bit we ask: is the learned
 model exactly right?
 
 * n <= 20 inputs: checked on all 2^n inputs (a proof for that model).
@@ -47,7 +49,10 @@ JSONL = os.path.join(OUT, "baselines.jsonl")
 TASKS = [("add", 8, 2000), ("add", 32, 4000), ("add", 128, 8000), ("sub", 8, 4000), ("mul", 6, 4000),
          ("mul", 8, 8000), ("max", 8, 4000), ("comparator", 8, 4000), ("priority", 16, 4000),
          ("shifter", 8, 4000), ("popcount", 16, 4000), ("vote", 5, 4000)]
-METHODS = ["mlp", "mlp_10x", "difflogic", "dtree", "rnn", "espresso"]
+METHODS = ["mlp", "mlp_10x", "difflogic", "dtree", "rnn", "espresso", "mlp+q", "difflogic+q", "dtree+q", "espresso+q"]
+# "+q": trained on exactly the rows deep peeling saw (its N random examples plus
+# the inputs it chose to query), so the comparison is not data-unequal
+ROWS = os.path.join(OUT, "rows")
 # ESPRESSO (Berkeley two-level logic minimiser), built from source into data/external
 ESPRESSO = os.environ.get("ESPRESSO") or os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "external", "espresso-src",
@@ -271,17 +276,34 @@ def train_rnn(X, Y, deadline, seed, m):
 
 
 # ----------------------------------------------------------------------- runs
+def deep_rows(fam, m, N, X, f):
+    """The rows deep peeling (v4, seed 0, membership queries) trained on: the
+    same N random examples plus the inputs it queried.  Cached on disk."""
+    path = os.path.join(ROWS, f"family_{fam}{m}_N{N}_s0.npz")
+    if os.path.exists(path):
+        return np.load(path)["X"]
+    from neural_circuits.hybrid.deep import DeepPeeler
+    M = DeepPeeler(seed=0, time_limit=LIMIT_S).fit(X, f(X), oracle=f)
+    os.makedirs(ROWS, exist_ok=True)
+    np.savez_compressed(path, X=np.asarray(M.X, dtype=np.uint8))
+    return np.asarray(M.X, dtype=np.uint8)
+
+
 def run(fam, m, N, method):
     from neural_circuits.hybrid.families import get_family
     n, k, f, _ = get_family(fam, m)
     if method == "rnn" and fam not in ("add", "sub"):
         return None
-    if method == "espresso" and not os.path.exists(ESPRESSO):
+    if method.startswith("espresso") and not os.path.exists(ESPRESSO):
         print(f"[baselines] espresso: binary not found at {ESPRESSO}; skipped", flush=True)
         return None
+    label = method
     rng = np.random.default_rng(0)
     NN = N * 10 if method == "mlp_10x" else N
     X = rng.integers(0, 2, (NN, n), dtype=np.uint8)
+    if method.endswith("+q"):
+        X = deep_rows(fam, m, N, X, f)
+        method, NN = method[:-2], len(X)
     Y = f(X)
     t0 = time.time()
     deadline = t0 + LIMIT_S
@@ -307,8 +329,8 @@ def run(fam, m, N, method):
         train_s = time.time() - t0
         ok, how = exact_outputs(pred, f, n, k, np.random.default_rng(1))
     except Exception as e:  # report failures (e.g. out of GPU memory) instead of dying
-        return {"family": fam, "m": m, "N": NN, "method": method, "error": repr(e)[:300]}
-    return {"family": fam, "m": m, "n_inputs": n, "n_outputs": k, "N": NN, "method": method,
+        return {"family": fam, "m": m, "N": NN, "method": label, "error": repr(e)[:300]}
+    return {"family": fam, "m": m, "n_inputs": n, "n_outputs": k, "N": NN, "method": label,
             "exact_outputs": int(ok.sum()), "checked_on": how, "train_seconds": round(train_s, 1),
             "hit_time_limit": train_s >= LIMIT_S - 1, **info, **extra}
 
@@ -325,12 +347,14 @@ def report():
                 deep[(r["family"], r["m"])] = r
     L = ["# Baselines vs deep peeling (seed 0)", "",
          "Outputs exactly right / outputs. Same N random examples for every method (mlp_10x: 10x N). "
-         "Baselines get no membership queries; deep peeling's queries are shown. "
+         "Plain baselines get no membership queries; deep peeling's queries are shown. "
+         "'+q' columns: the baseline trained on exactly the rows deep peeling saw (its examples plus its queries). "
          "n <= 20: checked on all inputs (proof); n > 20: on 200,000 random inputs (baselines) "
          "or proved with Z3 (deep peeling). "
          f"{LIMIT_S // 60}-minute training limit per baseline run.", "",
          "| circuit | inputs | N | **deep peeling** (queries) | mlp | mlp 10x data | difflogic | decision tree | "
-         "espresso (logic synthesis) | bit-serial RNN (given the structure) |", "|---|---:|---:|---|---|---|---|---|---|---|"]
+         "espresso (logic synthesis) | bit-serial RNN (given the structure) | mlp +q | difflogic +q | "
+         "decision tree +q | espresso +q |", "|---|---:|---:|---|---|---|---|---|---|---|---|---|---|---|"]
     for fam, m, N in TASKS:
         d = deep.get((fam, m))
         ds = f"**{d['proven']}/{d['n_outputs']}** ({d.get('membership_queries', 0)})" if d else "—"
@@ -350,7 +374,8 @@ def report():
             return s
         n = d["n_inputs"] if d else ""
         L.append(f"| {fam} {m} | {n} | {N} | {ds} | {c('mlp')} | {c('mlp_10x')} | {c('difflogic')} | "
-                 f"{c('dtree')} | {c('espresso')} | {c('rnn') if fam in ('add', 'sub') else 'n/a'} |")
+                 f"{c('dtree')} | {c('espresso')} | {c('rnn') if fam in ('add', 'sub') else 'n/a'} | "
+                 f"{c('mlp+q')} | {c('difflogic+q')} | {c('dtree+q')} | {c('espresso+q')} |")
     with open(os.path.join(OUT, "BASELINES.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L))

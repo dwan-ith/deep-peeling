@@ -1118,7 +1118,9 @@ class DeepPeeler:
         model = DeepModel(n, list(self.pool), outputs, log, time.time() - t0)
         model.queries = self._queries + self._support_queries
         model.support_queries = self._support_queries
-        model.timed_out = timed_out
+        # a long stage that stops at the deadline ends the loop without the
+        # round-start check firing, so the deadline itself is checked here too
+        model.timed_out = timed_out or self._over()
         model.rows = len(self._X)
         model.wide = sorted(wide_outputs)
         model.X, model.Y = self._X, self._Y
@@ -1180,11 +1182,14 @@ def arithmetic(name: str, m: int) -> Tuple[int, int, Callable, Callable]:
     return n, k, f, z3ref
 
 
-def prove(model: DeepModel, z3ref: Callable, timeout_ms: int = 600_000, counterexamples: bool = False):
+def prove(model: DeepModel, z3ref: Callable, timeout_ms: int = 600_000, counterexamples: bool = False,
+          deadline: Optional[float] = None):
     """Z3: is every learned output equal to the reference on all 2^n inputs?
 
     Returns {output: "proven" | "counterexample" | "timeout" | "unsolved"},
     and with ``counterexamples=True`` also a list of distinguishing inputs.
+    ``deadline`` (a time.time() value) bounds the whole proof: each solver
+    call gets at most the time left, and outputs reached after it are "timeout".
     """
     import z3
 
@@ -1195,8 +1200,12 @@ def prove(model: DeepModel, z3ref: Callable, timeout_ms: int = 600_000, countere
         if a is None:
             out[j] = "unsolved"
             continue
+        left_ms = timeout_ms if deadline is None else int((deadline - time.time()) * 1000)
+        if left_ms <= 0:
+            out[j] = "timeout"
+            continue
         s = z3.Solver()
-        s.set("timeout", timeout_ms)
+        s.set("timeout", min(timeout_ms, left_ms))
         s.add(a != b)
         r = s.check()
         out[j] = "proven" if r == z3.unsat else ("counterexample" if r == z3.sat else "timeout")
