@@ -55,6 +55,33 @@ def test_z3_export_proves():
     assert all(v == "proven" for v in st.values())
 
 
+def _gated_or(W):
+    """c880-like: s0.(a+b) | s1.(a&b) | s2.d | s3.~a, each term gated by its own select."""
+    def f(X):
+        A, B, D = _val(X[:, :W]), _val(X[:, W:2 * W]), _val(X[:, 2 * W:3 * W])
+        s = X[:, 3 * W:3 * W + 4].astype(np.int64)
+        full = (1 << (W + 1)) - 1
+        r = ((A + B) * s[:, 0]) | ((A & B) * s[:, 1]) | (D * s[:, 2]) | ((~A & full) * s[:, 3])
+        return ((r[:, None] >> np.arange(W + 1)) & 1).astype(np.uint8)
+    return 3 * W + 4, f
+
+
+def test_gated_or_needs_gate_splits():
+    n, f = _gated_or(4)
+    X = np.random.default_rng(0).integers(0, 2, (3000, n), dtype=np.uint8)
+    M = SplitPeeler(time_limit=300, node_limit=20).fit(X, f(X), oracle=f)
+    Xa = _all(n)
+    assert M.solved == 5
+    assert (M.predict(Xa) == f(Xa)).all()
+    import z3
+    xs = [z3.Bool(f"x{i}") for i in range(n)]
+    E = M.z3_outputs(xs)
+    for row in Xa[np.random.default_rng(2).choice(len(Xa), 16, replace=False)]:
+        sub = [(xs[i], z3.BoolVal(bool(row[i]))) for i in range(n)]
+        got = [z3.is_true(z3.simplify(z3.substitute(e, *sub))) for e in E]
+        assert got == list(f(row[None, :])[0].astype(bool))
+
+
 def test_no_split_needed_is_plain_deep():
     W = 6
     def f(X):
