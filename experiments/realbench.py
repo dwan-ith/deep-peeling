@@ -49,7 +49,8 @@ ROWS = os.path.join(OUT, "rows")  # deep peeling's training rows, reused by the 
 N = 8000
 LIMIT_S = 1800
 FIT_FRAC, PROOF_FRAC = 0.75, 0.15
-VARIANTS = ("deep", "norules", "flat")  # flat after deep: it trains on deep's rows
+VARIANTS = ("deep", "norules", "flat")  # "split" (v5 candidate) is run on request: --variants split
+SPLIT_NODE_S, SPLIT_DEPTH = 30.0, 6  # flat after deep: it trains on deep's rows
 
 BENCH = {
     "iscas85": {"dir": "iscas85", "ext": ".bench",
@@ -149,14 +150,20 @@ def one(bench: str, name: str, variant: str, seed: int, limit_s: float = LIMIT_S
     t0, c0 = time.time(), time.process_time()
     rows_path = os.path.join(ROWS, f"{bench}_{name}_s{seed}.npz")
     info = {}
-    if variant in ("deep", "norules"):
+    if variant in ("deep", "norules", "split"):
         checker = (ExhaustiveChecker(f, n, max_cex=1) if n <= 20
                    else Z3Checker(c.z3, timeout_ms=60_000, budget_s=limit_s * PROOF_FRAC))
         kw = {} if variant == "deep" else {"count_rule": False, "cofactor_rule": False, "products": False,
                                            "dlist_rule": False}
         X = np.random.default_rng(seed).integers(0, 2, (N, n), dtype=np.uint8)
-        r = certify_deep(DeepPeeler(seed=seed, time_limit=limit_s * FIT_FRAC, **kw), X, f, checker,
-                         max_rounds=0, membership=True)
+        if variant == "split":  # v5 candidate: control splitting with deep peeling in every branch
+            from neural_circuits.hybrid.split import SplitPeeler
+            learner = SplitPeeler(seed=seed, time_limit=limit_s * FIT_FRAC, node_limit=SPLIT_NODE_S,
+                                  max_depth=SPLIT_DEPTH)
+            kw = {}
+        else:
+            learner = DeepPeeler(seed=seed, time_limit=limit_s * FIT_FRAC, **kw)
+        r = certify_deep(learner, X, f, checker, max_rounds=0, membership=True)
         M, st = r["model"], r["status"]
         Xseen = np.asarray(M.X, dtype=np.uint8)
         if variant == "deep":
@@ -164,6 +171,7 @@ def one(bench: str, name: str, variant: str, seed: int, limit_s: float = LIMIT_S
             np.savez_compressed(rows_path, X=Xseen)
         predict = M.predict
         info = {"membership_queries": r["membership_queries"], "depth": M.depth(),
+                "split_leaves": M.leaves() if hasattr(M, "leaves") else None,
                 "fit_time_limit_hit": bool(getattr(M, "timed_out", False)),
                 "wide": len(r["wide_outputs"])}
     else:  # flat: one PeelLearner neuron per output, on deep peeling's rows
