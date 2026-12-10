@@ -185,6 +185,22 @@ def _z3(node: SplitNode, j: int, xs, cache):
     return z3.If(s, _z3(node.other, j, xs, cache), r)
 
 
+def _monotone(at0: np.ndarray, at1: np.ndarray, outs: List[int], p: int, min_changes: int) -> Dict[int, int]:
+    """Outputs that are gated by s = p: on every base, setting s to p never
+    moves the output away from a value v it has with s != p (and it changes
+    on at least min_changes bases, so the test has evidence).  {output: v}."""
+    yp, yq = (at1, at0) if p == 1 else (at0, at1)
+    g = {}
+    for k, j in enumerate(outs):
+        if int((yp[:, k] != yq[:, k]).sum()) < min_changes:
+            continue
+        for v in (1, 0):
+            if not ((yq[:, k] == v) & (yp[:, k] != v)).any():
+                g[j] = v
+                break
+    return g
+
+
 class SplitPeeler:
     """Deep peeling with control splitting.  Same fit() interface as DeepPeeler.
 
@@ -195,6 +211,8 @@ class SplitPeeler:
     split_bases : base inputs for the flip test that picks a split.
     split_rule  : "min" or "sum" (see the module docstring).
     gate_split  : allow gate (OR / AND) splits; False = Shannon splits only.
+    min_changes : bases on which an output must change with s before a gate
+                  test on it counts (evidence against chance monotonicity).
     min_accept  : smallest fraction of candidate rows a gate filter may keep
                   (outputs whose rest is rarely != v are left to Shannon).
     deep_kw     : arguments for every DeepPeeler.
@@ -202,10 +220,11 @@ class SplitPeeler:
 
     def __init__(self, max_depth: int = 6, node_limit: float = 30.0, time_limit: Optional[float] = None,
                  node_rows: int = 4000, split_bases: int = 128, split_rule: str = "min", gate_split: bool = True,
-                 min_accept: float = 0.002, seed: int = 0, verbose: bool = False, **deep_kw):
+                 min_accept: float = 0.002, min_changes: int = 3, seed: int = 0, verbose: bool = False,
+                 **deep_kw):
         self.max_depth, self.node_limit, self.time_limit = max_depth, node_limit, time_limit
         self.node_rows, self.split_bases, self.split_rule = node_rows, split_bases, split_rule
-        self.gate_split, self.min_accept = gate_split, min_accept
+        self.gate_split, self.min_accept, self.min_changes = gate_split, min_accept, min_changes
         self.seed, self.verbose, self.deep_kw = seed, verbose, deep_kw
 
     # -- helpers ----------------------------------------------------------------
@@ -268,6 +287,12 @@ class SplitPeeler:
                 ch[i] = False
                 parts.append(int(ch.sum()))
             score = (min(parts) if self.split_rule == "min" else sum(parts), sum(parts))
+            if self.gate_split:
+                # a gate split costs k + 1 parts for k gated terms, a Shannon split
+                # doubles everything below it: prefer inputs that gate many outputs
+                a0 = np.where((X[:, i] == 0)[:, None], Y0, Y1[:, i, :])
+                a1 = np.where((X[:, i] == 1)[:, None], Y0, Y1[:, i, :])
+                score = (-max(len(_monotone(a0, a1, outs, p, self.min_changes)) for p in (0, 1)),) + score
             if best is None or score < best[0]:
                 best = (score, i)
         if best is None:
@@ -296,14 +321,7 @@ class SplitPeeler:
         best_p, best_g = 1, {}
         if self.gate_split:
             for p in (1, 0):
-                yp, yq = (at1, at0) if p == 1 else (at0, at1)
-                g = {}
-                for k, j in enumerate(todo):
-                    changes = (yp[:, k] != yq[:, k]).any()
-                    for v in (1, 0):
-                        if changes and not ((yq[:, k] == v) & (yp[:, k] != v)).any():
-                            g[j] = v
-                            break
+                g = _monotone(at0, at1, todo, p, self.min_changes)
                 if len(g) > len(best_g):
                     best_p, best_g = p, g
         node.var, node.pol = var, best_p

@@ -48,6 +48,10 @@ Method version **v4** (`neural_circuits/hybrid/deep.py`), 17 circuit families ×
 - **Ablations:** without the count rule or the pairwise products, the 6-bit
   multiplier drops to 3/12 outputs. Without decision lists, the comparator
   (1/2) and priority encoder (3/5) fail. A single layer gets 1/33 adder outputs.
+  The count rule has a cost: on the comparator it *slows* learning (64 s with
+  it, 7 s without).
+- **Input order matters for speed:** with input positions shuffled, everything
+  is still proven, but a 32-bit adder takes ~55 s instead of 1 s.
 - **Real circuits (EPFL suite):** adder 129/129, cavlc 11/11, int2float 7/7,
   dec 256/256, ctrl 26/26, router 27/30. Most of the large arithmetic and
   control circuits are only partly solved or not at all
