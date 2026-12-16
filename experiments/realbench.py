@@ -34,6 +34,7 @@ reproducible.  This script fixes the evaluation flaws found on 9 December 2026:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -50,6 +51,9 @@ N = 8000
 LIMIT_S = 1800
 FIT_FRAC, PROOF_FRAC = 0.75, 0.15
 VARIANTS = ("deep", "norules", "flat")  # "split" (v5 candidate) is run on request: --variants split
+PROTOCOL = "v2.1"
+RUN_TAG = "v2_1"  # keep corrected results separate from historical v2 rows
+ALL_VARIANTS = (*VARIANTS, "split", "split_terms")
 SPLIT_NODE_S, SPLIT_DEPTH = 30.0, 6  # flat after deep: it trains on deep's rows
 
 BENCH = {
@@ -60,6 +64,10 @@ BENCH = {
              "circuits": ["adder", "bar", "div", "hyp", "log2", "max", "multiplier", "sin", "sqrt", "square",
                           "arbiter", "cavlc", "ctrl", "dec", "i2c", "int2float", "mem_ctrl", "priority",
                           "router", "voter"]},
+    # held-out benchmark, locked in GOAL.md on 12 December 2026: run once, after the method freeze
+    "itc99": {"dir": "itc99", "ext": ".bench",
+              "circuits": [f"b{i:02d}_C" for i in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20, 21,
+                                                   22, 17, 18, 19)]},
 }
 
 
@@ -71,6 +79,31 @@ def load(bench: str, name: str):
         return read_bench(path)
     from neural_circuits.hybrid.aiger import read_aiger
     return read_aiger(path)
+
+
+def provenance(bench, name, limit_s):
+    """Fingerprint the method and inputs; budget is part of cache identity."""
+    b = BENCH[bench]
+    paths = [os.path.join(ROOT, "data", "external", b["dir"], name + b["ext"])]
+    paths += [os.path.join(ROOT, "neural_circuits", "hybrid", p)
+              for p in ("deep.py", "split.py", "learner.py", "zp.py", "families.py", "aiger.py", "iscas.py")]
+    paths.append(os.path.abspath(__file__))
+    h = hashlib.sha256()
+    for p in paths:
+        with open(p, "rb") as fh:
+            h.update(fh.read())
+    return {"protocol": PROTOCOL, "limit_s": limit_s, "N": N,
+            "source_sha256": h.hexdigest(), "numpy_version": np.__version__,
+            "python_version": sys.version.split()[0]}
+
+
+def load_matched_rows(path, expected):
+    if not os.path.exists(path):
+        raise ValueError("Matched deep rows missing; run deep at the same seed, budget and source revision first")
+    with np.load(path, allow_pickle=False) as cache:
+        if json.loads(str(cache["metadata"])) != expected:
+            raise ValueError("Deep row cache provenance mismatch")
+        return cache["X"]
 
 
 def cone_supports(c) -> list:
@@ -144,22 +177,25 @@ def one(bench: str, name: str, variant: str, seed: int, limit_s: float = LIMIT_S
     from neural_circuits.hybrid.deep import DeepPeeler, certify_deep
     from neural_circuits.hybrid.families import ExhaustiveChecker, Z3Checker
 
+    if variant not in ALL_VARIANTS:
+        raise ValueError(f"Unknown variant: {variant}")
+    meta = provenance(bench, name, limit_s)
     c = load(bench, name)
     n, k, f = c.n_inputs, c.n_outputs, c.simulate
     sups = cone_supports(c)
     t0, c0 = time.time(), time.process_time()
-    rows_path = os.path.join(ROWS, f"{bench}_{name}_s{seed}.npz")
+    rows_path = os.path.join(ROWS, f"{RUN_TAG}_{bench}_{name}_s{seed}_{limit_s:g}_{meta['source_sha256'][:12]}.npz")
     info = {}
-    if variant in ("deep", "norules", "split"):
+    if variant in ("deep", "norules", "split", "split_terms"):
         checker = (ExhaustiveChecker(f, n, max_cex=1) if n <= 20
                    else Z3Checker(c.z3, timeout_ms=60_000, budget_s=limit_s * PROOF_FRAC))
         kw = {} if variant == "deep" else {"count_rule": False, "cofactor_rule": False, "products": False,
                                            "dlist_rule": False}
         X = np.random.default_rng(seed).integers(0, 2, (N, n), dtype=np.uint8)
-        if variant == "split":  # v5 candidate: control splitting with deep peeling in every branch
+        if variant in ("split", "split_terms"):
             from neural_circuits.hybrid.split import SplitPeeler
             learner = SplitPeeler(seed=seed, time_limit=limit_s * FIT_FRAC, node_limit=SPLIT_NODE_S,
-                                  max_depth=SPLIT_DEPTH)
+                                  max_depth=SPLIT_DEPTH, conjunction_rule=variant == "split_terms")
             kw = {}
         else:
             learner = DeepPeeler(seed=seed, time_limit=limit_s * FIT_FRAC, **kw)
@@ -168,7 +204,7 @@ def one(bench: str, name: str, variant: str, seed: int, limit_s: float = LIMIT_S
         Xseen = np.asarray(M.X, dtype=np.uint8)
         if variant == "deep":
             os.makedirs(ROWS, exist_ok=True)
-            np.savez_compressed(rows_path, X=Xseen)
+            np.savez_compressed(rows_path, X=Xseen, metadata=json.dumps(meta, sort_keys=True))
         predict = M.predict
         info = {"membership_queries": r["membership_queries"], "depth": M.depth(),
                 "split_leaves": M.leaves() if hasattr(M, "leaves") else None,
@@ -176,11 +212,8 @@ def one(bench: str, name: str, variant: str, seed: int, limit_s: float = LIMIT_S
                 "wide": len(r["wide_outputs"])}
     else:  # flat: one PeelLearner neuron per output, on deep peeling's rows
         from neural_circuits.hybrid.learner import PeelLearner
-        if os.path.exists(rows_path):
-            Xseen, rows_from = np.load(rows_path)["X"], "deep peeling's rows (examples + its queries)"
-        else:
-            Xseen = np.random.default_rng(seed).integers(0, 2, (N, n), dtype=np.uint8)
-            rows_from = "random examples only (deep rows missing)"
+        Xseen = load_matched_rows(rows_path, meta)
+        rows_from = "deep peeling's rows (examples + its queries)"
         Y = f(Xseen)
         fit_deadline = t0 + limit_s * FIT_FRAC
         models, fit_cut = [], False
@@ -205,7 +238,8 @@ def one(bench: str, name: str, variant: str, seed: int, limit_s: float = LIMIT_S
     status = [st[j] for j in range(k)]
     trivial = [len(s) <= 1 for s in sups]
     full = [seen_in_full(Xseen, s) for s in sups]
-    return {"bench": bench, "circuit": name, "variant": variant, "seed": seed, "protocol": "v2",
+    return {"bench": bench, "circuit": name, "variant": variant, "seed": seed, **meta,
+            "rows_sha256": hashlib.sha256(np.ascontiguousarray(Xseen).tobytes()).hexdigest(),
             "n_inputs": n, "n_outputs": k, "gates": len(c.ands), "N": N, "rows_seen": int(len(Xseen)),
             "status": status, "support": [len(s) for s in sups], "trivial": trivial, "seen_in_full": full,
             "proven": status.count("proven"), "refuted": status.count("counterexample"),
@@ -220,12 +254,20 @@ def one(bench: str, name: str, variant: str, seed: int, limit_s: float = LIMIT_S
 
 
 def jsonl(bench: str) -> str:
-    return os.path.join(OUT, f"{bench}_v2.jsonl")
+    return os.path.join(OUT, f"{bench}_{RUN_TAG}.jsonl")
 
 
 def report(bench: str):
     p = jsonl(bench)
     rows = [json.loads(l) for l in open(p) if l.strip()] if os.path.exists(p) else []
+    # Never pool different budgets/revisions or count a rerun as another seed.
+    selected = {}
+    for r in rows:
+        meta = provenance(bench, r["circuit"], LIMIT_S)
+        if any(r.get(k) != v for k, v in meta.items()):
+            continue
+        selected[(r["circuit"], r["variant"], r["seed"])] = r
+    rows = list(selected.values())
     by = {}
     for r in rows:
         by.setdefault((r["circuit"], r["variant"]), []).append(r)
@@ -239,7 +281,9 @@ def report(bench: str):
         v = f"{vals[0]}" if vals[0] == vals[-1] else f"{vals[0]}–{vals[-1]}"
         return f"{v}/{tot}" + ("" if len(good) == len(rs) else f" ({len(rs) - len(good)} failed)")
 
-    L = [f"# {bench}: evaluation protocol v2", "",
+    L = [f"# {bench}: evaluation protocol {PROTOCOL}", "",
+         "Only the current source fingerprint and requested budget are included. "
+         "Missing entries are unrun, not failures. Repeated runs do not count as independent seeds.", "",
          f"{N:,} random examples per seed + membership queries. Outputs whose cone has <= 1 input "
          "(constants and copies) are *trivial* and left out of the main columns. 'not seen in full' also leaves "
          "out outputs whose every cone-input assignment occurred in the learner's rows. **deep** = deep peeling; "
@@ -264,7 +308,15 @@ def report(bench: str):
                  f"{cell(by.get((name, 'flat'), []), 'proven_nontrivial', 'nontrivial_outputs')} | "
                  f"{sum(r['refuted'] for r in g)} | {sum(r['proof_timeouts'] for r in g)} | "
                  f"{sum(bool(r.get('fit_time_limit_hit')) for r in g)}/{len(d)} | {len(d)} |")
-    with open(os.path.join(OUT, f"{bench.upper()}_V2.md"), "w", encoding="utf-8") as fh:
+    L += ["", "## Every completed variant (including split)", "",
+          "| circuit | variant | seed | non-trivial proven | not seen in full | queries | seconds | status |",
+          "|---|---|---:|---:|---:|---:|---:|---|"]
+    for r in rows:
+        L.append(f"| {r['circuit']} | {r['variant']} | {r['seed']} | "
+                 f"{r.get('proven_nontrivial', '—')}/{r.get('nontrivial_outputs', '—')} | "
+                 f"{r.get('proven_nontrivial_not_full', '—')} | {r.get('membership_queries', '—')} | "
+                 f"{r.get('seconds', '—')} | {r.get('error', 'completed')} |")
+    with open(os.path.join(OUT, f"{bench.upper()}_{RUN_TAG.upper()}.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L))
 
@@ -279,8 +331,12 @@ if __name__ == "__main__":
     ap.add_argument("--limit", type=int, default=LIMIT_S)
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--report-only", action="store_true")
+    ap.add_argument("--tag", default=RUN_TAG, help="Separate short checks from paper runs (letters, digits, underscore)")
     a = ap.parse_args()
     LIMIT_S = a.limit
+    if not a.tag.replace("_", "").isalnum() or a.limit <= 0 or not 1 <= a.workers <= 2:
+        ap.error("Use an alphanumeric/underscore tag, positive limit, and 1 or 2 workers")
+    RUN_TAG = a.tag
     if a.one:
         print(json.dumps(one(a.bench, a.one[0], a.one[1], int(a.one[2]), a.limit)))
         sys.exit(0)
@@ -294,10 +350,14 @@ if __name__ == "__main__":
         done = set()
         if os.path.exists(jsonl(a.bench)):
             done = {(r["circuit"], r["variant"], r["seed"]) for r in map(json.loads, filter(str.strip,
-                                                                                           open(jsonl(a.bench))))}
+                                                                                           open(jsonl(a.bench))))
+                    if not r.get("error") and all(r.get(k) == v for k, v in
+                                                 provenance(a.bench, r["circuit"], a.limit).items())}
         names = a.only.split(",") if a.only else BENCH[a.bench]["circuits"]
         seeds = [int(s) for s in a.seeds.split(",")]
         variants = a.variants.split(",")
+        if any(v not in ALL_VARIANTS for v in variants):
+            ap.error("Unknown variant")
         lock = threading.Lock()
         env = dict(os.environ, OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2", MKL_NUM_THREADS="2")
         hard = int(a.limit * 1.1) + 60  # the job enforces its own budget; this only catches hangs
@@ -306,9 +366,12 @@ if __name__ == "__main__":
             t0 = time.time()
             for attempt in (1, 2):  # retry once after an out-of-memory crash
                 with lock:
-                    wait_for_memory(4.0, log=lambda s: print(s, flush=True))
+                    if not wait_for_memory(4.0, log=lambda s: print(s, flush=True)):
+                        row = {"error": "memory headroom unavailable", "resource_failure": True}
+                        break
                     p = subprocess.Popen([sys.executable, "-W", "ignore", os.path.abspath(__file__), "--bench",
-                                          a.bench, "--limit", str(a.limit), "--one", name, variant, str(seed)],
+                                          a.bench, "--limit", str(a.limit), "--tag", RUN_TAG,
+                                          "--one", name, variant, str(seed)],
                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=ROOT, env=env)
                     time.sleep(10)
                 try:
@@ -323,6 +386,8 @@ if __name__ == "__main__":
                 if not is_oom(row.get("error", "")):
                     break
                 row["resource_failure"] = True
+            row.update({"bench": a.bench, "circuit": name, "variant": variant, "seed": seed,
+                        **provenance(a.bench, name, a.limit)})
             with lock:
                 with open(jsonl(a.bench), "a") as fh:
                     fh.write(json.dumps(row) + "\n")

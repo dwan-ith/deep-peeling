@@ -27,3 +27,19 @@ data/external/
 results/hybrid/*.bak
 artifact_*.png
 results/hybrid/rows/
+
+# Local research material, generated runs and machine-specific settings
+/docs/
+/reports/
+/research_notes/
+/results/
+/GOAL.md
+/PROJECT_EXPLAINED.md
+/instructions.md
+/benchmark_results.json
+/.claude/
+/.codex/
+.pytest_cache/
+*.log
+.env
+.env.*

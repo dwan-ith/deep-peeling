@@ -151,9 +151,9 @@ def _graph(model, names: List[str], onames: List[str], Xall: np.ndarray, extra=(
             if all(pool[j].kind == "const" for j in S):
                 d = f"constant {int(cols[i][0])}"
         elif k == "count":
-            S, bit = a
+            S, bit, neg = a[0], a[1], (set(a[2]) if len(a) > 2 else set())
             label, sym = f"#{1 << bit}", "COUNT"
-            d = f"bit {bit} of the count #({', '.join(nm(j) for j in S)})" + (" — a carry" if bit == 1 else "")
+            d = f"bit {bit} of the count #({', '.join(('NOT ' if t in neg else '') + nm(j) for t, j in enumerate(S))})" + (" — a carry" if bit == 1 else "")
         elif k == "circuit":
             S, circ = a
             label, sym = "θ", "THRESHOLD"

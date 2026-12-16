@@ -61,7 +61,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from .deep import DeepModel, DeepPeeler
+from .deep import DeepModel, DeepPeeler, Signal
 
 
 @dataclass
@@ -134,6 +134,13 @@ def _covered(node: Optional[SplitNode], j: int) -> bool:
 
 def _predict(node: SplitNode, X: np.ndarray, want: List[int]) -> np.ndarray:
     """Values of outputs `want` (all covered by node) on rows X."""
+    # A rest cofactor is evaluated on the opposite branch too. Its fitted
+    # representation may reference fixed inputs (e.g. use s as constant 0).
+    # Extend the cofactor by substitution, never by extrapolating that fit.
+    if node.path:
+        X = X.copy()
+        for i, v in node.path:
+            X[:, i] = v
     res = np.zeros((len(X), len(want)), dtype=np.uint8)
     if not len(X):
         return res
@@ -169,18 +176,21 @@ def _predict(node: SplitNode, X: np.ndarray, want: List[int]) -> np.ndarray:
 def _z3(node: SplitNode, j: int, xs, cache):
     import z3
 
-    def exprs(key, model):
+    def exprs(key, model, path):
         if key not in cache:
-            cache[key] = model.z3_outputs(xs)
+            local = list(xs)
+            for i, v in path:
+                local[i] = z3.BoolVal(bool(v))
+            cache[key] = model.z3_outputs(local)
         return cache[key]
 
     if j in node.solved:
-        return exprs(("m", id(node)), node.model)[node.solved[j]]
+        return exprs(("m", id(node)), node.model, node.path)[node.solved[j]]
     s = xs[node.var] if node.pol == 1 else z3.Not(xs[node.var])
     r = _z3(node.rest, j, xs, cache)
     if j in node.gated:
         v = z3.BoolVal(bool(node.gated[j]))
-        g = exprs(("g", id(node)), node.gate)[j]
+        g = exprs(("g", id(node)), node.gate, node.path + ((node.var, node.pol),))[j]
         return z3.If(s, z3.If(r == v, v, g), r)
     return z3.If(s, _z3(node.other, j, xs, cache), r)
 
@@ -221,11 +231,13 @@ class SplitPeeler:
     def __init__(self, max_depth: int = 6, node_limit: float = 30.0, time_limit: Optional[float] = None,
                  node_rows: int = 4000, split_bases: int = 128, split_rule: str = "min", gate_split: bool = True,
                  min_accept: float = 0.002, min_changes: int = 3, seed: int = 0, verbose: bool = False,
+                 conjunction_rule: bool = False,
                  **deep_kw):
         self.max_depth, self.node_limit, self.time_limit = max_depth, node_limit, time_limit
         self.node_rows, self.split_bases, self.split_rule = node_rows, split_bases, split_rule
         self.gate_split, self.min_accept, self.min_changes = gate_split, min_accept, min_changes
         self.seed, self.verbose, self.deep_kw = seed, verbose, deep_kw
+        self.conjunction_rule = conjunction_rule
 
     # -- helpers ----------------------------------------------------------------
     def _left(self) -> float:
@@ -233,6 +245,7 @@ class SplitPeeler:
 
     def _ask(self, X: np.ndarray) -> np.ndarray:
         self._queries += len(X)
+        self._rows.append(np.array(X, dtype=np.uint8, copy=True))
         return np.asarray(self._oracle(X), dtype=np.uint8).reshape(len(X), -1)
 
     def _say(self, path, msg):
@@ -257,7 +270,6 @@ class SplitPeeler:
         lim = min(self.node_limit, max(1.0, self._left()))
         M = DeepPeeler(seed=self.seed, time_limit=lim, **self.deep_kw).fit(X, Y, oracle=orc)
         self._timed |= bool(getattr(M, "timed_out", False))
-        self._rows.append(np.asarray(M.X, dtype=np.uint8))
         return M
 
     def _pick(self, path, outs: List[int]):
@@ -271,7 +283,6 @@ class SplitPeeler:
         F.reshape(B, n, n)[:, fixed, :] = X[:, None, :]  # flipping a path input would leave the branch
         Y0 = self._ask(X)[:, outs]
         Y1 = self._ask(F)[:, outs].reshape(B, n, len(outs))
-        self._rows.append(X)
         CH = Y1 != Y0[:, None, :]
         CH[:, fixed, :] = False
         best = None
@@ -303,12 +314,61 @@ class SplitPeeler:
         return i, at0, at1
 
     # -- the decomposition -------------------------------------------------------
+    def _conjunctions(self, node, X, Y):
+        """Classical positive-witness conjunction learning, optional v5 rule.
+
+        For a conjunction, flipping each coordinate of one positive witness
+        identifies exactly its literals. Consistency plus fresh queries screens
+        other functions, but only the final equivalence check proves a result.
+        No positive witness means no proposal. Constants are not proposed.
+        """
+        if self._oracle is None:
+            return
+        fixed = {i for i, _ in node.path}
+        free = [i for i in range(self._n) if i not in fixed]
+        inputs = {s.args[0]: i for i, s in enumerate(node.model.pool) if s.kind == "input"}
+        for j in node.todo:
+            if node.model.outputs[j] is not None or self._left() <= 0:
+                continue
+            for target in (1, 0):
+                pos = np.flatnonzero(Y[:, j] == target)
+                if not len(pos) or len(pos) == len(Y):
+                    continue
+                witness = X[pos[0]]
+                Q = np.repeat(witness[None, :], len(free), axis=0)
+                Q[np.arange(len(free)), free] ^= 1
+                Z = self._ask(Q)
+                literals = [(i, int(witness[i])) for k, i in enumerate(free) if Z[k, j] != target]
+                if not literals:
+                    continue
+                def predict(A):
+                    v = np.ones(len(A), dtype=np.uint8)
+                    for i, p in literals:
+                        v &= A[:, i] == p
+                    return v if target else 1 - v
+                if (predict(X) != Y[:, j]).any() or (predict(Q) != Z[:, j]).any():
+                    continue
+                V = self._branch_rows(node.path, 256)
+                if (predict(V) != self._ask(V)[:, j]).any():
+                    continue
+                idx = len(node.model.pool)
+                node.model.pool.append(Signal("and", (tuple((inputs[i], p) for i, p in literals),),
+                                              f"query_term_y{j}", 1))
+                if not target:
+                    node.model.pool.append(Signal("parity", ((idx,), 1), f"not_query_term_y{j}", 2))
+                    idx += 1
+                node.model.outputs[j] = idx
+                self._say(node.path, f"witness conjunction: y{j}, {len(literals)} literals, target {target}")
+                break
+
     def _solve(self, node: SplitNode, X: np.ndarray, Y: np.ndarray):
         path = node.path
         # every part fits *all* outputs: outputs solved elsewhere are cheap again
         # and seed the algebra (sum bit 0's parity proposes the first carry)
         M = self._fit(X, Y, path, oracle=True)
         node.model = M
+        if self.conjunction_rule:
+            self._conjunctions(node, X, Y)
         node.solved = {j: j for j in node.todo if M.outputs[j] is not None}
         todo = [j for j in node.todo if j not in node.solved]
         self._say(path, f"solved {len(node.solved)}/{len(node.todo)}")
@@ -364,11 +424,13 @@ class SplitPeeler:
             return {}
         keep = [cand[free.all(1)]]
         for _ in range(20):
-            if sum(len(k) for k in keep) >= self.node_rows:
+            if sum(len(k) for k in keep) >= self.node_rows or self._left() <= 0:
                 break
             cand = self._branch_rows(p_on, 20_000)
             keep.append(cand[passing(cand, outs).all(1)])
         rows = np.vstack(keep)[: self.node_rows]
+        if not len(rows) or self._left() <= 0:
+            return {}
         # no oracle inside: its own queries could land where rest == v, where g is not defined
         G = self._fit(rows, self._ask(rows), p_on, oracle=False)
         node.gate = G
@@ -385,6 +447,7 @@ class SplitPeeler:
         self._deadline = None if self.time_limit is None else t0 + self.time_limit
         self._rng = np.random.default_rng(self.seed)
         self._oracle, self._queries, self._timed, self._log, self._rows = oracle, 0, False, [], []
+        self._rows.append(X.copy())
         root = SplitNode((), list(range(self._m)))
         self._solve(root, X, Y)
         model = SplitModel(self._n, self._m, root, self._log, time.time() - t0)

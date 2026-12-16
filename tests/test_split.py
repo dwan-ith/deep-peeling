@@ -25,6 +25,79 @@ def _all(n):
     return ((idx[:, None] >> np.arange(n)) & 1).astype(np.uint8)
 
 
+def test_rest_cofactor_is_substituted_in_predictions_and_proofs():
+    """A legal branch fit may use its fixed input as a constant.
+
+    y = s AND a: rest(s=0)=s is correct on that branch. Evaluating it
+    unmodified at s=1 incorrectly makes the entire gated branch constant 1.
+    """
+    import z3
+    from neural_circuits.hybrid.deep import DeepModel, Signal
+    from neural_circuits.hybrid.split import SplitModel, SplitNode
+
+    pool = [Signal("input", (i,), f"x{i}") for i in range(2)]
+    rest = SplitNode(((0, 0),), [0], model=DeepModel(2, pool, [0]), solved={0: 0})
+    root = SplitNode((), [0], model=DeepModel(2, pool, [None]), var=0,
+                     rest=rest, gate=DeepModel(2, pool, [1]), gated={0: 1})
+    model = SplitModel(2, 1, root, [], 0)
+    X = _all(2)
+    original = X.copy()
+    assert np.array_equal(model.predict(X)[:, 0], X[:, 0] & X[:, 1])
+    assert np.array_equal(X, original)
+    xs = z3.Bools("s a")
+    solver = z3.Solver()
+    solver.add(model.z3_outputs(xs)[0] != z3.And(*xs))
+    assert solver.check() == z3.unsat
+
+
+def test_rows_seen_record_actual_oracle_inputs(monkeypatch):
+    """All flip queries count as observed data, including clamped queries."""
+    from neural_circuits.hybrid.split import SplitNode
+
+    calls = []
+    def oracle(X):
+        calls.append(X.copy())
+        return X[:, :1]
+
+    def solve(self, node, X, Y):
+        self._pick(((0, 0),), [0])
+        node.model = None
+
+    monkeypatch.setattr(SplitPeeler, "_solve", solve)
+    X = np.array([[1, 1, 1]], dtype=np.uint8)
+    model = SplitPeeler(split_bases=8).fit(X, X[:, :1], oracle=oracle)
+    expected = np.unique(np.vstack([X] + calls), axis=0)
+    assert np.array_equal(model.X, expected)
+    assert model.queries == sum(len(q) for q in calls)
+    assert all((q[:, 0] == 0).all() for q in calls)
+
+
+def test_rare_conjunction_queries_and_complement(monkeypatch):
+    from neural_circuits.hybrid.deep import DeepModel, Signal
+
+    # Isolate the new rule: v4 is deliberately unavailable in this test.
+    def empty_fit(self, X, Y, path, oracle):
+        return DeepModel(X.shape[1], [Signal("input", (i,), f"x{i}")
+                                     for i in range(X.shape[1])], [None] * Y.shape[1])
+    monkeypatch.setattr(SplitPeeler, "_fit", empty_fit)
+    def f(X):
+        term = np.all(X[:, :10] == np.array([0, 1] * 5), axis=1).astype(np.uint8)
+        return np.column_stack([term, 1 - term, X[:, 10] ^ X[:, 11]])
+    X = _all(12)
+    sample = X[[682, 0, 4095]]  # one rare witness, insufficient to identify irrelevant inputs passively
+    M = SplitPeeler(conjunction_rule=True, max_depth=0).fit(sample, f(sample), oracle=f)
+    assert M.outputs[0] is not None and M.outputs[1] is not None
+    assert M.outputs[2] is None  # parity must not be accepted as a conjunction
+    assert np.array_equal(M.predict(X)[:, :2], f(X)[:, :2])
+    import z3
+    xs = [z3.Bool(f"x{i}") for i in range(12)]
+    expr = z3.And([xs[i] if i % 2 else z3.Not(xs[i]) for i in range(10)])
+    solver = z3.Solver()
+    out = M.z3_outputs(xs)
+    solver.add(z3.Or(out[0] != expr, out[1] != z3.Not(expr)))
+    assert solver.check() == z3.unsat
+
+
 def test_alu_exact_with_splits():
     n, f = _alu(4)
     X = np.random.default_rng(0).integers(0, 2, (2000, n), dtype=np.uint8)

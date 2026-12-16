@@ -47,6 +47,11 @@ from .zp import solve_mod_p
 # --------------------------------------------------------------------------- #
 # signals
 # --------------------------------------------------------------------------- #
+def _count_args(a):
+    """(S, bit) or (S, bit, neg): neg holds the positions in S that are counted inverted."""
+    return (a[0], a[1], frozenset(a[2]) if len(a) > 2 else frozenset())
+
+
 @dataclass
 class Signal:
     kind: str                  # input | product | and | parity | count | circuit | const
@@ -72,10 +77,10 @@ class Signal:
                 out ^= cols[s]
             return out
         if k == "count":
-            S, bit = a
+            S, bit, neg = _count_args(a)
             tot = np.zeros(len(cols[0]), dtype=np.int64)
-            for s in S:
-                tot += cols[s]
+            for t, s in enumerate(S):
+                tot += (1 - cols[s]) if t in neg else cols[s]
             return ((tot >> bit) & 1).astype(np.uint8)
         if k == "circuit":
             S, circ = a  # circuit over the pool signals S (local indices)
@@ -113,10 +118,10 @@ class Signal:
         if k == "count":
             # binary count as a Boolean incrementer chain (pure propositional
             # logic: far easier for the solver than integer division)
-            S, bit = a
+            S, bit, neg = _count_args(a)
             bits = []
-            for s in S:
-                carry = ex[s]
+            for t, s in enumerate(S):
+                carry = z3.Not(ex[s]) if t in neg else ex[s]
                 for i in range(len(bits)):
                     bits[i], carry = z3.Xor(bits[i], carry), z3.And(bits[i], carry)
                 bits.append(carry)
@@ -205,8 +210,8 @@ class DeepModel:
             S, b = s.args
             return " XOR ".join([nm(i) for i in S] + (["1"] if b else [])) or "0"
         if s.kind == "count":
-            S, bit = s.args
-            return f"bit {bit} of #({', '.join(nm(i) for i in S)})"
+            S, bit, neg = _count_args(s.args)
+            return f"bit {bit} of #({', '.join(('NOT ' if t in neg else '') + nm(i) for t, i in enumerate(S))})"
         if s.kind == "circuit":
             S, circ = s.args
             return circ.describe() + "  over (" + ", ".join(f"x{k}={nm(i)}" for k, i in enumerate(S)) + ")"
@@ -236,6 +241,9 @@ class DeepPeeler:
     products       : allow pairwise-AND features of the inputs when stuck.
     shallow_pool   : run the single-neuron fallback only while the pool has at
                      most this many signals.
+    signed_counts  : (v5 candidate, off in v4) also propose counts with one
+                     member inverted, e.g. a borrow #(NOT a, b, borrow_in) >= 2,
+                     for parity sets of at most 8 signals.
     count_rule     : propose count bits of discovered parity sets (the algebraic
                      source of hidden signals).  Off = hidden signals must come
                      from ``candidates`` (e.g. a trained network's neurons).
@@ -276,7 +284,7 @@ class DeepPeeler:
 
     def __init__(self, slack: int = 32, max_rounds: int = 200, products: bool = True,
                  shallow_pool: int = 300, max_count_set: int = 64, seed: int = 0, verbose: bool = False,
-                 count_rule: bool = True, snap_tol: float = 0.02, max_weight: int = 64,
+                 count_rule: bool = True, signed_counts: bool = False, snap_tol: float = 0.02, max_weight: int = 64,
                  solver_check: bool = True, query_budget: int = 4000, queries_per_signal: int = 8,
                  rare_rate: float = 0.002, z3_timeout_ms: int = 3000,
                  cofactor_rule: bool = True, cofactor_depth: int = 12, cofactor_leaves: int = 512,
@@ -289,6 +297,7 @@ class DeepPeeler:
         self.complete_table = complete_table
         self.shallow_pool, self.max_count_set, self.seed, self.verbose = shallow_pool, max_count_set, seed, verbose
         self.count_rule, self.snap_tol, self.max_weight = count_rule, snap_tol, max_weight
+        self.signed_counts = signed_counts
         self.solver_check, self.query_budget = solver_check, query_budget
         self.queries_per_signal, self.rare_rate, self.z3_timeout_ms = queries_per_signal, rare_rate, z3_timeout_ms
         self.cofactor_rule, self.cofactor_depth = cofactor_rule, cofactor_depth
@@ -449,6 +458,34 @@ class DeepPeeler:
     def _depth(self, idx: Sequence[int]) -> int:
         return 1 + max((self.pool[i].depth for i in idx), default=0)
 
+    def _shorten(self, S: Sequence[int]) -> Tuple[int, ...]:
+        """Replace two or three members whose XOR is already a pool signal by that signal.
+
+        A GF(2) fit can return any of several equivalent parity sets (e.g.
+        x8 XOR c18 for a borrow already in the pool); the count rule needs the
+        short one, whose members are the true inputs of the next carry."""
+        from itertools import combinations
+
+        S = list(S)
+        while len(S) > 2:
+            hit = None
+            for r in (2, 3):
+                for grp in combinations(range(len(S)), r):
+                    col = self._cols[S[grp[0]]].copy()
+                    for t in grp[1:]:
+                        col ^= self._cols[S[t]]
+                    k = self._index.get(col.tobytes())
+                    if k is not None and k not in S:
+                        hit = (grp, k)
+                        break
+                if hit or len(S) > 40:
+                    break
+            if hit is None:
+                break
+            grp, k = hit
+            S = [s for t, s in enumerate(S) if t not in grp] + [k]
+        return tuple(sorted(S))
+
     def _propose_counts(self, S: Sequence[int], b: int):
         """Higher binary digits of the count of a discovered parity set."""
         if not self.count_rule:
@@ -462,6 +499,13 @@ class DeepPeeler:
         for bit in range(1, int(np.floor(np.log2(len(S)))) + 1):
             sig = Signal("count", (tuple(S), bit), f"c{len(self.pool)}", d)
             self._add(sig, sig.compute(self._cols))
+        if self.signed_counts and len(S) <= 8:
+            for t in range(len(S)):
+                if S[t] == self._one:
+                    continue
+                for bit in range(1, int(np.floor(np.log2(len(S)))) + 1):
+                    sig = Signal("count", (tuple(S), bit, (t,)), f"c{len(self.pool)}", d)
+                    self._add(sig, sig.compute(self._cols))
 
     def _recompute(self):
         """Recompute every pool column on the (grown) data and rebuild the index."""
@@ -997,6 +1041,8 @@ class DeepPeeler:
                     aff = self._fit_affine(y, rel)
                 if aff is not None:
                     S, b = aff
+                    if self.signed_counts:
+                        S = self._shorten(S)
                     sig = Signal("parity", (S, b), f"y{j}", self._depth(S))
                     outputs[j] = self._append(sig, y.copy(), y.tobytes())
                     self._propose_counts(S, b)

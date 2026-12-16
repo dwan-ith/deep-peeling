@@ -24,6 +24,14 @@ from neural_circuits.core.live import list_problems, prepare, stream_events, tra
 app = FastAPI(title="Neural Circuits")
 
 
+@app.get("/api/wide/add")
+def wide_add(width: int = Query(128, ge=1, le=128),
+             rows: int = Query(128, ge=8, le=4096),
+             seed: int = Query(0, ge=0, lt=2**32)):
+    from web.wide import learn
+    return learn(width, rows, seed)
+
+
 class NoCacheStaticFiles(StaticFiles):
     """Static files without caching.
 

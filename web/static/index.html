@@ -4,12 +4,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>neural circuit</title>
+  <title>Neural Circuit Studio</title>
+  <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="/static/app.css?v=11">
+  <link rel="stylesheet" href="/static/wide.css">
 </head>
 
 <body>
@@ -38,8 +40,8 @@
 
   <header class="top">
     <div>
-      <h1>neural circuit</h1>
-      <p>define a boolean function · learn a deep circuit from part of its truth table · proof on every row</p>
+      <h1>neural circuit studio</h1>
+      <p>Define a function, learn its circuit and inspect the proof.</p>
     </div>
     <div class="top-right">
       <details class="about">
@@ -49,7 +51,7 @@
           <p>type it in the top bar as an expression over <b>words</b>: any single letter you use (a, b, c, s …) becomes an input word</p>
           <p><b>bits per word</b> sets how wide each word is; a0 is the lowest bit of a. the result's bits are the outputs f0 (lowest), f1, …</p>
           <p class="mono">a + b  ·  a * b  ·  a &lt; b  ·  s ? b : a<br>maj(a, b, c)  ·  popcount(a) &gt;= 2  ·  max(a, b)</p>
-          <p class="dim">operators: + − * / % &amp; | ^ ~ &lt;&lt; &gt;&gt; &lt; &lt;= == != ?: — note <b>^ is xor</b>; for a square write a*a. up to 10 input bits in total (1,024 rows), since every row is checked.</p>
+          <p class="dim">General expressions use up to 10 total input bits. For two-word addition, select up to 128 bits per word. The wide learner knows the sum and carry rules, learns shuffled wiring from samples and uses Z3 to check the full result.</p>
           <p>or click any output bit in the truth table to flip it and learn your own table</p>
           <h3>how it learns</h3>
           <p><b>1.</b> the learner sees a random share of the rows (the slider), and may ask about inputs it picks (membership queries)</p>
@@ -65,10 +67,10 @@
 
   <nav class="mode-nav">
     <button id="mode-atlas" class="mode-tab active" type="button" onclick="switchMode('atlas')">
-      circuit atlas & training
+      Circuit studio
     </button>
     <button id="mode-sat" class="mode-tab" type="button" onclick="switchMode('sat')">
-      sat formulas · deep peeling
+      SAT formulas
     </button>
   </nav>
 
@@ -82,16 +84,47 @@
         <input id="fb-expr" value="a + b" spellcheck="false" autocomplete="off" aria-label="function of the input words">
         <span class="fx-sep"></span>
         <label class="fx-w" title="bits in each input word">bits per word
-          <button type="button" id="fb-wm" aria-label="fewer bits">−</button><b id="fb-w">3</b><button type="button" id="fb-wp" aria-label="more bits">+</button>
+          <button type="button" id="fb-wm" aria-label="fewer bits">−</button><input id="fb-w" type="number" min="1" max="128" value="3" aria-label="Bits per word"><button type="button" id="fb-wp" aria-label="more bits">+</button>
         </label>
         <span id="fb-shape" class="fx-shape">6 in → 4 out</span>
       </div>
-      <div class="fx-hint"><span id="fb-msg">write any expression over single-letter words — + − * &amp; | ^ ~ &lt;&lt; &gt;&gt; &lt; == ?: · maj() popcount() max() min()</span>
+      <div class="widths"><span>Adder demos</span><button data-width="3">3 bit</button><button data-width="8">8 bit</button><button data-width="16">16 bit</button><button data-width="32">32 bit</button><button data-width="64">64 bit</button><button data-width="128">128 bit ↗</button></div>
+      <div class="fx-hint"><span id="fb-msg" role="status"></span>
         <span class="fx-try">e.g. <i>a + b</i> · <i>a * b</i> · <i>a &lt; b</i> · <i>s ? b : a</i> · <i>maj(a, b, c)</i> · <i>popcount(a) &gt;= 2</i> · <i>max(a, b)</i> · <i>a ^ b ^ c</i></span>
       </div>
     </nav>
 
-    <main class="grid">
+    <main id="wide" class="hidden">
+      <section class="card setup">
+        <h2>Learning setup</h2>
+        <h3 id="wide-name"></h3>
+        <p>Recover shuffled input pairs and output order using the sum and carry rules.</p>
+        <label>Random examples<input id="wide-rows" type="number" min="8" max="4096" value="128"></label>
+        <label>Seed<input id="wide-seed" type="number" min="0" max="4294967295" value="0"></label>
+        <button class="train" id="wide-run">Learn &amp; verify</button>
+        <p id="wide-status" role="status"></p>
+        <button id="wide-save" disabled>Download run JSON</button>
+      </section>
+      <section class="card lab">
+        <div id="wide-stats"></div>
+        <div id="wide-empty">Learn an adder to explore its carry chain.</div>
+        <div id="wide-result" hidden>
+          <div class="wline"><h2>Test the learned circuit</h2><button id="wide-max">Full carry</button><button id="wide-rand">Random</button><button id="wide-zero">Zero</button></div>
+          <label><span id="wide-an">a</span><input id="wide-a" spellcheck="false"></label>
+          <label><span id="wide-bn">b</span><input id="wide-b" spellcheck="false"></label>
+          <div class="wline sum"><b>=</b><output id="wide-answer"></output></div>
+          <p id="wide-check" role="status"></p>
+          <div id="wide-trace">
+            <div class="wline"><h2>Carry chain</h2><span id="carry-summary"></span><button id="wide-play">▶ Trace</button></div>
+            <div id="carry-map"></div>
+            <p>Low → high · bright cells send a carry · select any bit to inspect its gates</p>
+            <div class="wline"><button id="wide-prev" aria-label="Previous bit">←</button><b id="wide-index"></b><input id="wide-slider" aria-label="Inspect bit" type="range" min="0"><button id="wide-next" aria-label="Next bit">→</button></div>
+            <div id="wide-gates"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <main class="grid" id="classic">
       <!-- define & train -->
       <section class="card">
         <h2>function</h2>
@@ -280,7 +313,8 @@
 
   <footer>neural circuits · live prototype · <span id="foot-info">—</span></footer>
 
-  <script src="/static/app.js?v=11"></script>
+  <script src="/static/app.js?v=12"></script>
+  <script src="/static/wide.js"></script>
 </body>
 
 </html>

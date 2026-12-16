@@ -11,7 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
   bindControls();
   initModeNav();
   initSatSolver();
-  if (defineFromExpr()) train();   // learn a + b so the page demonstrates the loop
+  if (location.hash === '#adder128') document.querySelector('[data-width="128"]').click();
+  else if (defineFromExpr()) train();
 });
 
 /* ── function builder: an expression over input words → truth table ─── */
@@ -42,7 +43,7 @@ function parseExpr(expr) {
 function tableFromExpr(expr, W) {
   const { vars, f } = parseExpr(expr);
   const nIn = vars.length * W;
-  if (nIn > MAX_INPUTS) throw new Error(`${vars.length} words × ${W} bits = ${nIn} inputs; the studio proves up to ${MAX_INPUTS} (2^${MAX_INPUTS} rows) — use fewer bits`);
+  if (nIn > MAX_INPUTS) throw new Error(`This expression supports up to ${Math.floor(MAX_INPUTS / vars.length)} bits per word. For wide addition use a + b (up to 128 bits).`);
   const names = W === 1 ? vars.slice() : vars.flatMap(v => [...Array(W).keys()].map(k => v + k));
   const rows = 1 << nIn, vals = new Array(rows), fv = Object.values(FX_FUNCS);
   for (let r = 0; r < rows; r++) {
@@ -72,6 +73,7 @@ function tableFromExpr(expr, W) {
 }
 
 function defineFromExpr() {
+  if (wideStudio.configure()) return false;
   const box = document.querySelector('.fx-hint'), msg = $('fb-msg'), inp = $('fb-expr');
   try {
     fn = tableFromExpr(inp.value, wordBits);
@@ -84,6 +86,7 @@ function defineFromExpr() {
     return true;
   } catch (e) {
     inp.classList.add('bad'); box.classList.add('err');
+    $('fb-shape').textContent = 'Check equation';
     msg.textContent = e.message;
     return false;
   }
@@ -100,13 +103,28 @@ function bindControls() {
   const inp = $('fb-expr');
   let t = null;
   inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(defineFromExpr, 150); });
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { if (defineFromExpr()) train(); } });
-  const setW = w => { wordBits = Math.max(1, Math.min(6, w)); $('fb-w').textContent = wordBits; if (defineFromExpr()) train(); };
+  function applyExpr() {
+    clearTimeout(t);
+    if (defineFromExpr()) train();
+    else if (!$('wide').classList.contains('hidden')) wideStudio.run();
+  }
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') applyExpr(); });
+  const setW = w => {
+    wordBits = Math.max(1, Math.min(128, Math.trunc(w) || 1));
+    $('fb-w').value = wordBits;
+    applyExpr();
+  };
+  $('fb-w').onchange = e => setW(+e.target.value);
+  $('fb-w').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+  document.querySelectorAll('[data-width]').forEach(el => el.onclick = () => {
+    inp.value = 'a + b';
+    setW(+el.dataset.width);
+  });
   $('fb-wm').onclick = () => setW(wordBits - 1);
   $('fb-wp').onclick = () => setW(wordBits + 1);
   document.querySelectorAll('.fx-try i').forEach(el => el.onclick = () => {
     inp.value = el.textContent;
-    if (defineFromExpr()) train();
+    setW(Math.min(wordBits, Math.floor(MAX_INPUTS / parseExpr(inp.value).vars.length)));
   });
   $('btn-train').onclick = () => { if (fn && fn.edited) train(); else if (defineFromExpr()) train(); };
   $('btn-rand').onclick = () => setEach(() => Math.random() > .5 ? 1 : 0);
@@ -1111,6 +1129,7 @@ function initModeNav() {
 }
 
 function switchMode(mode) {
+  wideStudio.pause();
   currentMode = mode;
   const vAtlas = $('view-atlas');
   const vSat = $('view-sat');
