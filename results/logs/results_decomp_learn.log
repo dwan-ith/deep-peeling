@@ -1,0 +1,392 @@
+170 outputs to run
+{"bench": "iscas85", "circuit": "c880", "output": 17, "support": 29, "leaves": 26, "depth": 12, "mux": 22, "ops": 3, "status": "proven", "rounds": 4, "queries": 7442849, "max_leaf": 12, "nodes": 101, "seconds": 3.3}
+{"bench": "iscas85", "circuit": "c880", "output": 18, "support": 36, "status": "budget", "rounds": 20, "queries": 215727800, "max_leaf": 12, "nodes": 2309, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c880", "output": 19, "support": 35, "status": "budget", "rounds": 24, "queries": 238560106, "max_leaf": 12, "nodes": 2577, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c880", "output": 20, "support": 32, "leaves": 47, "depth": 13, "mux": 42, "ops": 3, "status": "proven", "rounds": 18, "queries": 114490629, "max_leaf": 12, "nodes": 1286, "seconds": 21.2}
+{"bench": "iscas85", "circuit": "c880", "output": 21, "support": 36, "status": "budget", "rounds": 18, "queries": 217030908, "max_leaf": 12, "nodes": 2511, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c880", "output": 22, "support": 40, "status": "budget", "rounds": 11, "queries": 162280851, "max_leaf": 12, "nodes": 1831, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c880", "output": 24, "support": 44, "status": "budget", "rounds": 20, "queries": 162039759, "max_leaf": 12, "nodes": 1833, "seconds": 125.2}
+{"bench": "iscas85", "circuit": "c880", "output": 25, "support": 42, "status": "budget", "rounds": 11, "queries": 158588025, "max_leaf": 12, "nodes": 1776, "seconds": 120.1}
+{"bench": "iscas85", "circuit": "c1355", "output": 8, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1355", "output": 14, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1355", "output": 15, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1355", "output": 16, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1355", "output": 18, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1355", "output": 21, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1355", "output": 25, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1355", "output": 27, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1908", "output": 0, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1908", "output": 1, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1908", "output": 3, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1908", "output": 7, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1908", "output": 12, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1908", "output": 15, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1908", "output": 18, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c1908", "output": 23, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c2670", "output": 108, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c2670", "output": 114, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c2670", "output": 116, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c2670", "output": 117, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c2670", "output": 119, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c2670", "output": 120, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c2670", "output": 129, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c2670", "output": 135, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c3540", "output": 6, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c3540", "output": 9, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c3540", "output": 12, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c3540", "output": 13, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c3540", "output": 16, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c3540", "output": 17, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c3540", "output": 20, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c3540", "output": 21, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c5315", "output": 41, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c5315", "output": 59, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c5315", "output": 67, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c5315", "output": 81, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c5315", "output": 86, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c5315", "output": 93, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c5315", "output": 107, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c5315", "output": 112, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c6288", "output": 11, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c6288", "output": 14, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c6288", "output": 22, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c6288", "output": 23, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c6288", "output": 24, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c6288", "output": 26, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c6288", "output": 27, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c6288", "output": 31, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c7552", "output": 59, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c7552", "output": 60, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c7552", "output": 65, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c7552", "output": 73, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c7552", "output": 85, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c7552", "output": 88, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c7552", "output": 95, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "iscas85", "circuit": "c7552", "output": 101, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b03_C", "output": 7, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b03_C", "output": 9, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b03_C", "output": 13, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b03_C", "output": 14, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b03_C", "output": 16, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b03_C", "output": 17, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b03_C", "output": 18, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b03_C", "output": 19, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b04_C", "output": 10, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b04_C", "output": 14, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b04_C", "output": 29, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b04_C", "output": 39, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b04_C", "output": 46, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b04_C", "output": 47, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b04_C", "output": 56, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b04_C", "output": 61, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b05_C", "output": 17, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b05_C", "output": 37, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b05_C", "output": 39, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b05_C", "output": 49, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b05_C", "output": 50, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b05_C", "output": 62, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b05_C", "output": 67, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b05_C", "output": 69, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b07_C", "output": 11, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b07_C", "output": 17, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b07_C", "output": 21, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b07_C", "output": 27, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b07_C", "output": 30, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b07_C", "output": 42, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b07_C", "output": 43, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b07_C", "output": 44, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b08_C", "output": 9, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b08_C", "output": 10, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b08_C", "output": 16, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b08_C", "output": 17, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b08_C", "output": 18, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b08_C", "output": 20, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b08_C", "output": 21, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b08_C", "output": 22, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b09_C", "output": 6, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b09_C", "output": 8, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b09_C", "output": 9, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b09_C", "output": 13, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b09_C", "output": 21, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b09_C", "output": 23, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b09_C", "output": 25, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b09_C", "output": 28, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b10_C", "output": 9, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b10_C", "output": 22, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b11_C", "output": 7, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b11_C", "output": 10, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b11_C", "output": 15, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b11_C", "output": 17, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b11_C", "output": 18, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b11_C", "output": 22, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b11_C", "output": 26, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b11_C", "output": 32, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b12_C", "output": 8, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b12_C", "output": 16, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b12_C", "output": 23, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b12_C", "output": 39, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b12_C", "output": 66, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b12_C", "output": 85, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b12_C", "output": 92, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b12_C", "output": 111, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b13_C", "output": 15, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b13_C", "output": 20, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b13_C", "output": 23, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b13_C", "output": 26, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b13_C", "output": 31, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b13_C", "output": 36, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b13_C", "output": 45, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b13_C", "output": 57, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b14_C", "output": 83, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b14_C", "output": 107, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b14_C", "output": 123, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b14_C", "output": 196, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b14_C", "output": 240, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b14_C", "output": 248, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b14_C", "output": 263, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b14_C", "output": 292, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b15_C", "output": 279, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b15_C", "output": 295, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b15_C", "output": 311, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b15_C", "output": 367, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b15_C", "output": 401, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b15_C", "output": 442, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b15_C", "output": 446, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b15_C", "output": 502, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b20_C", "output": 35, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b20_C", "output": 86, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b20_C", "output": 215, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b20_C", "output": 418, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b20_C", "output": 429, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b20_C", "output": 465, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b20_C", "output": 477, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b20_C", "output": 481, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b22_C", "output": 7, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b22_C", "output": 61, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b22_C", "output": 79, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b22_C", "output": 85, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b22_C", "output": 87, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b22_C", "output": 197, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b22_C", "output": 276, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+{"bench": "itc99", "circuit": "b22_C", "output": 494, "error": "BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."}
+# Black-box decomposition learning (experimental, not frozen v4)
+
+Same 170 targets as the control ceiling: outputs frozen v4 left unproven (seed 0, protocol v2.1), up to 8 per circuit. Membership queries only; tables at most 12 inputs; disjoint OR/AND/XOR decomposition and Shannon splits; 120 s learning, proof by Z3 against the cone. *Beyond table*: output support above 12.
+
+| circuit | outputs | support > 12 | ceiling split: proven | decomp: proven | decomp: proven, support > 12 | median queries (proven, > 12) |
+|---|---:|---:|---:|---:|---:|---:|
+| c880 | 8 | 8 | 0 | 2 | 2 | 60966739 |
+| c1355 | 0 | 0 | 0 | 0 | 0 | - |
+| c1908 | 0 | 0 | 0 | 0 | 0 | - |
+| c2670 | 0 | 0 | 0 | 0 | 0 | - |
+| c3540 | 0 | 0 | 0 | 0 | 0 | - |
+| c5315 | 0 | 0 | 0 | 0 | 0 | - |
+| c6288 | 0 | 0 | 0 | 0 | 0 | - |
+| c7552 | 0 | 0 | 0 | 0 | 0 | - |
+| b03_C | 0 | 0 | 0 | 0 | 0 | - |
+| b04_C | 0 | 0 | 0 | 0 | 0 | - |
+| b05_C | 0 | 0 | 0 | 0 | 0 | - |
+| b07_C | 0 | 0 | 0 | 0 | 0 | - |
+| b08_C | 0 | 0 | 0 | 0 | 0 | - |
+| b09_C | 0 | 0 | 0 | 0 | 0 | - |
+| b10_C | 0 | 0 | 0 | 0 | 0 | - |
+| b11_C | 0 | 0 | 0 | 0 | 0 | - |
+| b12_C | 0 | 0 | 0 | 0 | 0 | - |
+| b13_C | 0 | 0 | 0 | 0 | 0 | - |
+| b14_C | 0 | 0 | 0 | 0 | 0 | - |
+| b15_C | 0 | 0 | 0 | 0 | 0 | - |
+| b20_C | 0 | 0 | 0 | 0 | 0 | - |
+| b22_C | 0 | 0 | 0 | 0 | 0 | - |
+| **total** | **8** | **8** | **0** | **2** | **2** | |
+162 outputs to run
+{"bench": "iscas85", "circuit": "c1355", "output": 8, "support": 41, "status": "budget", "rounds": 8, "queries": 129279079, "max_leaf": 12, "nodes": 883, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c1355", "output": 14, "support": 41, "status": "budget", "rounds": 6, "queries": 125444664, "max_leaf": 12, "nodes": 952, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c1355", "output": 15, "support": 41, "status": "budget", "rounds": 8, "queries": 149587116, "max_leaf": 12, "nodes": 1089, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c1355", "output": 16, "support": 41, "status": "budget", "rounds": 9, "queries": 144092707, "max_leaf": 12, "nodes": 1067, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c1355", "output": 18, "support": 41, "status": "budget", "rounds": 7, "queries": 132409586, "max_leaf": 12, "nodes": 909, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c1355", "output": 21, "support": 41, "status": "budget", "rounds": 8, "queries": 124051057, "max_leaf": 12, "nodes": 911, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c1355", "output": 25, "support": 41, "status": "budget", "rounds": 11, "queries": 259285120, "max_leaf": 12, "nodes": 1840, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c1355", "output": 27, "support": 41, "status": "budget", "rounds": 10, "queries": 257418124, "max_leaf": 12, "nodes": 1834, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c1908", "output": 1, "support": 32, "status": "budget", "rounds": 3, "queries": 248471585, "max_leaf": 12, "nodes": 3001, "seconds": 73.2}
+{"bench": "iscas85", "circuit": "c1908", "output": 0, "support": 32, "status": "budget", "rounds": 2, "queries": 250618033, "max_leaf": 12, "nodes": 3001, "seconds": 75.4}
+{"bench": "iscas85", "circuit": "c1908", "output": 3, "support": 32, "status": "budget", "rounds": 2, "queries": 225965816, "max_leaf": 12, "nodes": 2722, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c1908", "output": 7, "support": 32, "status": "budget", "rounds": 4, "queries": 214888737, "max_leaf": 12, "nodes": 2555, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c1908", "output": 12, "support": 32, "status": "budget", "rounds": 2, "queries": 160103815, "max_leaf": 12, "nodes": 2257, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c1908", "output": 15, "support": 32, "status": "budget", "rounds": 3, "queries": 154692684, "max_leaf": 12, "nodes": 2212, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c1908", "output": 18, "support": 33, "leaves": 27, "depth": 4, "mux": 1, "ops": 4, "status": "proven", "rounds": 6, "queries": 6279305, "max_leaf": 12, "nodes": 185, "seconds": 5.4}
+{"bench": "iscas85", "circuit": "c2670", "output": 108, "support": 7, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 60032, "max_leaf": 7, "nodes": 1, "seconds": 0.0}
+{"bench": "iscas85", "circuit": "c2670", "output": 114, "support": 6, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 59968, "max_leaf": 6, "nodes": 1, "seconds": 0.0}
+{"bench": "iscas85", "circuit": "c2670", "output": 116, "support": 6, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 59968, "max_leaf": 6, "nodes": 1, "seconds": 0.0}
+{"bench": "iscas85", "circuit": "c2670", "output": 117, "support": 6, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 59968, "max_leaf": 6, "nodes": 1, "seconds": 0.0}
+{"bench": "iscas85", "circuit": "c2670", "output": 119, "support": 11, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 61952, "max_leaf": 11, "nodes": 1, "seconds": 0.0}
+{"bench": "iscas85", "circuit": "c2670", "output": 120, "support": 11, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 61952, "max_leaf": 11, "nodes": 1, "seconds": 0.0}
+{"bench": "iscas85", "circuit": "c2670", "output": 129, "support": 108, "leaves": 94, "depth": 5, "mux": 9, "ops": 12, "status": "proven", "rounds": 12, "queries": 70713087, "max_leaf": 12, "nodes": 845, "seconds": 88.5}
+{"bench": "iscas85", "circuit": "c2670", "output": 135, "support": 42, "leaves": 5, "depth": 3, "mux": 3, "ops": 1, "status": "proven", "rounds": 1, "queries": 1601988, "max_leaf": 10, "nodes": 9, "seconds": 1.0}
+{"bench": "iscas85", "circuit": "c1908", "output": 23, "support": 32, "status": "budget", "rounds": 1, "queries": 123627136, "max_leaf": 12, "nodes": 1865, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c3540", "output": 9, "support": 35, "leaves": 16, "depth": 5, "mux": 14, "ops": 1, "status": "proven", "rounds": 11, "queries": 30311466, "max_leaf": 12, "nodes": 287, "seconds": 20.5}
+{"bench": "iscas85", "circuit": "c3540", "output": 6, "support": 35, "status": "budget", "rounds": 9, "queries": 105386090, "max_leaf": 12, "nodes": 1327, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c3540", "output": 12, "support": 38, "status": "budget", "rounds": 13, "queries": 105174877, "max_leaf": 12, "nodes": 1240, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c3540", "output": 13, "support": 40, "leaves": 26, "depth": 6, "mux": 25, "ops": 0, "status": "proven", "rounds": 17, "queries": 86790469, "max_leaf": 12, "nodes": 791, "seconds": 84.4}
+{"bench": "iscas85", "circuit": "c3540", "output": 16, "support": 44, "status": "budget", "rounds": 3, "queries": 70065745, "max_leaf": 12, "nodes": 876, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c3540", "output": 17, "support": 42, "status": "budget", "rounds": 2, "queries": 75853077, "max_leaf": 12, "nodes": 1049, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c3540", "output": 20, "support": 50, "status": "budget", "rounds": 1, "queries": 39625944, "max_leaf": 12, "nodes": 547, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c5315", "output": 41, "support": 6, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 45888, "max_leaf": 6, "nodes": 1, "seconds": 0.0}
+{"bench": "iscas85", "circuit": "c5315", "output": 59, "support": 23, "leaves": 3, "depth": 2, "mux": 2, "ops": 0, "status": "proven", "rounds": 1, "queries": 512772, "max_leaf": 11, "nodes": 5, "seconds": 0.2}
+{"bench": "iscas85", "circuit": "c5315", "output": 67, "support": 15, "leaves": 2, "depth": 1, "mux": 1, "ops": 0, "status": "proven", "rounds": 1, "queries": 186816, "max_leaf": 9, "nodes": 3, "seconds": 0.1}
+{"bench": "iscas85", "circuit": "c5315", "output": 81, "support": 27, "leaves": 4, "depth": 2, "mux": 3, "ops": 0, "status": "proven", "rounds": 1, "queries": 850243, "max_leaf": 11, "nodes": 7, "seconds": 0.4}
+{"bench": "iscas85", "circuit": "c5315", "output": 86, "support": 45, "leaves": 10, "depth": 5, "mux": 8, "ops": 1, "status": "proven", "rounds": 14, "queries": 28887000, "max_leaf": 12, "nodes": 212, "seconds": 19.7}
+{"bench": "iscas85", "circuit": "c5315", "output": 93, "support": 28, "leaves": 11, "depth": 6, "mux": 6, "ops": 4, "status": "proven", "rounds": 10, "queries": 10701481, "max_leaf": 12, "nodes": 152, "seconds": 6.3}
+{"bench": "iscas85", "circuit": "c3540", "output": 21, "support": 49, "status": "budget", "rounds": 1, "queries": 39615193, "max_leaf": 12, "nodes": 549, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c5315", "output": 107, "support": 60, "leaves": 25, "depth": 7, "mux": 12, "ops": 8, "status": "proven", "rounds": 22, "queries": 86957643, "max_leaf": 12, "nodes": 685, "seconds": 79.0}
+{"bench": "iscas85", "circuit": "c5315", "output": 112, "support": 67, "status": "budget", "rounds": 26, "queries": 114996065, "max_leaf": 12, "nodes": 922, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c6288", "output": 11, "support": 24, "status": "budget", "rounds": 1, "queries": 54087250, "max_leaf": 12, "nodes": 844, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c6288", "output": 14, "support": 30, "status": "budget", "rounds": 1, "queries": 36133906, "max_leaf": 12, "nodes": 547, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c6288", "output": 22, "support": 32, "status": "budget", "rounds": 1, "queries": 19313103, "max_leaf": 12, "nodes": 235, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c6288", "output": 23, "support": 32, "status": "budget", "rounds": 1, "queries": 18447875, "max_leaf": 12, "nodes": 241, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c6288", "output": 24, "support": 32, "status": "budget", "rounds": 1, "queries": 17891395, "max_leaf": 12, "nodes": 248, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c6288", "output": 26, "support": 32, "status": "budget", "rounds": 1, "queries": 16851461, "max_leaf": 12, "nodes": 248, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c6288", "output": 27, "support": 32, "status": "budget", "rounds": 1, "queries": 16581958, "max_leaf": 12, "nodes": 246, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c6288", "output": 31, "support": 32, "status": "budget", "rounds": 11, "queries": 15871746, "max_leaf": 12, "nodes": 220, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c7552", "output": 59, "support": 124, "status": "budget", "rounds": 7, "queries": 72469013, "max_leaf": 12, "nodes": 665, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c7552", "output": 65, "support": 29, "leaves": 23, "depth": 8, "mux": 17, "ops": 5, "status": "proven", "rounds": 20, "queries": 34386708, "max_leaf": 12, "nodes": 562, "seconds": 25.5}
+{"bench": "iscas85", "circuit": "c7552", "output": 60, "support": 94, "status": "budget", "rounds": 6, "queries": 93956850, "max_leaf": 12, "nodes": 519, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c7552", "output": 73, "support": 59, "status": "budget", "rounds": 40, "queries": 236585986, "max_leaf": 12, "nodes": 3001, "seconds": 105.0}
+{"bench": "iscas85", "circuit": "c7552", "output": 85, "support": 194, "status": "budget", "rounds": 10, "queries": 109778800, "max_leaf": 10, "nodes": 437, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c7552", "output": 88, "support": 78, "status": "budget", "rounds": 31, "queries": 215362807, "max_leaf": 12, "nodes": 2943, "seconds": 120.0}
+{"bench": "iscas85", "circuit": "c7552", "output": 95, "support": 93, "status": "budget", "rounds": 27, "queries": 136816220, "max_leaf": 12, "nodes": 1958, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b03_C", "output": 7, "support": 13, "leaves": 2, "depth": 1, "mux": 1, "ops": 0, "status": "proven", "rounds": 3, "queries": 251520, "max_leaf": 12, "nodes": 7, "seconds": 0.1}
+{"bench": "itc99", "circuit": "b03_C", "output": 9, "support": 13, "leaves": 2, "depth": 1, "mux": 1, "ops": 0, "status": "proven", "rounds": 2, "queries": 238464, "max_leaf": 11, "nodes": 6, "seconds": 0.1}
+{"bench": "itc99", "circuit": "b03_C", "output": 13, "support": 12, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 13056, "max_leaf": 12, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b03_C", "output": 14, "support": 12, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 13056, "max_leaf": 12, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b03_C", "output": 16, "support": 9, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 9472, "max_leaf": 9, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b03_C", "output": 17, "support": 9, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 9472, "max_leaf": 9, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b03_C", "output": 18, "support": 9, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 9472, "max_leaf": 9, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b03_C", "output": 19, "support": 9, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 9472, "max_leaf": 9, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b04_C", "output": 10, "support": 18, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 20224, "max_leaf": 8, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b04_C", "output": 14, "support": 18, "leaves": 6, "depth": 4, "mux": 5, "ops": 0, "status": "proven", "rounds": 9, "queries": 3045441, "max_leaf": 12, "nodes": 55, "seconds": 1.2}
+{"bench": "itc99", "circuit": "b04_C", "output": 29, "support": 5, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 20000, "max_leaf": 5, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b04_C", "output": 39, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 19984, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b04_C", "output": 46, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 19984, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b04_C", "output": 47, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 19984, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b04_C", "output": 56, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 19984, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b04_C", "output": 61, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 19984, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b05_C", "output": 17, "support": 8, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 9472, "max_leaf": 8, "nodes": 1, "seconds": 0.1}
+{"bench": "itc99", "circuit": "b05_C", "output": 37, "support": 22, "leaves": 10, "depth": 5, "mux": 2, "ops": 3, "status": "proven", "rounds": 10, "queries": 3482403, "max_leaf": 12, "nodes": 100, "seconds": 2.0}
+{"bench": "itc99", "circuit": "b05_C", "output": 39, "support": 20, "leaves": 8, "depth": 5, "mux": 2, "ops": 3, "status": "proven", "rounds": 11, "queries": 4260910, "max_leaf": 12, "nodes": 119, "seconds": 2.4}
+{"bench": "itc99", "circuit": "b05_C", "output": 49, "support": 7, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 9344, "max_leaf": 7, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b05_C", "output": 50, "support": 7, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 9344, "max_leaf": 7, "nodes": 1, "seconds": 0.0}
+{"bench": "iscas85", "circuit": "c7552", "output": 101, "support": 53, "status": "budget", "rounds": 26, "queries": 130425145, "max_leaf": 12, "nodes": 1581, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b05_C", "output": 67, "support": 9, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 9728, "max_leaf": 9, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b05_C", "output": 69, "support": 9, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 9728, "max_leaf": 9, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b07_C", "output": 11, "support": 36, "leaves": 34, "depth": 14, "mux": 23, "ops": 3, "status": "proven", "rounds": 9, "queries": 36700940, "max_leaf": 12, "nodes": 441, "seconds": 13.2}
+{"bench": "itc99", "circuit": "b07_C", "output": 17, "support": 41, "leaves": 14, "depth": 4, "mux": 2, "ops": 2, "status": "proven", "rounds": 10, "queries": 18897822, "max_leaf": 12, "nodes": 345, "seconds": 8.7}
+{"bench": "itc99", "circuit": "b07_C", "output": 21, "support": 29, "leaves": 13, "depth": 3, "mux": 1, "ops": 2, "status": "proven", "rounds": 5, "queries": 2193663, "max_leaf": 12, "nodes": 49, "seconds": 0.7}
+{"bench": "itc99", "circuit": "b07_C", "output": 27, "support": 12, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 13088, "max_leaf": 5, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b07_C", "output": 30, "support": 12, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 17152, "max_leaf": 12, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b07_C", "output": 42, "support": 8, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 13312, "max_leaf": 8, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b07_C", "output": 43, "support": 27, "leaves": 3, "depth": 2, "mux": 2, "ops": 0, "status": "proven", "rounds": 1, "queries": 298506, "max_leaf": 12, "nodes": 5, "seconds": 0.1}
+{"bench": "itc99", "circuit": "b07_C", "output": 44, "support": 35, "leaves": 8, "depth": 6, "mux": 5, "ops": 1, "status": "proven", "rounds": 6, "queries": 6444858, "max_leaf": 12, "nodes": 88, "seconds": 2.9}
+{"bench": "itc99", "circuit": "b08_C", "output": 9, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 7952, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b08_C", "output": 10, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 7952, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b08_C", "output": 16, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 7952, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b08_C", "output": 17, "support": 14, "leaves": 3, "depth": 2, "mux": 1, "ops": 1, "status": "proven", "rounds": 6, "queries": 545690, "max_leaf": 12, "nodes": 20, "seconds": 0.3}
+{"bench": "itc99", "circuit": "b08_C", "output": 18, "support": 14, "leaves": 2, "depth": 1, "mux": 1, "ops": 0, "status": "proven", "rounds": 4, "queries": 261507, "max_leaf": 11, "nodes": 8, "seconds": 0.1}
+{"bench": "itc99", "circuit": "b08_C", "output": 20, "support": 14, "leaves": 2, "depth": 1, "mux": 1, "ops": 0, "status": "proven", "rounds": 5, "queries": 534980, "max_leaf": 12, "nodes": 13, "seconds": 0.2}
+{"bench": "itc99", "circuit": "b08_C", "output": 21, "support": 8, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 8192, "max_leaf": 8, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b08_C", "output": 22, "support": 8, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 8192, "max_leaf": 8, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b09_C", "output": 6, "support": 21, "leaves": 21, "depth": 6, "mux": 4, "ops": 4, "status": "proven", "rounds": 3, "queries": 2536879, "max_leaf": 12, "nodes": 63, "seconds": 0.7}
+{"bench": "itc99", "circuit": "b09_C", "output": 8, "support": 21, "leaves": 21, "depth": 6, "mux": 4, "ops": 4, "status": "proven", "rounds": 6, "queries": 6158235, "max_leaf": 12, "nodes": 129, "seconds": 1.7}
+{"bench": "itc99", "circuit": "b09_C", "output": 9, "support": 5, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 7712, "max_leaf": 5, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b09_C", "output": 13, "support": 5, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 7712, "max_leaf": 5, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b09_C", "output": 21, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 7696, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b09_C", "output": 23, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 7696, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b09_C", "output": 25, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 7696, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b09_C", "output": 28, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 7696, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b10_C", "output": 9, "support": 15, "leaves": 2, "depth": 1, "mux": 1, "ops": 0, "status": "proven", "rounds": 2, "queries": 171203, "max_leaf": 12, "nodes": 4, "seconds": 0.1}
+{"bench": "itc99", "circuit": "b10_C", "output": 22, "support": 10, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 8448, "max_leaf": 10, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b11_C", "output": 7, "support": 5, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 10016, "max_leaf": 5, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b11_C", "output": 10, "support": 5, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 10016, "max_leaf": 5, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b11_C", "output": 15, "support": 16, "leaves": 4, "depth": 3, "mux": 3, "ops": 0, "status": "proven", "rounds": 8, "queries": 1502871, "max_leaf": 12, "nodes": 32, "seconds": 0.5}
+{"bench": "itc99", "circuit": "b11_C", "output": 17, "support": 16, "leaves": 4, "depth": 3, "mux": 3, "ops": 0, "status": "proven", "rounds": 7, "queries": 1147033, "max_leaf": 12, "nodes": 23, "seconds": 0.4}
+{"bench": "itc99", "circuit": "b11_C", "output": 18, "support": 19, "leaves": 8, "depth": 6, "mux": 6, "ops": 1, "status": "proven", "rounds": 9, "queries": 7476100, "max_leaf": 12, "nodes": 117, "seconds": 5.8}
+{"bench": "itc99", "circuit": "b11_C", "output": 22, "support": 21, "leaves": 6, "depth": 4, "mux": 4, "ops": 1, "status": "proven", "rounds": 2, "queries": 1386248, "max_leaf": 11, "nodes": 22, "seconds": 0.9}
+{"bench": "itc99", "circuit": "b11_C", "output": 26, "support": 20, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 2, "queries": 22272, "max_leaf": 11, "nodes": 2, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b11_C", "output": 32, "support": 7, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 10048, "max_leaf": 6, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b12_C", "output": 8, "support": 8, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 32768, "max_leaf": 8, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b12_C", "output": 16, "support": 8, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 32768, "max_leaf": 8, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b12_C", "output": 23, "support": 8, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 32768, "max_leaf": 8, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b12_C", "output": 39, "support": 8, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 32768, "max_leaf": 8, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b12_C", "output": 66, "support": 8, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 32768, "max_leaf": 8, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b12_C", "output": 85, "support": 16, "leaves": 5, "depth": 4, "mux": 4, "ops": 0, "status": "proven", "rounds": 8, "queries": 2299033, "max_leaf": 12, "nodes": 40, "seconds": 0.6}
+{"bench": "itc99", "circuit": "b12_C", "output": 92, "support": 23, "leaves": 11, "depth": 10, "mux": 1, "ops": 9, "status": "proven", "rounds": 3, "queries": 1286047, "max_leaf": 12, "nodes": 43, "seconds": 0.5}
+{"bench": "itc99", "circuit": "b12_C", "output": 111, "support": 19, "leaves": 7, "depth": 4, "mux": 1, "ops": 3, "status": "proven", "rounds": 5, "queries": 776036, "max_leaf": 12, "nodes": 27, "seconds": 0.3}
+{"bench": "itc99", "circuit": "b13_C", "output": 15, "support": 6, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 16448, "max_leaf": 6, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b13_C", "output": 20, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 16400, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b13_C", "output": 23, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 16400, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b13_C", "output": 26, "support": 4, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 16400, "max_leaf": 4, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b13_C", "output": 31, "support": 15, "leaves": 4, "depth": 3, "mux": 3, "ops": 0, "status": "proven", "rounds": 4, "queries": 649067, "max_leaf": 12, "nodes": 19, "seconds": 0.2}
+{"bench": "itc99", "circuit": "b13_C", "output": 36, "support": 11, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 2, "queries": 35840, "max_leaf": 11, "nodes": 2, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b13_C", "output": 45, "support": 5, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 16416, "max_leaf": 5, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b13_C", "output": 57, "support": 5, "leaves": 1, "depth": 0, "mux": 0, "ops": 0, "status": "proven", "rounds": 1, "queries": 16416, "max_leaf": 5, "nodes": 1, "seconds": 0.0}
+{"bench": "itc99", "circuit": "b14_C", "output": 83, "support": 33, "leaves": 32, "depth": 4, "mux": 1, "ops": 3, "status": "proven", "rounds": 2, "queries": 1113046, "max_leaf": 4, "nodes": 37, "seconds": 0.5}
+{"bench": "itc99", "circuit": "b14_C", "output": 107, "support": 31, "leaves": 20, "depth": 19, "mux": 17, "ops": 2, "status": "proven", "rounds": 5, "queries": 12159270, "max_leaf": 12, "nodes": 142, "seconds": 6.3}
+{"bench": "itc99", "circuit": "b05_C", "output": 62, "support": 25, "status": "budget", "rounds": 29, "queries": 151280063, "max_leaf": 12, "nodes": 1989, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b14_C", "output": 123, "support": 100, "status": "budget", "rounds": 7, "queries": 66950364, "max_leaf": 12, "nodes": 529, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b14_C", "output": 196, "support": 145, "status": "budget", "rounds": 3, "queries": 43540475, "max_leaf": 12, "nodes": 177, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b14_C", "output": 240, "support": 41, "leaves": 78, "depth": 24, "mux": 77, "ops": 0, "status": "proven", "rounds": 12, "queries": 159776027, "max_leaf": 12, "nodes": 1031, "seconds": 99.7}
+{"bench": "itc99", "circuit": "b14_C", "output": 248, "support": 49, "status": "budget", "rounds": 12, "queries": 179510513, "max_leaf": 12, "nodes": 1059, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b14_C", "output": 263, "support": 63, "status": "budget", "rounds": 8, "queries": 166315435, "max_leaf": 12, "nodes": 1193, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b14_C", "output": 292, "support": 190, "status": "budget", "rounds": 3, "queries": 31835025, "max_leaf": 12, "nodes": 337, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b15_C", "output": 279, "support": 151, "status": "budget", "rounds": 9, "queries": 34262767, "max_leaf": 12, "nodes": 338, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b15_C", "output": 295, "support": 177, "status": "budget", "rounds": 4, "queries": 23177543, "max_leaf": 12, "nodes": 137, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b15_C", "output": 311, "support": 209, "status": "budget", "rounds": 3, "queries": 23687098, "max_leaf": 12, "nodes": 80, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b15_C", "output": 367, "support": 145, "status": "budget", "rounds": 16, "queries": 52127978, "max_leaf": 12, "nodes": 767, "seconds": 120.1}
+{"bench": "itc99", "circuit": "b15_C", "output": 401, "support": 147, "status": "budget", "rounds": 11, "queries": 48797732, "max_leaf": 12, "nodes": 669, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b15_C", "output": 442, "support": 157, "status": "budget", "rounds": 11, "queries": 38373081, "max_leaf": 12, "nodes": 575, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b15_C", "output": 446, "support": 173, "status": "budget", "rounds": 10, "queries": 25221589, "max_leaf": 12, "nodes": 365, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b15_C", "output": 502, "support": 303, "status": "budget", "rounds": 4, "queries": 18347687, "max_leaf": 12, "nodes": 81, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b20_C", "output": 35, "support": 62, "status": "budget", "rounds": 28, "queries": 96067782, "max_leaf": 12, "nodes": 1507, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b20_C", "output": 86, "support": 81, "status": "budget", "rounds": 6, "queries": 71422332, "max_leaf": 12, "nodes": 313, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b20_C", "output": 215, "support": 48, "status": "budget", "rounds": 10, "queries": 107848199, "max_leaf": 12, "nodes": 590, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b20_C", "output": 418, "support": 242, "status": "budget", "rounds": 4, "queries": 25477149, "max_leaf": 12, "nodes": 165, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b20_C", "output": 429, "support": 69, "status": "budget", "rounds": 3, "queries": 52476918, "max_leaf": 12, "nodes": 553, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b20_C", "output": 465, "support": 53, "status": "budget", "rounds": 10, "queries": 135891357, "max_leaf": 12, "nodes": 1194, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b20_C", "output": 477, "support": 63, "status": "budget", "rounds": 8, "queries": 132547894, "max_leaf": 12, "nodes": 857, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b20_C", "output": 481, "support": 263, "status": "budget", "rounds": 1, "queries": 17789554, "max_leaf": 12, "nodes": 225, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b22_C", "output": 61, "support": 31, "leaves": 20, "depth": 19, "mux": 17, "ops": 2, "status": "proven", "rounds": 5, "queries": 12725528, "max_leaf": 12, "nodes": 142, "seconds": 14.4}
+{"bench": "itc99", "circuit": "b22_C", "output": 79, "support": 31, "leaves": 20, "depth": 19, "mux": 17, "ops": 2, "status": "proven", "rounds": 3, "queries": 6227094, "max_leaf": 12, "nodes": 70, "seconds": 6.8}
+{"bench": "itc99", "circuit": "b22_C", "output": 85, "support": 31, "leaves": 20, "depth": 19, "mux": 17, "ops": 2, "status": "proven", "rounds": 4, "queries": 7368400, "max_leaf": 12, "nodes": 103, "seconds": 8.3}
+{"bench": "itc99", "circuit": "b22_C", "output": 7, "support": 39, "status": "budget", "rounds": 7, "queries": 75177158, "max_leaf": 12, "nodes": 1034, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b22_C", "output": 87, "support": 89, "status": "budget", "rounds": 7, "queries": 45118156, "max_leaf": 12, "nodes": 508, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b22_C", "output": 276, "support": 47, "leaves": 27, "depth": 10, "mux": 15, "ops": 11, "status": "proven", "rounds": 17, "queries": 38404480, "max_leaf": 12, "nodes": 460, "seconds": 47.8}
+{"bench": "itc99", "circuit": "b22_C", "output": 197, "support": 55, "status": "budget", "rounds": 1, "queries": 49873547, "max_leaf": 12, "nodes": 546, "seconds": 120.0}
+{"bench": "itc99", "circuit": "b22_C", "output": 494, "support": 117, "status": "budget", "rounds": 1, "queries": 40918311, "max_leaf": 12, "nodes": 585, "seconds": 120.0}
+# Black-box decomposition learning (experimental, not frozen v4)
+
+Same 170 targets as the control ceiling: outputs frozen v4 left unproven (seed 0, protocol v2.1), up to 8 per circuit. Membership queries only; tables at most 12 inputs; disjoint OR/AND/XOR decomposition and Shannon splits; 120 s learning, proof by Z3 against the cone. *Beyond table*: output support above 12.
+
+| circuit | outputs | support > 12 | ceiling split: proven | decomp: proven | decomp: proven, support > 12 | median queries (proven, > 12) |
+|---|---:|---:|---:|---:|---:|---:|
+| c880 | 8 | 8 | 0 | 2 | 2 | 60966739 |
+| c1355 | 8 | 8 | 0 | 0 | 0 | - |
+| c1908 | 8 | 8 | 0 | 1 | 1 | 6279305 |
+| c2670 | 8 | 2 | 7 | 8 | 2 | 36157537 |
+| c3540 | 8 | 8 | 0 | 2 | 2 | 58550967 |
+| c5315 | 8 | 7 | 4 | 7 | 6 | 5775862 |
+| c6288 | 8 | 8 | 0 | 0 | 0 | - |
+| c7552 | 8 | 8 | 0 | 1 | 1 | 34386708 |
+| b03_C | 8 | 2 | 8 | 8 | 2 | 244992 |
+| b04_C | 8 | 2 | 6 | 8 | 2 | 1532832 |
+| b05_C | 8 | 3 | 5 | 7 | 2 | 3871656 |
+| b07_C | 8 | 5 | 3 | 8 | 5 | 6444858 |
+| b08_C | 8 | 3 | 8 | 8 | 3 | 534980 |
+| b09_C | 8 | 2 | 6 | 8 | 2 | 4347557 |
+| b10_C | 2 | 1 | 2 | 2 | 1 | 171203 |
+| b11_C | 8 | 5 | 7 | 8 | 5 | 1386248 |
+| b12_C | 8 | 3 | 6 | 8 | 3 | 1286047 |
+| b13_C | 8 | 1 | 8 | 8 | 1 | 649067 |
+| b14_C | 8 | 8 | 0 | 3 | 3 | 12159270 |
+| b15_C | 8 | 8 | 0 | 0 | 0 | - |
+| b20_C | 8 | 8 | 0 | 0 | 0 | - |
+| b22_C | 8 | 8 | 0 | 4 | 4 | 10046964 |
+| **total** | **170** | **116** | **70** | **101** | **47** | |

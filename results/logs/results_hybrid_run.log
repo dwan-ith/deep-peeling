@@ -1,0 +1,409 @@
+[bench] 432 runs, 0 already done, 432 to go -> .\results\hybrid\A2.jsonl
+[bench] 25/432 done, 10s
+[bench] 50/432 done, 53s
+[bench] 75/432 done, 160s
+[bench] 100/432 done, 199s
+[bench] 125/432 done, 306s
+[bench] 150/432 done, 486s
+[bench] 175/432 done, 557s
+[bench] 200/432 done, 923s
+[bench] 432 runs, 203 already done, 229 to go -> .\results\hybrid\A2.jsonl
+[bench] 25/229 done, 76s
+[bench] 50/229 done, 127s
+[bench] 75/229 done, 461s
+[bench] 100/229 done, 479s
+[bench] 125/229 done, 557s
+[bench] 150/229 done, 865s
+[bench] 175/229 done, 895s
+[bench] 200/229 done, 932s
+[bench] 225/229 done, 1127s
+[bench] 229/229 done, 1139s
+[A2] finished in 1140s
+[bench] 1050 runs, 0 already done, 1050 to go -> .\results\hybrid\D.jsonl
+[bench] 25/1050 done, 5s
+[bench] 50/1050 done, 6s
+[bench] 75/1050 done, 6s
+[bench] 100/1050 done, 7s
+[bench] 125/1050 done, 8s
+[bench] 150/1050 done, 8s
+[bench] 175/1050 done, 9s
+[bench] 200/1050 done, 10s
+[bench] 225/1050 done, 28s
+[bench] 250/1050 done, 33s
+[bench] 275/1050 done, 37s
+[bench] 300/1050 done, 45s
+[bench] 325/1050 done, 59s
+[bench] 350/1050 done, 78s
+[bench] 375/1050 done, 98s
+[bench] 400/1050 done, 116s
+[bench] 425/1050 done, 144s
+[bench] 450/1050 done, 207s
+[bench] 475/1050 done, 240s
+[bench] 500/1050 done, 266s
+[bench] 525/1050 done, 290s
+[bench] 550/1050 done, 312s
+[bench] 575/1050 done, 327s
+[bench] 600/1050 done, 349s
+[bench] 625/1050 done, 368s
+[bench] 650/1050 done, 370s
+[bench] 675/1050 done, 371s
+[bench] 700/1050 done, 372s
+[bench] 725/1050 done, 374s
+[bench] 750/1050 done, 375s
+[bench] 775/1050 done, 377s
+[bench] 800/1050 done, 378s
+[bench] 825/1050 done, 379s
+[bench] 850/1050 done, 381s
+[bench] 875/1050 done, 382s
+[bench] 900/1050 done, 383s
+[bench] 925/1050 done, 384s
+[bench] 950/1050 done, 385s
+[bench] 975/1050 done, 385s
+[bench] 1000/1050 done, 386s
+[bench] 1025/1050 done, 387s
+[bench] 1050/1050 done, 391s
+[D] finished in 393s
+[bench] 4752 runs, 0 already done, 4752 to go -> .\results\hybrid\A.jsonl
+[bench] 25/4752 done, 5s
+[bench] 50/4752 done, 5s
+[bench] 75/4752 done, 5s
+[bench] 100/4752 done, 6s
+[bench] 125/4752 done, 7s
+[bench] 150/4752 done, 8s
+[bench] 175/4752 done, 8s
+[bench] 200/4752 done, 9s
+[bench] 225/4752 done, 9s
+[bench] 250/4752 done, 10s
+[bench] 275/4752 done, 10s
+[bench] 300/4752 done, 11s
+[bench] 325/4752 done, 11s
+[bench] 350/4752 done, 12s
+[bench] 375/4752 done, 12s
+[bench] 400/4752 done, 13s
+[bench] 425/4752 done, 13s
+[bench] 450/4752 done, 14s
+[bench] 475/4752 done, 14s
+[bench] 500/4752 done, 15s
+[bench] 525/4752 done, 15s
+[bench] 550/4752 done, 15s
+[bench] 575/4752 done, 16s
+[bench] 600/4752 done, 17s
+[bench] 625/4752 done, 17s
+[bench] 650/4752 done, 17s
+[bench] 675/4752 done, 18s
+[bench] 700/4752 done, 19s
+[bench] 725/4752 done, 36s
+[bench] 750/4752 done, 47s
+[bench] 775/4752 done, 68s
+[bench] 800/4752 done, 82s
+[bench] 825/4752 done, 101s
+[bench] 850/4752 done, 125s
+[bench] 875/4752 done, 139s
+[bench] 900/4752 done, 152s
+[bench] 925/4752 done, 166s
+[bench] 950/4752 done, 179s
+[bench] 975/4752 done, 179s
+[bench] 1000/4752 done, 192s
+[bench] 1025/4752 done, 218s
+[bench] 1050/4752 done, 234s
+[bench] 1075/4752 done, 250s
+[bench] 1100/4752 done, 267s
+[bench] 1125/4752 done, 275s
+[bench] 1150/4752 done, 293s
+[bench] 1175/4752 done, 314s
+[bench] 1200/4752 done, 331s
+[bench] 1225/4752 done, 339s
+[bench] 1250/4752 done, 345s
+[bench] 1275/4752 done, 350s
+[bench] 1300/4752 done, 356s
+[bench] 1325/4752 done, 364s
+[bench] 1350/4752 done, 380s
+[bench] 1375/4752 done, 402s
+[bench] 1400/4752 done, 420s
+[bench] 1425/4752 done, 436s
+[bench] 1450/4752 done, 546s
+[bench] 1475/4752 done, 722s
+[bench] 1500/4752 done, 888s
+[bench] 1525/4752 done, 1067s
+[bench] 1550/4752 done, 1232s
+[bench] 1575/4752 done, 1398s
+[bench] 1600/4752 done, 1437s
+[bench] 1625/4752 done, 1606s
+[bench] 1650/4752 done, 1770s
+[bench] 1675/4752 done, 1952s
+[bench] 1700/4752 done, 2129s
+[bench] 1725/4752 done, 2300s
+[bench] 1750/4752 done, 2471s
+[bench] 1775/4752 done, 2641s
+[bench] 1800/4752 done, 2816s
+[bench] 1825/4752 done, 2989s
+[bench] 1850/4752 done, 3152s
+[bench] 1875/4752 done, 3240s
+[bench] 1900/4752 done, 3241s
+[bench] 1925/4752 done, 3243s
+[bench] 1950/4752 done, 3245s
+[bench] 1975/4752 done, 3249s
+[bench] 2000/4752 done, 3252s
+[bench] 2025/4752 done, 3254s
+[bench] 2050/4752 done, 3256s
+[bench] 2075/4752 done, 3259s
+[bench] 2100/4752 done, 3263s
+[bench] 2125/4752 done, 3264s
+[bench] 2150/4752 done, 3265s
+[bench] 2175/4752 done, 3267s
+[bench] 2200/4752 done, 3270s
+[bench] 2225/4752 done, 3276s
+[bench] 2250/4752 done, 3276s
+[bench] 2275/4752 done, 3277s
+[bench] 2300/4752 done, 3278s
+[bench] 2325/4752 done, 3280s
+[bench] 2350/4752 done, 3283s
+[bench] 2375/4752 done, 3285s
+[bench] 2400/4752 done, 3286s
+[bench] 2425/4752 done, 3286s
+[bench] 2450/4752 done, 3288s
+[bench] 2475/4752 done, 3290s
+[bench] 2500/4752 done, 3290s
+[bench] 2525/4752 done, 3291s
+[bench] 2550/4752 done, 3291s
+[bench] 2575/4752 done, 3292s
+[bench] 2600/4752 done, 3293s
+[bench] 2625/4752 done, 3293s
+[bench] 2650/4752 done, 3294s
+[bench] 2675/4752 done, 3295s
+[bench] 2700/4752 done, 3297s
+[bench] 2725/4752 done, 3298s
+[bench] 2750/4752 done, 3299s
+[bench] 2775/4752 done, 3300s
+[bench] 2800/4752 done, 3301s
+[bench] 2825/4752 done, 3303s
+[bench] 2850/4752 done, 3303s
+[bench] 2875/4752 done, 3303s
+[bench] 2900/4752 done, 3304s
+[bench] 2925/4752 done, 3305s
+[bench] 2950/4752 done, 3307s
+[bench] 2975/4752 done, 3307s
+[bench] 3000/4752 done, 3308s
+[bench] 3025/4752 done, 3309s
+[bench] 3050/4752 done, 3310s
+[bench] 3075/4752 done, 3311s
+[bench] 3100/4752 done, 3311s
+[bench] 3125/4752 done, 3311s
+[bench] 3150/4752 done, 3311s
+[bench] 3175/4752 done, 3311s
+[bench] 3200/4752 done, 3311s
+[bench] 3225/4752 done, 3311s
+[bench] 3250/4752 done, 3311s
+[bench] 3275/4752 done, 3311s
+[bench] 3300/4752 done, 3311s
+[bench] 3325/4752 done, 3311s
+[bench] 3350/4752 done, 3311s
+[bench] 3375/4752 done, 3311s
+[bench] 3400/4752 done, 3311s
+[bench] 3425/4752 done, 3311s
+[bench] 3450/4752 done, 3311s
+[bench] 3475/4752 done, 3311s
+[bench] 3500/4752 done, 3311s
+[bench] 3525/4752 done, 3311s
+[bench] 3550/4752 done, 3311s
+[bench] 3575/4752 done, 3311s
+[bench] 3600/4752 done, 3311s
+[bench] 3625/4752 done, 3311s
+[bench] 3650/4752 done, 3311s
+[bench] 3675/4752 done, 3311s
+[bench] 3700/4752 done, 3311s
+[bench] 3725/4752 done, 3311s
+[bench] 3750/4752 done, 3311s
+[bench] 3775/4752 done, 3311s
+[bench] 3800/4752 done, 3311s
+[bench] 3825/4752 done, 3311s
+[bench] 3850/4752 done, 3311s
+[bench] 3875/4752 done, 3311s
+[bench] 3900/4752 done, 3311s
+[bench] 3925/4752 done, 3311s
+[bench] 3950/4752 done, 3311s
+[bench] 3975/4752 done, 3311s
+[bench] 4000/4752 done, 3311s
+[bench] 4025/4752 done, 3311s
+[bench] 4050/4752 done, 3311s
+[bench] 4075/4752 done, 3311s
+[bench] 4100/4752 done, 3311s
+[bench] 4125/4752 done, 3311s
+[bench] 4150/4752 done, 3311s
+[bench] 4175/4752 done, 3311s
+[bench] 4200/4752 done, 3311s
+[bench] 4225/4752 done, 3311s
+[bench] 4250/4752 done, 3311s
+[bench] 4275/4752 done, 3311s
+[bench] 4300/4752 done, 3311s
+[bench] 4325/4752 done, 3311s
+[bench] 4350/4752 done, 3311s
+[bench] 4375/4752 done, 3311s
+[bench] 4400/4752 done, 3311s
+[bench] 4425/4752 done, 3311s
+[bench] 4450/4752 done, 3311s
+[bench] 4475/4752 done, 3311s
+[bench] 4500/4752 done, 3311s
+[bench] 4525/4752 done, 3311s
+[bench] 4550/4752 done, 3311s
+[bench] 4575/4752 done, 3311s
+[bench] 4600/4752 done, 3311s
+[bench] 4625/4752 done, 3311s
+[bench] 4650/4752 done, 3311s
+[bench] 4675/4752 done, 3311s
+[bench] 4700/4752 done, 3311s
+[bench] 4725/4752 done, 3311s
+[bench] 4750/4752 done, 3311s
+[bench] 4752/4752 done, 3311s
+[A] finished in 3311s
+[bench] 420 runs, 0 already done, 420 to go -> .\results\hybrid\B.jsonl
+[bench] 25/420 done, 6s
+[bench] 50/420 done, 6s
+[bench] 75/420 done, 31s
+[bench] 100/420 done, 49s
+[bench] 125/420 done, 138s
+[bench] 150/420 done, 317s
+[bench] 175/420 done, 476s
+[bench] 200/420 done, 478s
+[bench] 225/420 done, 479s
+[bench] 250/420 done, 480s
+[bench] 275/420 done, 482s
+[bench] 300/420 done, 502s
+[bench] 325/420 done, 524s
+[bench] 350/420 done, 524s
+[bench] 375/420 done, 524s
+[bench] 400/420 done, 524s
+[bench] 420/420 done, 524s
+[B] finished in 524s
+[bench] 75 runs, 0 already done, 75 to go -> .\results\hybrid\C.jsonl
+[bench] 25/75 done, 16s
+[bench] 50/75 done, 85s
+[bench] 75/75 done, 117s
+[C] finished in 119s
+[bench] 72 runs, 0 already done, 72 to go -> .\results\hybrid\F.jsonl
+[bench] 25/72 done, 5s
+[bench] 50/72 done, 9s
+[bench] 72/72 done, 20s
+[F] finished in 20s
+[E] {'family': 'par_and_thr', 'n': 64, 'N': 128, 'seed': 0, 'proven': False, 'rounds': 1, 'status': 'learner produced no exact circuit', 'seconds': 2.26, 'proof_seconds': 0.01}
+[E] {'family': 'par_and_thr', 'n': 64, 'N': 128, 'seed': 1, 'proven': False, 'rounds': 2, 'status': 'learner produced no exact circuit', 'seconds': 0.09, 'proof_seconds': 0.02}
+[E] {'family': 'par_and_thr', 'n': 64, 'N': 128, 'seed': 2, 'proven': False, 'rounds': 2, 'status': 'learner produced no exact circuit', 'seconds': 0.09, 'proof_seconds': 0.02}
+[E] {'family': 'par_and_thr', 'n': 64, 'N': 256, 'seed': 0, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.02, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 64, 'N': 256, 'seed': 1, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.02, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 64, 'N': 256, 'seed': 2, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.02, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 64, 'N': 512, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.04, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 64, 'N': 512, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.04, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 64, 'N': 512, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.03, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 64, 'N': 1024, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.04, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 64, 'N': 1024, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.05, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 64, 'N': 1024, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.05, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 256, 'N': 512, 'seed': 0, 'proven': False, 'rounds': 2, 'status': 'learner produced no exact circuit', 'seconds': 3.81, 'proof_seconds': 0.05}
+[E] {'family': 'par_and_thr', 'n': 256, 'N': 512, 'seed': 1, 'proven': False, 'rounds': 2, 'status': 'learner produced no exact circuit', 'seconds': 4.89, 'proof_seconds': 0.04}
+[E] {'family': 'par_and_thr', 'n': 256, 'N': 512, 'seed': 2, 'proven': False, 'rounds': 2, 'status': 'learner produced no exact circuit', 'seconds': 4.42, 'proof_seconds': 0.04}
+[E] {'family': 'par_and_thr', 'n': 256, 'N': 1024, 'seed': 0, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.45, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 256, 'N': 1024, 'seed': 1, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.45, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 256, 'N': 1024, 'seed': 2, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.43, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 256, 'N': 2048, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.56, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 256, 'N': 2048, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.57, 'proof_seconds': 0.01}
+[E] {'family': 'par_and_thr', 'n': 256, 'N': 2048, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.96, 'proof_seconds': 0.01}
+[E] {'family': 'par_and_thr', 'n': 256, 'N': 4096, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.68, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 256, 'N': 4096, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.9, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 256, 'N': 4096, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.73, 'proof_seconds': 0.01}
+[E] {'family': 'par_and_thr', 'n': 1024, 'N': 2048, 'seed': 0, 'proven': False, 'rounds': 2, 'status': 'learner produced no exact circuit', 'seconds': 1020.83, 'proof_seconds': 0.3}
+[E] {'family': 'par_and_thr', 'n': 1024, 'N': 2048, 'seed': 1, 'proven': False, 'rounds': 2, 'status': 'learner produced no exact circuit', 'seconds': 73959.4, 'proof_seconds': 0.8}
+[E] {'family': 'par_and_thr', 'n': 1024, 'N': 2048, 'seed': 2, 'proven': False, 'rounds': 2, 'status': 'learner produced no exact circuit', 'seconds': 1743.07, 'proof_seconds': 0.37}
+[E] {'family': 'par_and_thr', 'n': 1024, 'N': 4096, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 58.36, 'proof_seconds': 0.04}
+[E] {'family': 'par_and_thr', 'n': 1024, 'N': 4096, 'seed': 1, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 54.33, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 1024, 'N': 4096, 'seed': 2, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 53.47, 'proof_seconds': 0.0}
+[E] {'family': 'par_and_thr', 'n': 1024, 'N': 8192, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 58.55, 'proof_seconds': 0.03}
+[E] {'family': 'par_and_thr', 'n': 1024, 'N': 8192, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 53.97, 'proof_seconds': 0.02}
+[E] {'family': 'par_and_thr', 'n': 1024, 'N': 8192, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 32.38, 'proof_seconds': 0.02}
+[E] {'family': 'par_and_thr', 'n': 1024, 'N': 16384, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 32.99, 'proof_seconds': 0.02}
+[E] {'family': 'par_and_thr', 'n': 1024, 'N': 16384, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 38.97, 'proof_seconds': 0.01}
+[E] {'family': 'par_and_thr', 'n': 1024, 'N': 16384, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 33.4, 'proof_seconds': 0.02}
+[E] {'family': 'mod3_and_thr', 'n': 64, 'N': 128, 'seed': 0, 'proven': False, 'rounds': 45, 'status': 'learner produced no exact circuit', 'seconds': 2.36, 'proof_seconds': 0.7}
+[E] {'family': 'mod3_and_thr', 'n': 64, 'N': 128, 'seed': 1, 'proven': False, 'rounds': 44, 'status': 'learner produced no exact circuit', 'seconds': 2.31, 'proof_seconds': 0.7}
+[E] {'family': 'mod3_and_thr', 'n': 64, 'N': 128, 'seed': 2, 'proven': False, 'rounds': 56, 'status': 'learner produced no exact circuit', 'seconds': 3.1, 'proof_seconds': 0.89}
+[E] {'family': 'mod3_and_thr', 'n': 64, 'N': 256, 'seed': 0, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.02, 'proof_seconds': 0.0}
+[E] {'family': 'mod3_and_thr', 'n': 64, 'N': 256, 'seed': 1, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.02, 'proof_seconds': 0.0}
+[E] {'family': 'mod3_and_thr', 'n': 64, 'N': 256, 'seed': 2, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.03, 'proof_seconds': 0.0}
+[E] {'family': 'mod3_and_thr', 'n': 64, 'N': 512, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.05, 'proof_seconds': 0.0}
+[E] {'family': 'mod3_and_thr', 'n': 64, 'N': 512, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.06, 'proof_seconds': 0.02}
+[E] {'family': 'mod3_and_thr', 'n': 64, 'N': 512, 'seed': 2, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.02, 'proof_seconds': 0.0}
+[E] {'family': 'mod3_and_thr', 'n': 64, 'N': 1024, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.06, 'proof_seconds': 0.0}
+[E] {'family': 'mod3_and_thr', 'n': 64, 'N': 1024, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.06, 'proof_seconds': 0.02}
+[E] {'family': 'mod3_and_thr', 'n': 64, 'N': 1024, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.07, 'proof_seconds': 0.0}
+[E] {'family': 'mod3_and_thr', 'n': 256, 'N': 512, 'seed': 0, 'proven': False, 'rounds': 60, 'status': 'round budget exhausted', 'seconds': 174.39, 'proof_seconds': 8.12}
+[E] {'family': 'mod3_and_thr', 'n': 256, 'N': 512, 'seed': 1, 'proven': False, 'rounds': 60, 'status': 'round budget exhausted', 'seconds': 184.8, 'proof_seconds': 8.01}
+[E] {'family': 'mod3_and_thr', 'n': 256, 'N': 512, 'seed': 2, 'proven': False, 'rounds': 60, 'status': 'round budget exhausted', 'seconds': 294.51, 'proof_seconds': 13.61}
+[E] {'family': 'mod3_and_thr', 'n': 256, 'N': 1024, 'seed': 0, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 3.66, 'proof_seconds': 0.0}
+[E] {'family': 'mod3_and_thr', 'n': 256, 'N': 1024, 'seed': 1, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 3.48, 'proof_seconds': 0.0}
+[E] {'family': 'mod3_and_thr', 'n': 256, 'N': 1024, 'seed': 2, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 3.2, 'proof_seconds': 0.0}
+[E] {'family': 'mod3_and_thr', 'n': 256, 'N': 2048, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 5.48, 'proof_seconds': 0.07}
+[E] {'family': 'mod3_and_thr', 'n': 256, 'N': 2048, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 5.67, 'proof_seconds': 0.05}
+[E] {'family': 'mod3_and_thr', 'n': 256, 'N': 2048, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 5.23, 'proof_seconds': 0.2}
+[E] {'family': 'mod3_and_thr', 'n': 256, 'N': 4096, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 5.81, 'proof_seconds': 0.06}
+[E] {'family': 'mod3_and_thr', 'n': 256, 'N': 4096, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 5.88, 'proof_seconds': 0.06}
+[E] {'family': 'mod3_and_thr', 'n': 256, 'N': 4096, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 4.65, 'proof_seconds': 0.22}
+True, 'rounds': 0, 'status': 'equivalent', 'seconds': 64.49, 'proof_seconds': 0.07}
+[E] {'family': 'code_and_weight', 'n': 64, 'N': 128, 'seed': 0, 'proven': False, 'rounds': 26, 'status': 'learner produced no exact circuit', 'seconds': 2.22, 'proof_seconds': 0.44}
+[E] {'family': 'code_and_weight', 'n': 64, 'N': 128, 'seed': 1, 'proven': False, 'rounds': 5, 'status': 'learner produced no exact circuit', 'seconds': 0.46, 'proof_seconds': 0.1}
+[E] {'family': 'code_and_weight', 'n': 64, 'N': 128, 'seed': 2, 'proven': False, 'rounds': 21, 'status': 'learner produced no exact circuit', 'seconds': 1.83, 'proof_seconds': 0.35}
+[E] {'family': 'code_and_weight', 'n': 64, 'N': 256, 'seed': 0, 'proven': False, 'rounds': 17, 'status': 'learner produced no exact circuit', 'seconds': 2.47, 'proof_seconds': 0.35}
+[E] {'family': 'code_and_weight', 'n': 64, 'N': 256, 'seed': 1, 'proven': False, 'rounds': 2, 'status': 'learner produced no exact circuit', 'seconds': 0.26, 'proof_seconds': 0.04}
+[E] {'family': 'code_and_weight', 'n': 64, 'N': 256, 'seed': 2, 'proven': False, 'rounds': 7, 'status': 'learner produced no exact circuit', 'seconds': 0.88, 'proof_seconds': 0.15}
+[E] {'family': 'code_and_weight', 'n': 64, 'N': 512, 'seed': 0, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.04, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 64, 'N': 512, 'seed': 1, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.04, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 64, 'N': 512, 'seed': 2, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.04, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 64, 'N': 1024, 'seed': 0, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.06, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 64, 'N': 1024, 'seed': 1, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.06, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 64, 'N': 1024, 'seed': 2, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.06, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 256, 'N': 512, 'seed': 0, 'proven': False, 'rounds': 8, 'status': 'learner produced no exact circuit', 'seconds': 27.21, 'proof_seconds': 0.36}
+[E] {'family': 'code_and_weight', 'n': 256, 'N': 512, 'seed': 1, 'proven': False, 'rounds': 14, 'status': 'learner produced no exact circuit', 'seconds': 40.92, 'proof_seconds': 0.59}
+[E] {'family': 'code_and_weight', 'n': 256, 'N': 512, 'seed': 2, 'proven': False, 'rounds': 12, 'status': 'learner produced no exact circuit', 'seconds': 38.27, 'proof_seconds': 0.53}
+[E] {'family': 'code_and_weight', 'n': 256, 'N': 1024, 'seed': 0, 'proven': False, 'rounds': 1, 'status': 'learner produced no exact circuit', 'seconds': 5.44, 'proof_seconds': 0.06}
+[E] {'family': 'code_and_weight', 'n': 256, 'N': 1024, 'seed': 1, 'proven': False, 'rounds': 2, 'status': 'learner produced no exact circuit', 'seconds': 12.01, 'proof_seconds': 0.11}
+[E] {'family': 'code_and_weight', 'n': 256, 'N': 1024, 'seed': 2, 'proven': False, 'rounds': 2, 'status': 'learner produced no exact circuit', 'seconds': 11.75, 'proof_seconds': 0.11}
+[E] {'family': 'code_and_weight', 'n': 256, 'N': 2048, 'seed': 0, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.84, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 256, 'N': 2048, 'seed': 1, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.76, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 256, 'N': 2048, 'seed': 2, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 0.73, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 256, 'N': 4096, 'seed': 0, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 1.2, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 256, 'N': 4096, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 1.31, 'proof_seconds': 0.01}
+[E] {'family': 'code_and_weight', 'n': 256, 'N': 4096, 'seed': 2, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 1.19, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 1024, 'N': 8192, 'seed': 0, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 39.48, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 1024, 'N': 8192, 'seed': 1, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 39.07, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 1024, 'N': 8192, 'seed': 2, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 40.79, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 1024, 'N': 16384, 'seed': 0, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 60.55, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 1024, 'N': 16384, 'seed': 1, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 61.11, 'proof_seconds': 0.0}
+[E] {'family': 'code_and_weight', 'n': 1024, 'N': 16384, 'seed': 2, 'proven': False, 'rounds': 0, 'status': 'learner produced no exact circuit', 'seconds': 62.21, 'proof_seconds': 0.0}
+[E] {'family': 'thr_only', 'n': 64, 'N': 128, 'seed': 0, 'proven': True, 'rounds': 13, 'status': 'equivalent', 'seconds': 1.41, 'proof_seconds': 0.22}
+[E] {'family': 'thr_only', 'n': 64, 'N': 128, 'seed': 1, 'proven': True, 'rounds': 13, 'status': 'equivalent', 'seconds': 1.38, 'proof_seconds': 0.22}
+[E] {'family': 'thr_only', 'n': 64, 'N': 128, 'seed': 2, 'proven': True, 'rounds': 4, 'status': 'equivalent', 'seconds': 0.47, 'proof_seconds': 0.07}
+[E] {'family': 'thr_only', 'n': 64, 'N': 256, 'seed': 0, 'proven': True, 'rounds': 2, 'status': 'equivalent', 'seconds': 0.31, 'proof_seconds': 0.04}
+[E] {'family': 'thr_only', 'n': 64, 'N': 256, 'seed': 1, 'proven': True, 'rounds': 6, 'status': 'equivalent', 'seconds': 0.77, 'proof_seconds': 0.11}
+[E] {'family': 'thr_only', 'n': 64, 'N': 256, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.09, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 64, 'N': 512, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.11, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 64, 'N': 512, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.11, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 64, 'N': 512, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.11, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 64, 'N': 1024, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.13, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 64, 'N': 1024, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.16, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 64, 'N': 1024, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 0.13, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 256, 'N': 512, 'seed': 0, 'proven': True, 'rounds': 3, 'status': 'equivalent', 'seconds': 5.69, 'proof_seconds': 0.12}
+[E] {'family': 'thr_only', 'n': 256, 'N': 512, 'seed': 1, 'proven': True, 'rounds': 2, 'status': 'equivalent', 'seconds': 3.89, 'proof_seconds': 0.08}
+[E] {'family': 'thr_only', 'n': 256, 'N': 512, 'seed': 2, 'proven': True, 'rounds': 4, 'status': 'equivalent', 'seconds': 6.71, 'proof_seconds': 0.16}
+[E] {'family': 'thr_only', 'n': 256, 'N': 1024, 'seed': 0, 'proven': True, 'rounds': 1, 'status': 'equivalent', 'seconds': 5.4, 'proof_seconds': 0.05}
+[E] {'family': 'thr_only', 'n': 256, 'N': 1024, 'seed': 1, 'proven': True, 'rounds': 1, 'status': 'equivalent', 'seconds': 4.92, 'proof_seconds': 0.06}
+[E] {'family': 'thr_only', 'n': 256, 'N': 1024, 'seed': 2, 'proven': True, 'rounds': 1, 'status': 'equivalent', 'seconds': 6.34, 'proof_seconds': 0.06}
+[E] {'family': 'thr_only', 'n': 256, 'N': 2048, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 2.3, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 256, 'N': 2048, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 2.14, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 256, 'N': 2048, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 2.33, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 256, 'N': 4096, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 2.17, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 256, 'N': 4096, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 2.3, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 256, 'N': 4096, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 2.23, 'proof_seconds': 0.01}
+[E] {'family': 'thr_only', 'n': 1024, 'N': 8192, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 66.08, 'proof_seconds': 0.03}
+[E] {'family': 'thr_only', 'n': 1024, 'N': 8192, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 80.09, 'proof_seconds': 0.03}
+[E] {'family': 'thr_only', 'n': 1024, 'N': 8192, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 147.68, 'proof_seconds': 0.03}
+[E] {'family': 'thr_only', 'n': 1024, 'N': 16384, 'seed': 0, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 67.73, 'proof_seconds': 0.03}
+[E] {'family': 'thr_only', 'n': 1024, 'N': 16384, 'seed': 1, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 80.01, 'proof_seconds': 0.03}
+[E] {'family': 'thr_only', 'n': 1024, 'N': 16384, 'seed': 2, 'proven': True, 'rounds': 0, 'status': 'equivalent', 'seconds': 117.94, 'proof_seconds': 0.03}
+[E] finished in 3462s

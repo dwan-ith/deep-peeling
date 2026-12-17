@@ -1,0 +1,6 @@
+[v2:ablate] add 32 N=4000 seed=0 mem=True order=None single layer only: None/None proven, eq-cex None, mq None, 332s MemoryError: Unable to allocate 1.04 MiB for an array with shape (2026, 67) and data type int64
+[v2:ablate] mul 6 N=4000 seed=0 mem=True order=None no count rule: None/None proven, eq-cex None, mq None, 29s MemoryError: Unable to allocate 506. KiB for an array with shape (3083, 21) and data type float64
+[v2:ablate] mul 6 N=4000 seed=0 mem=True order=None no cofactoring: None/None proven, eq-cex None, mq None, 2s MemoryError: 
+[v2:ablate] mul 6 N=4000 seed=0 mem=True order=None no products: None/None proven, eq-cex None, mq None, 6s MemoryError: 
+[v2:ablate] mul 6 N=4000 seed=0 mem=True order=None no solver check: None/None proven, eq-cex None, mq None, 5s MemoryError: Unable to allocate 1.27 MiB for an array with shape (1670, 100) and data type int64
+[v2:ablate] mul 6 N=4000 seed=0 mem=True order=None single layer only: 1/12 proven, eq-cex 0, mq 0, 4s 

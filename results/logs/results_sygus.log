@@ -1,0 +1,10 @@
+{"family": "add", "m": 2, "method": "sygus", "n": 4, "outputs": 3, "proven": 2, "equivalence_queries": 12, "seconds": 373.0, "status": ["timeout", "proven", "proven"], "formula_gates": [14, 9]}
+{"family": "add", "m": 4, "method": "sygus", "skipped": "a smaller width already failed"}
+{"family": "add", "m": 8, "method": "sygus", "skipped": "a smaller width already failed"}
+{"family": "add", "m": 16, "method": "sygus", "skipped": "a smaller width already failed"}
+{"family": "add", "m": 32, "method": "sygus", "skipped": "a smaller width already failed"}
+{"family": "sub", "m": 4, "method": "sygus", "n": 8, "outputs": 5, "proven": 0, "equivalence_queries": 45, "seconds": 600.0, "status": ["timeout", "timeout", "timeout", "timeout", "timeout"], "formula_gates": []}
+{"family": "sub", "m": 8, "method": "sygus", "skipped": "a smaller width already failed"}
+{"family": "mul", "m": 2, "method": "sygus", "n": 4, "outputs": 4, "proven": 3, "equivalence_queries": 13, "seconds": 208.3, "status": ["proven", "timeout", "proven", "proven"], "formula_gates": [1, 9, 3]}
+{"family": "mul", "m": 4, "method": "sygus", "skipped": "a smaller width already failed"}
+{"family": "mul", "m": 6, "method": "sygus", "skipped": "a smaller width already failed"}

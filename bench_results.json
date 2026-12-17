@@ -1,0 +1,3105 @@
+[
+  {
+    "problem": {
+      "key": "xor2",
+      "name": "XOR Gate (2-input)",
+      "n_inputs": 2,
+      "n_outputs": 1,
+      "input_names": [
+        "x0",
+        "x1"
+      ],
+      "output_names": [
+        "out"
+      ],
+      "description": "The classic non-separable benchmark. Needs one quadratic interaction.",
+      "min_poly_degree": 2,
+      "expected_structure": "quadratic",
+      "tags": [
+        "quadratic",
+        "minsky-papert"
+      ]
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "runs": [
+          {
+            "discrete_accuracy": 25.0,
+            "verified": false,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 75.0,
+            "verified": false,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 75.0,
+            "verified": false,
+            "seed": 2
+          }
+        ],
+        "success_rate": 0.0,
+        "discrete_accuracy": 75.0,
+        "verified": false,
+        "train_time_ms": 5451,
+        "parameters": 3
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (depth 2)",
+        "runs": [
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 50.0,
+            "verified": false,
+            "seed": 2
+          }
+        ],
+        "success_rate": 0.6666666666666666,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 1208,
+        "parameters": 17
+      },
+      "polynomial_neuron": {
+        "name": "Polynomial Neuron (degree <= 2)",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 3,
+            "max_degree": 2,
+            "max_abs_coeff": 2
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 3,
+            "max_degree": 2,
+            "max_abs_coeff": 2
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 3,
+            "max_degree": 2,
+            "max_abs_coeff": 2
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 1390,
+        "circuit": {
+          "n_inputs": 2,
+          "n_neurons": 1,
+          "n_outputs": 1,
+          "n_connections": 2,
+          "n_active_terms": 3,
+          "max_degree": 2,
+          "max_abs_coeff": 2,
+          "depth": 1,
+          "symbolic": "out = 1[ +1*x0 +1*x1 -2*x0*x1 + +0 > 0 ]"
+        },
+        "active_terms": 3,
+        "max_degree": 2,
+        "max_abs_coeff": 2,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 2,
+          "n_gates": 4,
+          "n_gates_excluding_not": 3,
+          "gate_counts": {
+            "NOT": 1,
+            "XOR": 2,
+            "AND": 1
+          },
+          "depth": 4,
+          "area_estimate": 5.5
+        }
+      },
+      "compositional_circuit": {
+        "name": "Compositional Circuit (hidden=[4, 4])",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 52,
+            "depth": 3
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 55,
+            "depth": 3
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 53,
+            "depth": 3
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 6584,
+        "circuit": {
+          "n_inputs": 2,
+          "n_neurons": 9,
+          "n_outputs": 1,
+          "n_connections": 28,
+          "n_active_terms": 53,
+          "max_degree": 2,
+          "max_abs_coeff": 10,
+          "depth": 3,
+          "symbolic": "h0_0 = 1[ -2*x0 +1*x0*x1 + +3 > 0 ] | h0_1 = 1[ +2*x0 +2*x0*x1 + +2 > 0 ] | h0_2 = 1[ +1*x0 +1*x1 +1*x0*x1 + +3 > 0 ] | h0_3 = 1[ -1*x0 -1*x1 -4*x0*x1 + +2 > 0 ] | h1_0 = 1[ -2*h0_1 -1*h0_3 -8*x0 -6*x1 -1*h0_1*h0_3 -10*h0_1*x0 -8*h0_1*x1 -8*h0_3*x0 -6*h0_3*x1 -3*x0*x1 + -3 > 0 ] | h1_1 = 1[ -1*h0_0 -3*h0_1 -2*h0_2 -4*x0 -2*h0_0*h0_1 -2*h0_0*h0_2 -3*h0_0*x0 -3*h0_1*h0_2 -4*h0_1*x0 -4*h0_2*x0 + -2 > 0 ] | h1_2 = 1[ -7*h0_0 +1*h0_2 +5*x0 -8*x1 -5*h0_0*h0_2 +8*h0_0*x0 -6*h0_0*x1 +9*h0_2*x0 -5*h0_2*x1 -6*x0*x1 + -2 > 0 ] | h1_3 = 1[ -6*h0_0 +2*h0_2 -8*h0_3 +5*x0 +1*h0_0*h0_2 -7*h0_0*h0_3 +8*h0_0*x0 -6*h0_2*h0_3 +10*h0_2*x0 +2*h0_3*x0 + -5 > 0 ] | out_0 = 1[ +1*h1_2 +1*x1 -1*x0*x1 + +0 > 0 ]"
+        },
+        "active_terms": 53,
+        "depth": 3,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 2,
+          "n_gates": 4,
+          "n_gates_excluding_not": 3,
+          "gate_counts": {
+            "NOT": 1,
+            "XOR": 2,
+            "AND": 1
+          },
+          "depth": 4,
+          "area_estimate": 5.5
+        }
+      },
+      "canonical_exact": {
+        "name": "Canonical Exact Real Polynomial (reference, not learned)",
+        "verified": true,
+        "learned": false,
+        "n_terms": 3,
+        "max_degree": 2,
+        "max_abs_coeff": 2.0,
+        "per_output": [
+          {
+            "n_terms": 3,
+            "max_degree": 2,
+            "max_abs_coeff": 2.0
+          }
+        ]
+      },
+      "minimal_threshold": {
+        "name": "Provably Minimal Threshold Representation (reference)",
+        "learned": false,
+        "verified": true,
+        "min_degree": 2,
+        "min_terms": 3,
+        "n_terms": 3,
+        "max_degree": 2,
+        "detail": "provably minimal: degree 2, 3 monomial(s)"
+      },
+      "gates_algebraic": {
+        "name": "Gate baseline (algebraic)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "algebraic",
+          "n_inputs": 2,
+          "n_gates": 4,
+          "n_gates_excluding_not": 3,
+          "gate_counts": {
+            "NOT": 1,
+            "XOR": 2,
+            "AND": 1
+          },
+          "depth": 4,
+          "area_estimate": 5.5
+        }
+      },
+      "gates_boolean": {
+        "name": "Gate baseline (boolean)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "boolean",
+          "n_inputs": 2,
+          "n_gates": 5,
+          "n_gates_excluding_not": 3,
+          "gate_counts": {
+            "NOT": 2,
+            "AND": 2,
+            "OR": 1
+          },
+          "depth": 3,
+          "area_estimate": 4.0
+        }
+      },
+      "gates_qm": {
+        "name": "Gate baseline (qm)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "quine-mccluskey",
+          "n_inputs": 2,
+          "n_gates": 5,
+          "n_gates_excluding_not": 3,
+          "gate_counts": {
+            "NOT": 2,
+            "AND": 2,
+            "OR": 1
+          },
+          "depth": 3,
+          "area_estimate": 4.0
+        }
+      }
+    },
+    "minimality": {
+      "feasible": true,
+      "min_degree": 2,
+      "min_terms": 3,
+      "representation": {
+        "(0,)": 1,
+        "(0, 1)": -2,
+        "(1,)": 1
+      },
+      "bias": 0,
+      "per_degree": {
+        "1": {
+          "feasible": false
+        },
+        "2": {
+          "feasible": true,
+          "n_terms": 3,
+          "max_abs_coeff": 2
+        }
+      },
+      "detail": "provably minimal: degree 2, 3 monomial(s)"
+    }
+  },
+  {
+    "problem": {
+      "key": "and2",
+      "name": "AND Gate (2-input)",
+      "n_inputs": 2,
+      "n_outputs": 1,
+      "input_names": [
+        "x0",
+        "x1"
+      ],
+      "output_names": [
+        "out"
+      ],
+      "description": "Linearly separable: the canonical linear baseline.",
+      "min_poly_degree": 1,
+      "expected_structure": "linear",
+      "tags": [
+        "linear",
+        "baseline"
+      ]
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "runs": [
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 1.0,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 884,
+        "parameters": 3
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (depth 2)",
+        "runs": [
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 1.0,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 1196,
+        "parameters": 17
+      },
+      "polynomial_neuron": {
+        "name": "Polynomial Neuron (degree <= 1)",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 2,
+            "max_degree": 1,
+            "max_abs_coeff": 1
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 2,
+            "max_degree": 1,
+            "max_abs_coeff": 1
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 2,
+            "max_degree": 1,
+            "max_abs_coeff": 1
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 642,
+        "circuit": {
+          "n_inputs": 2,
+          "n_neurons": 1,
+          "n_outputs": 1,
+          "n_connections": 2,
+          "n_active_terms": 2,
+          "max_degree": 1,
+          "max_abs_coeff": 1,
+          "depth": 1,
+          "symbolic": "out = 1[ +1*x0 +1*x1 + -1 > 0 ]"
+        },
+        "active_terms": 2,
+        "max_degree": 1,
+        "max_abs_coeff": 1,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 2,
+          "n_gates": 1,
+          "n_gates_excluding_not": 1,
+          "gate_counts": {
+            "AND": 1
+          },
+          "depth": 1,
+          "area_estimate": 1.0
+        }
+      },
+      "compositional_circuit": {
+        "name": "Compositional Circuit (hidden=[4, 4])",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 25,
+            "depth": 3
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 24,
+            "depth": 3
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 25,
+            "depth": 3
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 3591,
+        "circuit": {
+          "n_inputs": 2,
+          "n_neurons": 9,
+          "n_outputs": 1,
+          "n_connections": 28,
+          "n_active_terms": 25,
+          "max_degree": 1,
+          "max_abs_coeff": 18,
+          "depth": 3,
+          "symbolic": "h0_0 = 1[ -2*x0 -1*x1 + +2 > 0 ] | h0_1 = 1[ -8*x0 -10*x1 + +11 > 0 ] | h0_2 = 1[ -18*x0 -16*x1 + +19 > 0 ] | h0_3 = 1[ -17*x0 -12*x1 + +13 > 0 ] | h1_0 = 1[ +3*h0_2 +2*h0_3 -6*x0 -2*x1 + +0 > 0 ] | h1_1 = 1[ +2*h0_0 +3*h0_2 +2*h0_3 -3*x1 + +1 > 0 ] | h1_2 = 1[ +5*h0_1 +5*h0_3 -4*x0 -2*x1 + +1 > 0 ] | h1_3 = 1[ -2*h0_0 -5*h0_1 -1*h0_3 -12*x0 + -7 > 0 ] | out_0 = 1[ -1*h1_2 + +1 > 0 ]"
+        },
+        "active_terms": 25,
+        "depth": 3,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 2,
+          "n_gates": 1,
+          "n_gates_excluding_not": 1,
+          "gate_counts": {
+            "AND": 1
+          },
+          "depth": 1,
+          "area_estimate": 1.0
+        }
+      },
+      "canonical_exact": {
+        "name": "Canonical Exact Real Polynomial (reference, not learned)",
+        "verified": true,
+        "learned": false,
+        "n_terms": 1,
+        "max_degree": 2,
+        "max_abs_coeff": 1.0,
+        "per_output": [
+          {
+            "n_terms": 1,
+            "max_degree": 2,
+            "max_abs_coeff": 1.0
+          }
+        ]
+      },
+      "minimal_threshold": {
+        "name": "Provably Minimal Threshold Representation (reference)",
+        "learned": false,
+        "verified": true,
+        "min_degree": 1,
+        "min_terms": 2,
+        "n_terms": 2,
+        "max_degree": 1,
+        "detail": "provably minimal: degree 1, 2 monomial(s)"
+      },
+      "gates_algebraic": {
+        "name": "Gate baseline (algebraic)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "algebraic",
+          "n_inputs": 2,
+          "n_gates": 1,
+          "n_gates_excluding_not": 1,
+          "gate_counts": {
+            "AND": 1
+          },
+          "depth": 1,
+          "area_estimate": 1.0
+        }
+      },
+      "gates_boolean": {
+        "name": "Gate baseline (boolean)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "boolean",
+          "n_inputs": 2,
+          "n_gates": 3,
+          "n_gates_excluding_not": 1,
+          "gate_counts": {
+            "NOT": 2,
+            "AND": 1
+          },
+          "depth": 1,
+          "area_estimate": 2.0
+        }
+      },
+      "gates_qm": {
+        "name": "Gate baseline (qm)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "quine-mccluskey",
+          "n_inputs": 2,
+          "n_gates": 1,
+          "n_gates_excluding_not": 1,
+          "gate_counts": {
+            "AND": 1
+          },
+          "depth": 1,
+          "area_estimate": 1.0
+        }
+      }
+    },
+    "minimality": {
+      "feasible": true,
+      "min_degree": 1,
+      "min_terms": 2,
+      "representation": {
+        "(0,)": 1,
+        "(1,)": 1
+      },
+      "bias": -1,
+      "per_degree": {
+        "1": {
+          "feasible": true,
+          "n_terms": 2,
+          "max_abs_coeff": 1
+        },
+        "2": {
+          "feasible": true,
+          "n_terms": 1,
+          "max_abs_coeff": 1
+        }
+      },
+      "detail": "provably minimal: degree 1, 2 monomial(s)"
+    }
+  },
+  {
+    "problem": {
+      "key": "majority3",
+      "name": "Majority-3 Gate",
+      "n_inputs": 3,
+      "n_outputs": 1,
+      "input_names": [
+        "x0",
+        "x1",
+        "x2"
+      ],
+      "output_names": [
+        "out"
+      ],
+      "description": "Threshold logic: 1 if at least two inputs are 1.",
+      "min_poly_degree": 1,
+      "expected_structure": "linear",
+      "tags": [
+        "linear",
+        "threshold"
+      ]
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "runs": [
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 1.0,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 897,
+        "parameters": 4
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (depth 2)",
+        "runs": [
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 1.0,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 1165,
+        "parameters": 31
+      },
+      "polynomial_neuron": {
+        "name": "Polynomial Neuron (degree <= 1)",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 3,
+            "max_degree": 1,
+            "max_abs_coeff": 1
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 3,
+            "max_degree": 1,
+            "max_abs_coeff": 1
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 3,
+            "max_degree": 1,
+            "max_abs_coeff": 1
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 695,
+        "circuit": {
+          "n_inputs": 3,
+          "n_neurons": 1,
+          "n_outputs": 1,
+          "n_connections": 3,
+          "n_active_terms": 3,
+          "max_degree": 1,
+          "max_abs_coeff": 1,
+          "depth": 1,
+          "symbolic": "out = 1[ +1*x0 +1*x1 +1*x2 + -1 > 0 ]"
+        },
+        "active_terms": 3,
+        "max_degree": 1,
+        "max_abs_coeff": 1,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 7,
+          "n_gates_excluding_not": 6,
+          "gate_counts": {
+            "AND": 3,
+            "NOT": 1,
+            "XOR": 3
+          },
+          "depth": 6,
+          "area_estimate": 9.5
+        }
+      },
+      "compositional_circuit": {
+        "name": "Compositional Circuit (hidden=[4, 4])",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 29,
+            "depth": 3
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 29,
+            "depth": 3
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 29,
+            "depth": 3
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 3801,
+        "circuit": {
+          "n_inputs": 3,
+          "n_neurons": 9,
+          "n_outputs": 1,
+          "n_connections": 32,
+          "n_active_terms": 29,
+          "max_degree": 1,
+          "max_abs_coeff": 35,
+          "depth": 3,
+          "symbolic": "h0_0 = 1[ -2*x0 -2*x1 -2*x2 + +3 > 0 ] | h0_1 = 1[ -1*x0 -1*x1 -1*x2 + +1 > 0 ] | h0_2 = 1[ -15*x0 -29*x1 -35*x2 + +36 > 0 ] | h0_3 = 1[ -1*x0 -1*x1 -1*x2 + +2 > 0 ] | h1_0 = 1[ -5*h0_0 -4*h0_3 +3*x0 +4*x2 + -1 > 0 ] | h1_1 = 1[ +3*h0_0 +3*h0_2 -3*x0 -3*x1 + +1 > 0 ] | h1_2 = 1[ +3*h0_0 +4*h0_2 -2*x1 -2*x2 + +1 > 0 ] | h1_3 = 1[ +3*h0_0 +6*h0_3 -6*x0 -3*x1 + +1 > 0 ] | out_0 = 1[ +1*h1_0 + +0 > 0 ]"
+        },
+        "active_terms": 29,
+        "depth": 3,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 7,
+          "n_gates_excluding_not": 6,
+          "gate_counts": {
+            "AND": 3,
+            "NOT": 1,
+            "XOR": 3
+          },
+          "depth": 6,
+          "area_estimate": 9.5
+        }
+      },
+      "canonical_exact": {
+        "name": "Canonical Exact Real Polynomial (reference, not learned)",
+        "verified": true,
+        "learned": false,
+        "n_terms": 4,
+        "max_degree": 3,
+        "max_abs_coeff": 2.0,
+        "per_output": [
+          {
+            "n_terms": 4,
+            "max_degree": 3,
+            "max_abs_coeff": 2.0
+          }
+        ]
+      },
+      "minimal_threshold": {
+        "name": "Provably Minimal Threshold Representation (reference)",
+        "learned": false,
+        "verified": true,
+        "min_degree": 1,
+        "min_terms": 3,
+        "n_terms": 3,
+        "max_degree": 1,
+        "detail": "provably minimal: degree 1, 3 monomial(s)"
+      },
+      "gates_algebraic": {
+        "name": "Gate baseline (algebraic)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 7,
+          "n_gates_excluding_not": 6,
+          "gate_counts": {
+            "AND": 3,
+            "NOT": 1,
+            "XOR": 3
+          },
+          "depth": 6,
+          "area_estimate": 9.5
+        }
+      },
+      "gates_boolean": {
+        "name": "Gate baseline (boolean)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "boolean",
+          "n_inputs": 3,
+          "n_gates": 11,
+          "n_gates_excluding_not": 8,
+          "gate_counts": {
+            "NOT": 3,
+            "AND": 5,
+            "OR": 3
+          },
+          "depth": 6,
+          "area_estimate": 9.5
+        }
+      },
+      "gates_qm": {
+        "name": "Gate baseline (qm)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "quine-mccluskey",
+          "n_inputs": 3,
+          "n_gates": 5,
+          "n_gates_excluding_not": 5,
+          "gate_counts": {
+            "AND": 3,
+            "OR": 2
+          },
+          "depth": 3,
+          "area_estimate": 5.0
+        }
+      }
+    },
+    "minimality": {
+      "feasible": true,
+      "min_degree": 1,
+      "min_terms": 3,
+      "representation": {
+        "(0,)": 1,
+        "(1,)": 1,
+        "(2,)": 1
+      },
+      "bias": -1,
+      "per_degree": {
+        "1": {
+          "feasible": true,
+          "n_terms": 3,
+          "max_abs_coeff": 1
+        },
+        "2": {
+          "feasible": true,
+          "n_terms": 3,
+          "max_abs_coeff": 1
+        },
+        "3": {
+          "feasible": true,
+          "n_terms": 3,
+          "max_abs_coeff": 1
+        }
+      },
+      "detail": "provably minimal: degree 1, 3 monomial(s)"
+    }
+  },
+  {
+    "problem": {
+      "key": "mux2",
+      "name": "Multiplexer 2-to-1",
+      "n_inputs": 3,
+      "n_outputs": 1,
+      "input_names": [
+        "x0",
+        "x1",
+        "x2"
+      ],
+      "output_names": [
+        "out"
+      ],
+      "description": "Y = A(1-S) + B*S.",
+      "min_poly_degree": 2,
+      "expected_structure": "quadratic",
+      "tags": [
+        "quadratic"
+      ]
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "runs": [
+          {
+            "discrete_accuracy": 62.5,
+            "verified": false,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 87.5,
+            "verified": false,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 87.5,
+            "verified": false,
+            "seed": 2
+          }
+        ],
+        "success_rate": 0.0,
+        "discrete_accuracy": 87.5,
+        "verified": false,
+        "train_time_ms": 728,
+        "parameters": 4
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (depth 2)",
+        "runs": [
+          {
+            "discrete_accuracy": 62.5,
+            "verified": false,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 0.6666666666666666,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 1392,
+        "parameters": 31
+      },
+      "polynomial_neuron": {
+        "name": "Polynomial Neuron (degree <= 2)",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 3,
+            "max_degree": 2,
+            "max_abs_coeff": 1
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 3,
+            "max_degree": 2,
+            "max_abs_coeff": 1
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 3,
+            "max_degree": 2,
+            "max_abs_coeff": 1
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 1223,
+        "circuit": {
+          "n_inputs": 3,
+          "n_neurons": 1,
+          "n_outputs": 1,
+          "n_connections": 3,
+          "n_active_terms": 3,
+          "max_degree": 2,
+          "max_abs_coeff": 1,
+          "depth": 1,
+          "symbolic": "out = 1[ +1*x1 -1*x0*x1 +1*x0*x2 + +0 > 0 ]"
+        },
+        "active_terms": 3,
+        "max_degree": 2,
+        "max_abs_coeff": 1,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 3,
+          "n_gates_excluding_not": 3,
+          "gate_counts": {
+            "XOR": 2,
+            "AND": 1
+          },
+          "depth": 3,
+          "area_estimate": 5.0
+        }
+      },
+      "compositional_circuit": {
+        "name": "Compositional Circuit (hidden=[4, 4])",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 62,
+            "depth": 3
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 62,
+            "depth": 3
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 63,
+            "depth": 3
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 8584,
+        "circuit": {
+          "n_inputs": 3,
+          "n_neurons": 9,
+          "n_outputs": 1,
+          "n_connections": 32,
+          "n_active_terms": 63,
+          "max_degree": 2,
+          "max_abs_coeff": 13,
+          "depth": 3,
+          "symbolic": "h0_0 = 1[ -11*x0 +12*x1 -4*x2 +10*x0*x1 -13*x0*x2 +2*x1*x2 + +5 > 0 ] | h0_1 = 1[ -4*x0 -6*x1 +1*x2 +1*x0*x1 -5*x0*x2 -3*x1*x2 + +1 > 0 ] | h0_2 = 1[ +1*x0 -4*x1 +6*x0*x1 -6*x0*x2 -2*x1*x2 + +1 > 0 ] | h0_3 = 1[ -2*x0 -3*x1 +1*x2 +1*x0*x1 -3*x0*x2 -2*x1*x2 + +1 > 0 ] | h1_0 = 1[ +5*h0_0 +4*h0_2 +3*x1 -4*x2 +6*h0_0*h0_2 +1*h0_0*x1 -3*h0_0*x2 +4*h0_2*x1 -5*h0_2*x2 +3*x1*x2 + +1 > 0 ] | h1_1 = 1[ +5*h0_2 +4*h0_3 +4*x0 -4*x2 +6*h0_2*h0_3 +4*h0_2*x0 +2*h0_2*x2 +1*h0_3*x0 +5*h0_3*x2 -6*x0*x2 + -2 > 0 ] | h1_2 = 1[ -2*h0_1 -2*h0_3 +4*x1 +1*x2 -3*h0_1*h0_3 +2*h0_1*x1 -2*h0_1*x2 +3*h0_3*x1 -3*h0_3*x2 +2*x1*x2 + +1 > 0 ] | h1_3 = 1[ +2*h0_0 -9*h0_2 +4*x1 -3*h0_0*h0_2 -1*h0_0*h0_3 +4*h0_0*x1 -7*h0_2*h0_3 -3*h0_2*x1 +7*h0_3*x1 + +1 > 0 ] | out_0 = 1[ +1*h1_2*h1_3 + +0 > 0 ]"
+        },
+        "active_terms": 63,
+        "depth": 3,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 3,
+          "n_gates_excluding_not": 3,
+          "gate_counts": {
+            "XOR": 2,
+            "AND": 1
+          },
+          "depth": 3,
+          "area_estimate": 5.0
+        }
+      },
+      "canonical_exact": {
+        "name": "Canonical Exact Real Polynomial (reference, not learned)",
+        "verified": true,
+        "learned": false,
+        "n_terms": 3,
+        "max_degree": 2,
+        "max_abs_coeff": 1.0,
+        "per_output": [
+          {
+            "n_terms": 3,
+            "max_degree": 2,
+            "max_abs_coeff": 1.0
+          }
+        ]
+      },
+      "minimal_threshold": {
+        "name": "Provably Minimal Threshold Representation (reference)",
+        "learned": false,
+        "verified": true,
+        "min_degree": 2,
+        "min_terms": 3,
+        "n_terms": 3,
+        "max_degree": 2,
+        "detail": "provably minimal: degree 2, 3 monomial(s)"
+      },
+      "gates_algebraic": {
+        "name": "Gate baseline (algebraic)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 3,
+          "n_gates_excluding_not": 3,
+          "gate_counts": {
+            "XOR": 2,
+            "AND": 1
+          },
+          "depth": 3,
+          "area_estimate": 5.0
+        }
+      },
+      "gates_boolean": {
+        "name": "Gate baseline (boolean)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "boolean",
+          "n_inputs": 3,
+          "n_gates": 11,
+          "n_gates_excluding_not": 8,
+          "gate_counts": {
+            "NOT": 3,
+            "OR": 3,
+            "AND": 5
+          },
+          "depth": 5,
+          "area_estimate": 9.5
+        }
+      },
+      "gates_qm": {
+        "name": "Gate baseline (qm)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "quine-mccluskey",
+          "n_inputs": 3,
+          "n_gates": 4,
+          "n_gates_excluding_not": 3,
+          "gate_counts": {
+            "AND": 2,
+            "NOT": 1,
+            "OR": 1
+          },
+          "depth": 3,
+          "area_estimate": 3.5
+        }
+      }
+    },
+    "minimality": {
+      "feasible": true,
+      "min_degree": 2,
+      "min_terms": 3,
+      "representation": {
+        "(0,)": -1,
+        "(0, 2)": 2,
+        "(1,)": 1
+      },
+      "bias": 0,
+      "per_degree": {
+        "1": {
+          "feasible": false
+        },
+        "2": {
+          "feasible": true,
+          "n_terms": 3,
+          "max_abs_coeff": 2
+        },
+        "3": {
+          "feasible": true,
+          "n_terms": 3,
+          "max_abs_coeff": 1
+        }
+      },
+      "detail": "provably minimal: degree 2, 3 monomial(s)"
+    }
+  },
+  {
+    "problem": {
+      "key": "parity3",
+      "name": "Parity-3 (3-input XOR)",
+      "n_inputs": 3,
+      "n_outputs": 1,
+      "input_names": [
+        "x0",
+        "x1",
+        "x2"
+      ],
+      "output_names": [
+        "out"
+      ],
+      "description": "Odd parity; needs cubic terms in a single real polynomial.",
+      "min_poly_degree": 3,
+      "expected_structure": "cubic",
+      "tags": [
+        "cubic",
+        "parity"
+      ]
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "runs": [
+          {
+            "discrete_accuracy": 50.0,
+            "verified": false,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 50.0,
+            "verified": false,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 50.0,
+            "verified": false,
+            "seed": 2
+          }
+        ],
+        "success_rate": 0.0,
+        "discrete_accuracy": 50.0,
+        "verified": false,
+        "train_time_ms": 765,
+        "parameters": 4
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (depth 2)",
+        "runs": [
+          {
+            "discrete_accuracy": 75.0,
+            "verified": false,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 75.0,
+            "verified": false,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 0.3333333333333333,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 1181,
+        "parameters": 31
+      },
+      "polynomial_neuron": {
+        "name": "Polynomial Neuron (degree <= 3)",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 7,
+            "max_degree": 3,
+            "max_abs_coeff": 4
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 7,
+            "max_degree": 3,
+            "max_abs_coeff": 4
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 7,
+            "max_degree": 3,
+            "max_abs_coeff": 4
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 1677,
+        "circuit": {
+          "n_inputs": 3,
+          "n_neurons": 1,
+          "n_outputs": 1,
+          "n_connections": 3,
+          "n_active_terms": 7,
+          "max_degree": 3,
+          "max_abs_coeff": 4,
+          "depth": 1,
+          "symbolic": "out = 1[ +1*x0 +1*x1 +1*x2 -2*x0*x1 -2*x0*x2 -2*x1*x2 +4*x0*x1*x2 + +0 > 0 ]"
+        },
+        "active_terms": 7,
+        "max_degree": 3,
+        "max_abs_coeff": 4,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 10,
+          "n_gates_excluding_not": 9,
+          "gate_counts": {
+            "NOT": 1,
+            "XOR": 6,
+            "AND": 3
+          },
+          "depth": 7,
+          "area_estimate": 15.5
+        }
+      },
+      "compositional_circuit": {
+        "name": "Compositional Circuit (hidden=[4, 4])",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 62,
+            "depth": 3
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 64,
+            "depth": 3
+          },
+          {
+            "seed": 2,
+            "verified": false,
+            "accuracy": 0.875,
+            "repair": {
+              "repaired_outputs": 0,
+              "failed_outputs": 1,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 44,
+            "depth": 3
+          }
+        ],
+        "success_rate": 0.6666666666666666,
+        "verified": true,
+        "train_time_ms": 20953,
+        "circuit": {
+          "n_inputs": 3,
+          "n_neurons": 9,
+          "n_outputs": 1,
+          "n_connections": 32,
+          "n_active_terms": 64,
+          "max_degree": 2,
+          "max_abs_coeff": 103,
+          "depth": 3,
+          "symbolic": "h0_0 = 1[ -7*x0 -7*x1 +4*x2 -4*x0*x1 +7*x0*x2 -6*x1*x2 + +1 > 0 ] | h0_1 = 1[ -7*x0 +2*x1 -1*x2 -7*x0*x1 -2*x0*x2 -6*x1*x2 + +2 > 0 ] | h0_2 = 1[ -2*x0 +5*x1 +3*x2 +3*x0*x1 +8*x0*x2 +3*x1*x2 + -1 > 0 ] | h0_3 = 1[ -4*x0 +1*x1 +2*x2 -3*x0*x1 +2*x0*x2 +5*x1*x2 + +1 > 0 ] | h1_0 = 1[ -19*h0_0 +22*h0_1 -80*x1 -67*x2 -28*h0_0*h0_1 -32*h0_0*x1 -103*h0_0*x2 -36*h0_1*x1 -81*h0_1*x2 +37*x1*x2 + -1 > 0 ] | h1_1 = 1[ -3*x0 -14*x1 +1*x2 -11*h0_0*x0 -3*h0_0*x1 +1*h0_0*x2 -6*x0*x2 -5*x1*x2 + +5 > 0 ] | h1_2 = 1[ -12*h0_0 +4*x0 -5*x1 -15*h0_0*h0_3 -2*h0_0*x0 +2*h0_0*x1 +6*h0_3*x0 +15*h0_3*x1 -8*x0*x1 + +3 > 0 ] | h1_3 = 1[ +7*h0_1 -11*x0 -9*x2 +5*h0_1*h0_3 -4*h0_1*x0 -8*h0_1*x2 -4*h0_3*x0 -12*h0_3*x2 -1*x0*x2 + +0 > 0 ] | out_0 = 1[ +1*h1_1 -1*h1_1*h1_3 +1*h1_2*h1_3 +1*h1_2*x0 + +0 > 0 ]"
+        },
+        "active_terms": 64,
+        "depth": 3,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 10,
+          "n_gates_excluding_not": 9,
+          "gate_counts": {
+            "NOT": 1,
+            "XOR": 6,
+            "AND": 3
+          },
+          "depth": 7,
+          "area_estimate": 15.5
+        }
+      },
+      "canonical_exact": {
+        "name": "Canonical Exact Real Polynomial (reference, not learned)",
+        "verified": true,
+        "learned": false,
+        "n_terms": 7,
+        "max_degree": 3,
+        "max_abs_coeff": 4.0,
+        "per_output": [
+          {
+            "n_terms": 7,
+            "max_degree": 3,
+            "max_abs_coeff": 4.0
+          }
+        ]
+      },
+      "minimal_threshold": {
+        "name": "Provably Minimal Threshold Representation (reference)",
+        "learned": false,
+        "verified": true,
+        "min_degree": 3,
+        "min_terms": 7,
+        "n_terms": 7,
+        "max_degree": 3,
+        "detail": "provably minimal: degree 3, 7 monomial(s)"
+      },
+      "gates_algebraic": {
+        "name": "Gate baseline (algebraic)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 10,
+          "n_gates_excluding_not": 9,
+          "gate_counts": {
+            "NOT": 1,
+            "XOR": 6,
+            "AND": 3
+          },
+          "depth": 7,
+          "area_estimate": 15.5
+        }
+      },
+      "gates_boolean": {
+        "name": "Gate baseline (boolean)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "boolean",
+          "n_inputs": 3,
+          "n_gates": 12,
+          "n_gates_excluding_not": 9,
+          "gate_counts": {
+            "NOT": 3,
+            "AND": 6,
+            "OR": 3
+          },
+          "depth": 5,
+          "area_estimate": 10.5
+        }
+      },
+      "gates_qm": {
+        "name": "Gate baseline (qm)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "quine-mccluskey",
+          "n_inputs": 3,
+          "n_gates": 14,
+          "n_gates_excluding_not": 11,
+          "gate_counts": {
+            "NOT": 3,
+            "AND": 8,
+            "OR": 3
+          },
+          "depth": 6,
+          "area_estimate": 12.5
+        }
+      }
+    },
+    "minimality": {
+      "feasible": true,
+      "min_degree": 3,
+      "min_terms": 7,
+      "representation": {
+        "(0,)": 1,
+        "(0, 1)": -2,
+        "(0, 1, 2)": 4,
+        "(0, 2)": -2,
+        "(1,)": 1,
+        "(1, 2)": -2,
+        "(2,)": 1
+      },
+      "bias": 0,
+      "per_degree": {
+        "1": {
+          "feasible": false
+        },
+        "2": {
+          "feasible": false
+        },
+        "3": {
+          "feasible": true,
+          "n_terms": 7,
+          "max_abs_coeff": 4
+        }
+      },
+      "detail": "provably minimal: degree 3, 7 monomial(s)"
+    }
+  },
+  {
+    "problem": {
+      "key": "full_adder",
+      "name": "Full Adder (1-bit)",
+      "n_inputs": 3,
+      "n_outputs": 2,
+      "input_names": [
+        "A",
+        "B",
+        "Cin"
+      ],
+      "output_names": [
+        "Sum",
+        "Cout"
+      ],
+      "description": "Sum = A XOR B XOR Cin, Cout = majority(A, B, Cin).",
+      "min_poly_degree": 3,
+      "expected_structure": "compositional",
+      "tags": [
+        "adder",
+        "multi-output",
+        "compositional"
+      ]
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "runs": [
+          {
+            "discrete_accuracy": 68.75,
+            "verified": false,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 75.0,
+            "verified": false,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 75.0,
+            "verified": false,
+            "seed": 2
+          }
+        ],
+        "success_rate": 0.0,
+        "discrete_accuracy": 75.0,
+        "verified": false,
+        "train_time_ms": 787,
+        "parameters": 8
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (depth 2)",
+        "runs": [
+          {
+            "discrete_accuracy": 87.5,
+            "verified": false,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 87.5,
+            "verified": false,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 0.3333333333333333,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 1114,
+        "parameters": 38
+      },
+      "polynomial_neuron": {
+        "name": "Polynomial Neuron (degree <= 3)",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 10,
+            "max_degree": 3,
+            "max_abs_coeff": 4
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 10,
+            "max_degree": 3,
+            "max_abs_coeff": 4
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 10,
+            "max_degree": 3,
+            "max_abs_coeff": 4
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 3696,
+        "circuit": {
+          "n_inputs": 3,
+          "n_neurons": 2,
+          "n_outputs": 2,
+          "n_connections": 6,
+          "n_active_terms": 10,
+          "max_degree": 3,
+          "max_abs_coeff": 4,
+          "depth": 1,
+          "symbolic": "Sum = 1[ +1*A +1*B +1*Cin -2*A*B -2*A*Cin -2*B*Cin +4*A*B*Cin + +0 > 0 ] | Cout = 1[ +1*A +1*B +1*Cin + -1 > 0 ]"
+        },
+        "active_terms": 10,
+        "max_degree": 3,
+        "max_abs_coeff": 4,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 10,
+          "n_gates_excluding_not": 9,
+          "gate_counts": {
+            "NOT": 1,
+            "XOR": 6,
+            "AND": 3
+          },
+          "depth": 7,
+          "area_estimate": 15.5
+        }
+      },
+      "compositional_circuit": {
+        "name": "Compositional Circuit (hidden=[4, 4])",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 2,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 10,
+            "n_terms": 64,
+            "depth": 3
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 2,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 10,
+            "n_terms": 66,
+            "depth": 3
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 2,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 10,
+            "n_terms": 42,
+            "depth": 3
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 20043,
+        "circuit": {
+          "n_inputs": 3,
+          "n_neurons": 10,
+          "n_outputs": 2,
+          "n_connections": 36,
+          "n_active_terms": 42,
+          "max_degree": 2,
+          "max_abs_coeff": 8,
+          "depth": 3,
+          "symbolic": "h0_0 = 1[ 0 + +5 > 0 ] | h0_1 = 1[ +2*Cin +7*A*B +6*A*Cin +6*B*Cin + -6 > 0 ] | h0_2 = 1[ +1*Cin + +3 > 0 ] | h0_3 = 1[ +1*A +1*B +1*Cin + +4 > 0 ] | h1_0 = 1[ +1*h0_2 +1*A -1*B -1*Cin -2*h0_2*A -1*h0_2*B -3*h0_2*Cin -3*A*B -6*A*Cin -4*B*Cin + +2 > 0 ] | h1_1 = 1[ 0 + +3 > 0 ] | h1_2 = 1[ +1*h0_0 -7*A -6*B -8*Cin -3*h0_0*A -7*h0_0*B -3*h0_0*Cin -2*A*B + +2 > 0 ] | h1_3 = 1[ -1*h0_1 +3*A +2*B +3*Cin -5*h0_1*A -5*h0_1*B -4*h0_1*Cin -5*A*B -5*A*Cin -4*B*Cin + -1 > 0 ] | out_0 = 1[ +2*h1_3 +1*A +1*B*Cin + -1 > 0 ] | out_1 = 1[ +1*B -1*h1_3*B +1*A*Cin + +0 > 0 ]"
+        },
+        "active_terms": 42,
+        "depth": 3,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 10,
+          "n_gates_excluding_not": 9,
+          "gate_counts": {
+            "NOT": 1,
+            "XOR": 6,
+            "AND": 3
+          },
+          "depth": 7,
+          "area_estimate": 15.5
+        }
+      },
+      "canonical_exact": {
+        "name": "Canonical Exact Real Polynomial (reference, not learned)",
+        "verified": true,
+        "learned": false,
+        "n_terms": 11,
+        "max_degree": 3,
+        "max_abs_coeff": 4.0,
+        "per_output": [
+          {
+            "n_terms": 7,
+            "max_degree": 3,
+            "max_abs_coeff": 4.0
+          },
+          {
+            "n_terms": 4,
+            "max_degree": 3,
+            "max_abs_coeff": 2.0
+          }
+        ]
+      },
+      "gates_algebraic": {
+        "name": "Gate baseline (algebraic)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 10,
+          "n_gates_excluding_not": 9,
+          "gate_counts": {
+            "NOT": 1,
+            "XOR": 6,
+            "AND": 3
+          },
+          "depth": 7,
+          "area_estimate": 15.5
+        }
+      },
+      "gates_boolean": {
+        "name": "Gate baseline (boolean)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "boolean",
+          "n_inputs": 3,
+          "n_gates": 12,
+          "n_gates_excluding_not": 9,
+          "gate_counts": {
+            "NOT": 3,
+            "AND": 6,
+            "OR": 3
+          },
+          "depth": 5,
+          "area_estimate": 10.5
+        }
+      },
+      "gates_qm": {
+        "name": "Gate baseline (qm)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "quine-mccluskey",
+          "n_inputs": 3,
+          "n_gates": 14,
+          "n_gates_excluding_not": 11,
+          "gate_counts": {
+            "NOT": 3,
+            "AND": 8,
+            "OR": 3
+          },
+          "depth": 6,
+          "area_estimate": 12.5
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "key": "eq2",
+      "name": "2-bit Equality Comparator",
+      "n_inputs": 4,
+      "n_outputs": 1,
+      "input_names": [
+        "x0",
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "output_names": [
+        "out"
+      ],
+      "description": "Compares two 2-bit words.",
+      "min_poly_degree": 4,
+      "expected_structure": "multiple-interactions",
+      "tags": [
+        "comparator"
+      ]
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "runs": [
+          {
+            "discrete_accuracy": 75.0,
+            "verified": false,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 75.0,
+            "verified": false,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 75.0,
+            "verified": false,
+            "seed": 2
+          }
+        ],
+        "success_rate": 0.0,
+        "discrete_accuracy": 75.0,
+        "verified": false,
+        "train_time_ms": 829,
+        "parameters": 5
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (depth 2)",
+        "runs": [
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 75.0,
+            "verified": false,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 0.6666666666666666,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 1284,
+        "parameters": 49
+      },
+      "polynomial_neuron": {
+        "name": "Polynomial Neuron (degree <= 4)",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 6,
+            "max_degree": 2,
+            "max_abs_coeff": 2
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 6,
+            "max_degree": 2,
+            "max_abs_coeff": 2
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 6,
+            "max_degree": 2,
+            "max_abs_coeff": 2
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 7873,
+        "circuit": {
+          "n_inputs": 4,
+          "n_neurons": 1,
+          "n_outputs": 1,
+          "n_connections": 4,
+          "n_active_terms": 6,
+          "max_degree": 2,
+          "max_abs_coeff": 2,
+          "depth": 1,
+          "symbolic": "out = 1[ -1*x0 -1*x1 -1*x2 -1*x3 +2*x0*x2 +2*x1*x3 + +1 > 0 ]"
+        },
+        "active_terms": 6,
+        "max_degree": 2,
+        "max_abs_coeff": 2,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 4,
+          "n_gates": 14,
+          "n_gates_excluding_not": 13,
+          "gate_counts": {
+            "NOT": 1,
+            "AND": 5,
+            "XOR": 8
+          },
+          "depth": 9,
+          "area_estimate": 21.5
+        }
+      },
+      "compositional_circuit": {
+        "name": "Compositional Circuit (hidden=[4, 4])",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 81,
+            "depth": 3
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 78,
+            "depth": 3
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 79,
+            "depth": 3
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 9873,
+        "circuit": {
+          "n_inputs": 4,
+          "n_neurons": 9,
+          "n_outputs": 1,
+          "n_connections": 36,
+          "n_active_terms": 79,
+          "max_degree": 2,
+          "max_abs_coeff": 18,
+          "depth": 3,
+          "symbolic": "h0_0 = 1[ -1*x0 +4*x1 -2*x2 -3*x3 +3*x0*x1 -11*x0*x2 -3*x0*x3 +2*x1*x2 -4*x1*x3 -4*x2*x3 + +2 > 0 ] | h0_1 = 1[ +3*x0 +4*x1 -5*x2 -5*x3 +7*x0*x1 +2*x0*x2 -2*x0*x3 +1*x1*x2 +1*x1*x3 -3*x2*x3 + +1 > 0 ] | h0_2 = 1[ -4*x0 -4*x1 -1*x2 +2*x3 -3*x0*x1 +6*x0*x2 -1*x0*x3 -1*x1*x2 +4*x1*x3 +7*x2*x3 + +1 > 0 ] | h0_3 = 1[ -5*x0 -8*x1 -7*x2 -7*x3 -8*x0*x1 +14*x0*x2 -10*x0*x3 -9*x1*x2 +18*x1*x3 -7*x2*x3 + +1 > 0 ] | h1_0 = 1[ +7*h0_0 -5*h0_1 +2*h0_2 -11*h0_3 +4*h0_0*h0_1 -8*h0_0*h0_3 -9*h0_1*h0_2 -8*h0_1*h0_3 -10*h0_2*h0_3 + +1 > 0 ] | h1_1 = 1[ -2*h0_1 +1*h0_2 -6*h0_3 +1*x1 -10*h0_1*h0_2 -7*h0_1*h0_3 +3*h0_1*x1 -2*h0_2*h0_3 -6*h0_2*x1 -3*h0_3*x1 + +5 > 0 ] | h1_2 = 1[ -1*h0_3 -7*x0 -3*x3 -2*h0_2*h0_3 -6*h0_2*x0 -2*h0_2*x3 -4*h0_3*x0 -5*h0_3*x3 -5*x0*x3 + +1 > 0 ] | h1_3 = 1[ -1*h0_1 -4*h0_3 -2*x0 +2*x2 -6*h0_1*h0_3 -2*h0_1*x0 -2*h0_1*x2 -3*h0_3*x0 +2*h0_3*x2 -12*x0*x2 + +0 > 0 ] | out_0 = 1[ -1*h1_1 + +1 > 0 ]"
+        },
+        "active_terms": 79,
+        "depth": 3,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 4,
+          "n_gates": 14,
+          "n_gates_excluding_not": 13,
+          "gate_counts": {
+            "NOT": 1,
+            "AND": 5,
+            "XOR": 8
+          },
+          "depth": 9,
+          "area_estimate": 21.5
+        }
+      },
+      "canonical_exact": {
+        "name": "Canonical Exact Real Polynomial (reference, not learned)",
+        "verified": true,
+        "learned": false,
+        "n_terms": 15,
+        "max_degree": 4,
+        "max_abs_coeff": 4.0,
+        "per_output": [
+          {
+            "n_terms": 15,
+            "max_degree": 4,
+            "max_abs_coeff": 4.0
+          }
+        ]
+      },
+      "minimal_threshold": {
+        "name": "Provably Minimal Threshold Representation (reference)",
+        "learned": false,
+        "verified": true,
+        "min_degree": 2,
+        "min_terms": 6,
+        "n_terms": 6,
+        "max_degree": 2,
+        "detail": "provably minimal: degree 2, 6 monomial(s)"
+      },
+      "gates_algebraic": {
+        "name": "Gate baseline (algebraic)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "algebraic",
+          "n_inputs": 4,
+          "n_gates": 14,
+          "n_gates_excluding_not": 13,
+          "gate_counts": {
+            "NOT": 1,
+            "AND": 5,
+            "XOR": 8
+          },
+          "depth": 9,
+          "area_estimate": 21.5
+        }
+      },
+      "gates_boolean": {
+        "name": "Gate baseline (boolean)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "boolean",
+          "n_inputs": 4,
+          "n_gates": 17,
+          "n_gates_excluding_not": 13,
+          "gate_counts": {
+            "NOT": 4,
+            "AND": 10,
+            "OR": 3
+          },
+          "depth": 6,
+          "area_estimate": 15.0
+        }
+      },
+      "gates_qm": {
+        "name": "Gate baseline (qm)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "quine-mccluskey",
+          "n_inputs": 4,
+          "n_gates": 19,
+          "n_gates_excluding_not": 15,
+          "gate_counts": {
+            "NOT": 4,
+            "AND": 12,
+            "OR": 3
+          },
+          "depth": 7,
+          "area_estimate": 17.0
+        }
+      }
+    },
+    "minimality": {
+      "feasible": true,
+      "min_degree": 2,
+      "min_terms": 6,
+      "representation": {
+        "(0,)": -1,
+        "(0, 2)": 2,
+        "(1,)": -1,
+        "(1, 3)": 2,
+        "(2,)": -1,
+        "(3,)": -1
+      },
+      "bias": 1,
+      "per_degree": {
+        "1": {
+          "feasible": false
+        },
+        "2": {
+          "feasible": true,
+          "n_terms": 6,
+          "max_abs_coeff": 2
+        },
+        "3": {
+          "feasible": true,
+          "n_terms": 6,
+          "max_abs_coeff": 2
+        },
+        "4": {
+          "feasible": true,
+          "n_terms": 6,
+          "max_abs_coeff": 2
+        }
+      },
+      "detail": "provably minimal: degree 2, 6 monomial(s)"
+    }
+  },
+  {
+    "problem": {
+      "key": "mux4",
+      "name": "Multiplexer 4-to-1",
+      "n_inputs": 6,
+      "n_outputs": 1,
+      "input_names": [
+        "x0",
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5"
+      ],
+      "output_names": [
+        "out"
+      ],
+      "description": "Two select bits over four data inputs.",
+      "min_poly_degree": 4,
+      "expected_structure": "compositional",
+      "tags": [
+        "compositional"
+      ]
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "runs": [
+          {
+            "discrete_accuracy": 65.625,
+            "verified": false,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 68.75,
+            "verified": false,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 68.75,
+            "verified": false,
+            "seed": 2
+          }
+        ],
+        "success_rate": 0.0,
+        "discrete_accuracy": 68.75,
+        "verified": false,
+        "train_time_ms": 798,
+        "parameters": 7
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (depth 2)",
+        "runs": [
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 1.0,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 1300,
+        "parameters": 97
+      },
+      "polynomial_neuron": {
+        "name": "Polynomial Neuron (degree <= 4)",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 8,
+            "max_degree": 3,
+            "max_abs_coeff": 2
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 8,
+            "max_degree": 3,
+            "max_abs_coeff": 2
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 8,
+            "max_degree": 3,
+            "max_abs_coeff": 2
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 347211,
+        "circuit": {
+          "n_inputs": 6,
+          "n_neurons": 1,
+          "n_outputs": 1,
+          "n_connections": 6,
+          "n_active_terms": 8,
+          "max_degree": 3,
+          "max_abs_coeff": 2,
+          "depth": 1,
+          "symbolic": "out = 1[ +1*x2 -1*x0*x2 +1*x0*x4 -1*x1*x2 +1*x1*x3 -1*x0*x1*x3 -1*x0*x1*x4 +2*x0*x1*x5 + +0 > 0 ]"
+        },
+        "active_terms": 8,
+        "max_degree": 3,
+        "max_abs_coeff": 2,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 6,
+          "n_gates": 9,
+          "n_gates_excluding_not": 9,
+          "gate_counts": {
+            "XOR": 6,
+            "AND": 3
+          },
+          "depth": 6,
+          "area_estimate": 15.0
+        }
+      },
+      "compositional_circuit": {
+        "name": "Compositional Circuit (hidden=[4, 4])",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 75,
+            "depth": 3
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 83,
+            "depth": 3
+          },
+          {
+            "seed": 2,
+            "verified": false,
+            "accuracy": 0.8125,
+            "repair": {
+              "repaired_outputs": 0,
+              "failed_outputs": 1,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 59,
+            "depth": 3
+          }
+        ],
+        "success_rate": 0.6666666666666666,
+        "verified": true,
+        "train_time_ms": 71998,
+        "circuit": {
+          "n_inputs": 6,
+          "n_neurons": 9,
+          "n_outputs": 1,
+          "n_connections": 36,
+          "n_active_terms": 83,
+          "max_degree": 2,
+          "max_abs_coeff": 48,
+          "depth": 3,
+          "symbolic": "h0_0 = 1[ +4*x0 +7*x1 -2*x4 -7*x5 +7*x0*x1 -5*x0*x4 -5*x0*x5 +2*x1*x4 -6*x1*x5 -7*x4*x5 + -5 > 0 ] | h0_1 = 1[ -7*x0 +9*x1 -16*x3 +1*x4 -19*x0*x1 -1*x0*x3 +10*x0*x4 -8*x1*x3 -1*x1*x4 -12*x3*x4 + -2 > 0 ] | h0_2 = 1[ -2*x0 -2*x1 -1*x4 +5*x5 -15*x0*x1 -15*x0*x4 -1*x0*x5 +4*x1*x4 -2*x4*x5 + +8 > 0 ] | h0_3 = 1[ -7*x0 -8*x3 -2*x4 -2*x5 -8*x0*x3 -6*x0*x4 +3*x0*x5 -4*x3*x4 -7*x3*x5 +1*x4*x5 + -14 > 0 ] | h1_0 = 1[ +23*h0_1 +12*x0 -6*x2 -1*x5 -48*h0_1*x0 +3*h0_1*x2 +12*h0_1*x5 +19*x0*x2 -1*x0*x5 -6*x2*x5 + -9 > 0 ] | h1_1 = 1[ +3*h0_2 +2*x0 -6*x1 -5*x2 +1*h0_2*x0 -3*h0_2*x1 -4*h0_2*x2 -3*x0*x1 +5*x0*x2 -3*x1*x2 + +2 > 0 ] | h1_2 = 1[ +9*h0_0 +10*h0_2 -7*x2 -2*x5 +9*h0_0*h0_2 +9*h0_0*x2 +1*h0_0*x5 -2*h0_2*x2 +5*h0_2*x5 +6*x2*x5 + -4 > 0 ] | h1_3 = 1[ -7*h0_3 -2*x2 -10*x4 -5*x5 -12*h0_3*x2 -9*h0_3*x4 -4*h0_3*x5 -5*x2*x4 -1*x2*x5 -2*x4*x5 + -4 > 0 ] | out_0 = 1[ -1*h1_1 +1*x4 -1*h1_0*h1_2 -1*h1_2*x4 + +1 > 0 ]"
+        },
+        "active_terms": 83,
+        "depth": 3,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 6,
+          "n_gates": 9,
+          "n_gates_excluding_not": 9,
+          "gate_counts": {
+            "XOR": 6,
+            "AND": 3
+          },
+          "depth": 6,
+          "area_estimate": 15.0
+        }
+      },
+      "canonical_exact": {
+        "name": "Canonical Exact Real Polynomial (reference, not learned)",
+        "verified": true,
+        "learned": false,
+        "n_terms": 9,
+        "max_degree": 3,
+        "max_abs_coeff": 1.0,
+        "per_output": [
+          {
+            "n_terms": 9,
+            "max_degree": 3,
+            "max_abs_coeff": 1.0
+          }
+        ]
+      },
+      "minimal_threshold": {
+        "name": "Provably Minimal Threshold Representation (reference)",
+        "learned": false,
+        "verified": true,
+        "min_degree": 3,
+        "min_terms": 7,
+        "n_terms": 7,
+        "max_degree": 3,
+        "detail": "provably minimal: degree 3, 7 monomial(s)"
+      },
+      "gates_algebraic": {
+        "name": "Gate baseline (algebraic)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "algebraic",
+          "n_inputs": 6,
+          "n_gates": 9,
+          "n_gates_excluding_not": 9,
+          "gate_counts": {
+            "XOR": 6,
+            "AND": 3
+          },
+          "depth": 6,
+          "area_estimate": 15.0
+        }
+      },
+      "gates_boolean": {
+        "name": "Gate baseline (boolean)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "boolean",
+          "n_inputs": 6,
+          "n_gates": 41,
+          "n_gates_excluding_not": 35,
+          "gate_counts": {
+            "NOT": 6,
+            "OR": 12,
+            "AND": 23
+          },
+          "depth": 11,
+          "area_estimate": 38.0
+        }
+      },
+      "gates_qm": {
+        "name": "Gate baseline (qm)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "quine-mccluskey",
+          "n_inputs": 6,
+          "n_gates": 25,
+          "n_gates_excluding_not": 20,
+          "gate_counts": {
+            "NOT": 5,
+            "AND": 15,
+            "OR": 5
+          },
+          "depth": 9,
+          "area_estimate": 22.5
+        }
+      }
+    },
+    "minimality": {
+      "feasible": true,
+      "min_degree": 3,
+      "min_terms": 7,
+      "representation": {
+        "(0,)": -1,
+        "(0, 1, 3)": -3,
+        "(0, 1, 5)": 4,
+        "(0, 4)": 2,
+        "(1,)": -2,
+        "(1, 3)": 3,
+        "(2,)": 1
+      },
+      "bias": 0,
+      "per_degree": {
+        "1": {
+          "feasible": false
+        },
+        "2": {
+          "feasible": false
+        },
+        "3": {
+          "feasible": true,
+          "n_terms": 7,
+          "max_abs_coeff": 4
+        },
+        "4": {
+          "feasible": true,
+          "n_terms": 7,
+          "max_abs_coeff": 2
+        },
+        "5": {
+          "feasible": true,
+          "n_terms": 7,
+          "max_abs_coeff": 6
+        },
+        "6": {
+          "feasible": true,
+          "n_terms": 7,
+          "max_abs_coeff": 4
+        }
+      },
+      "detail": "provably minimal: degree 3, 7 monomial(s)"
+    }
+  },
+  {
+    "problem": {
+      "key": "crc3",
+      "name": "CRC-3 (x^3 + x + 1)",
+      "n_inputs": 3,
+      "n_outputs": 3,
+      "input_names": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "output_names": [
+        "c0",
+        "c1",
+        "c2"
+      ],
+      "description": "Linear-feedback shift register; outputs share state.",
+      "min_poly_degree": 3,
+      "expected_structure": "compositional",
+      "tags": [
+        "checksum",
+        "multi-output",
+        "compositional"
+      ]
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "runs": [
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 1.0,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 1279,
+        "parameters": 12
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (depth 2)",
+        "runs": [
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 1.0,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 1766,
+        "parameters": 45
+      },
+      "polynomial_neuron": {
+        "name": "Polynomial Neuron (degree <= 3)",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 3,
+            "max_degree": 1,
+            "max_abs_coeff": 1
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 3,
+            "max_degree": 1,
+            "max_abs_coeff": 1
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 3,
+            "max_degree": 1,
+            "max_abs_coeff": 1
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 4832,
+        "circuit": {
+          "n_inputs": 3,
+          "n_neurons": 3,
+          "n_outputs": 3,
+          "n_connections": 9,
+          "n_active_terms": 3,
+          "max_degree": 1,
+          "max_abs_coeff": 1,
+          "depth": 1,
+          "symbolic": "c0 = 1[ +1*d2 + +0 > 0 ] | c1 = 1[ +1*d1 + +0 > 0 ] | c2 = 1[ +1*d0 + +0 > 0 ]"
+        },
+        "active_terms": 3,
+        "max_degree": 1,
+        "max_abs_coeff": 1,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 0,
+          "n_gates_excluding_not": 0,
+          "gate_counts": {},
+          "depth": 0,
+          "area_estimate": 0
+        }
+      },
+      "compositional_circuit": {
+        "name": "Compositional Circuit (hidden=[4, 4])",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 3,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 11,
+            "n_terms": 65,
+            "depth": 3
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 3,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 11,
+            "n_terms": 62,
+            "depth": 3
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 3,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 11,
+            "n_terms": 64,
+            "depth": 3
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 14681,
+        "circuit": {
+          "n_inputs": 3,
+          "n_neurons": 11,
+          "n_outputs": 3,
+          "n_connections": 40,
+          "n_active_terms": 64,
+          "max_degree": 2,
+          "max_abs_coeff": 6,
+          "depth": 3,
+          "symbolic": "h0_0 = 1[ +3*d0 +3*d1 +2*d2 -1*d0*d2 + +4 > 0 ] | h0_1 = 1[ +1*d0 -3*d1 +1*d2 -3*d0*d1 -2*d0*d2 -2*d1*d2 + +1 > 0 ] | h0_2 = 1[ +1*d0 +1*d1 +3*d2 -2*d0*d1 +1*d0*d2 +1*d1*d2 + +3 > 0 ] | h0_3 = 1[ -1*d0 -2*d1 +1*d2 -5*d0*d1 -4*d0*d2 -4*d1*d2 + +1 > 0 ] | h1_0 = 1[ +2*h0_0 +1*h0_3 -5*d0 +3*d2 +1*h0_0*h0_3 -6*h0_0*d0 +3*h0_0*d2 -4*h0_3*d0 +3*h0_3*d2 -2*d0*d2 + +2 > 0 ] | h1_1 = 1[ +4*h0_1 +3*h0_3 -5*d1 +5*h0_1*h0_3 +2*h0_1*d0 -4*h0_1*d1 -2*h0_3*d0 -6*h0_3*d1 -4*d0*d1 + +4 > 0 ] | h1_2 = 1[ +3*h0_0 +2*h0_1 +2*h0_2 +2*d1 +2*h0_0*h0_1 +2*h0_0*h0_2 +2*h0_0*d1 +2*h0_1*h0_2 +1*h0_1*d1 +2*h0_2*d1 + +2 > 0 ] | h1_3 = 1[ +4*h0_2 +4*h0_3 +5*d1 +2*d2 +4*h0_2*h0_3 +3*h0_2*d1 +3*h0_2*d2 +3*h0_3*d1 +1*h0_3*d2 +3*d1*d2 + +4 > 0 ] | out_0 = 1[ +1*h1_3*d2 + +0 > 0 ] | out_1 = 1[ +1*h1_2*d1 + +0 > 0 ] | out_2 = 1[ +1*h1_2*d0 + +0 > 0 ]"
+        },
+        "active_terms": 64,
+        "depth": 3,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 0,
+          "n_gates_excluding_not": 0,
+          "gate_counts": {},
+          "depth": 0,
+          "area_estimate": 0
+        }
+      },
+      "canonical_exact": {
+        "name": "Canonical Exact Real Polynomial (reference, not learned)",
+        "verified": true,
+        "learned": false,
+        "n_terms": 3,
+        "max_degree": 1,
+        "max_abs_coeff": 1.0,
+        "per_output": [
+          {
+            "n_terms": 1,
+            "max_degree": 1,
+            "max_abs_coeff": 1.0
+          },
+          {
+            "n_terms": 1,
+            "max_degree": 1,
+            "max_abs_coeff": 1.0
+          },
+          {
+            "n_terms": 1,
+            "max_degree": 1,
+            "max_abs_coeff": 1.0
+          }
+        ]
+      },
+      "gates_algebraic": {
+        "name": "Gate baseline (algebraic)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "algebraic",
+          "n_inputs": 3,
+          "n_gates": 0,
+          "n_gates_excluding_not": 0,
+          "gate_counts": {},
+          "depth": 0,
+          "area_estimate": 0
+        }
+      },
+      "gates_boolean": {
+        "name": "Gate baseline (boolean)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "boolean",
+          "n_inputs": 3,
+          "n_gates": 9,
+          "n_gates_excluding_not": 6,
+          "gate_counts": {
+            "NOT": 3,
+            "AND": 4,
+            "OR": 2
+          },
+          "depth": 5,
+          "area_estimate": 7.5
+        }
+      },
+      "gates_qm": {
+        "name": "Gate baseline (qm)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "quine-mccluskey",
+          "n_inputs": 3,
+          "n_gates": 0,
+          "n_gates_excluding_not": 0,
+          "gate_counts": {},
+          "depth": 0,
+          "area_estimate": 0
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "key": "nand2",
+      "name": "NAND Gate (2-input)",
+      "n_inputs": 2,
+      "n_outputs": 1,
+      "input_names": [
+        "x0",
+        "x1"
+      ],
+      "output_names": [
+        "out"
+      ],
+      "description": "Linearly separable.",
+      "min_poly_degree": 1,
+      "expected_structure": "linear",
+      "tags": [
+        "linear"
+      ]
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "models": {
+      "linear_perceptron": {
+        "name": "Linear Perceptron (Minsky 1969)",
+        "runs": [
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 1.0,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 1218,
+        "parameters": 3
+      },
+      "standard_mlp": {
+        "name": "Standard MLP (depth 2)",
+        "runs": [
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 0
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 1
+          },
+          {
+            "discrete_accuracy": 100.0,
+            "verified": true,
+            "seed": 2
+          }
+        ],
+        "success_rate": 1.0,
+        "discrete_accuracy": 100.0,
+        "verified": true,
+        "train_time_ms": 1806,
+        "parameters": 17
+      },
+      "polynomial_neuron": {
+        "name": "Polynomial Neuron (degree <= 1)",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 2,
+            "max_degree": 1,
+            "max_abs_coeff": 1
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 2,
+            "max_degree": 1,
+            "max_abs_coeff": 1
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "n_terms": 2,
+            "max_degree": 1,
+            "max_abs_coeff": 1
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 1186,
+        "circuit": {
+          "n_inputs": 2,
+          "n_neurons": 1,
+          "n_outputs": 1,
+          "n_connections": 2,
+          "n_active_terms": 2,
+          "max_degree": 1,
+          "max_abs_coeff": 1,
+          "depth": 1,
+          "symbolic": "out = 1[ -1*x0 -1*x1 + +2 > 0 ]"
+        },
+        "active_terms": 2,
+        "max_degree": 1,
+        "max_abs_coeff": 1,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 2,
+          "n_gates": 3,
+          "n_gates_excluding_not": 1,
+          "gate_counts": {
+            "NOT": 2,
+            "AND": 1
+          },
+          "depth": 2,
+          "area_estimate": 2.0
+        }
+      },
+      "compositional_circuit": {
+        "name": "Compositional Circuit (hidden=[4, 4])",
+        "runs": [
+          {
+            "seed": 0,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 25,
+            "depth": 3
+          },
+          {
+            "seed": 1,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 24,
+            "depth": 3
+          },
+          {
+            "seed": 2,
+            "verified": true,
+            "accuracy": 1.0,
+            "repair": {
+              "repaired_outputs": 1,
+              "failed_outputs": 0,
+              "method": "z3-integer-linear"
+            },
+            "n_neurons": 9,
+            "n_terms": 25,
+            "depth": 3
+          }
+        ],
+        "success_rate": 1.0,
+        "verified": true,
+        "train_time_ms": 4973,
+        "circuit": {
+          "n_inputs": 2,
+          "n_neurons": 9,
+          "n_outputs": 1,
+          "n_connections": 28,
+          "n_active_terms": 25,
+          "max_degree": 1,
+          "max_abs_coeff": 9,
+          "depth": 3,
+          "symbolic": "h0_0 = 1[ -3*x0 -3*x1 + +4 > 0 ] | h0_1 = 1[ -8*x0 -9*x1 + +1 > 0 ] | h0_2 = 1[ -1*x0 -1*x1 + +2 > 0 ] | h0_3 = 1[ -8*x0 -8*x1 + +9 > 0 ] | h1_0 = 1[ +3*h0_2 +3*h0_3 -2*x0 -2*x1 + +1 > 0 ] | h1_1 = 1[ +4*h0_0 +3*h0_2 +3*h0_3 -3*x0 + +0 > 0 ] | h1_2 = 1[ +3*h0_1 +2*h0_2 +3*h0_3 -3*x0 + +1 > 0 ] | h1_3 = 1[ +5*h0_0 +4*h0_3 -3*x0 -3*x1 + +1 > 0 ] | out_0 = 1[ +1*h1_3 + +0 > 0 ]"
+        },
+        "active_terms": 25,
+        "depth": 3,
+        "compiled_gates": {
+          "kind": "algebraic",
+          "n_inputs": 2,
+          "n_gates": 3,
+          "n_gates_excluding_not": 1,
+          "gate_counts": {
+            "NOT": 2,
+            "AND": 1
+          },
+          "depth": 2,
+          "area_estimate": 2.0
+        }
+      },
+      "canonical_exact": {
+        "name": "Canonical Exact Real Polynomial (reference, not learned)",
+        "verified": true,
+        "learned": false,
+        "n_terms": 1,
+        "max_degree": 2,
+        "max_abs_coeff": 1.0,
+        "per_output": [
+          {
+            "n_terms": 1,
+            "max_degree": 2,
+            "max_abs_coeff": 1.0
+          }
+        ]
+      },
+      "minimal_threshold": {
+        "name": "Provably Minimal Threshold Representation (reference)",
+        "learned": false,
+        "verified": true,
+        "min_degree": 1,
+        "min_terms": 2,
+        "n_terms": 2,
+        "max_degree": 1,
+        "detail": "provably minimal: degree 1, 2 monomial(s)"
+      },
+      "gates_algebraic": {
+        "name": "Gate baseline (algebraic)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "algebraic",
+          "n_inputs": 2,
+          "n_gates": 3,
+          "n_gates_excluding_not": 1,
+          "gate_counts": {
+            "NOT": 2,
+            "AND": 1
+          },
+          "depth": 2,
+          "area_estimate": 2.0
+        }
+      },
+      "gates_boolean": {
+        "name": "Gate baseline (boolean)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "boolean",
+          "n_inputs": 2,
+          "n_gates": 6,
+          "n_gates_excluding_not": 4,
+          "gate_counts": {
+            "NOT": 2,
+            "OR": 2,
+            "AND": 2
+          },
+          "depth": 4,
+          "area_estimate": 5.0
+        }
+      },
+      "gates_qm": {
+        "name": "Gate baseline (qm)",
+        "learned": false,
+        "verified": true,
+        "gates": {
+          "kind": "quine-mccluskey",
+          "n_inputs": 2,
+          "n_gates": 3,
+          "n_gates_excluding_not": 1,
+          "gate_counts": {
+            "NOT": 2,
+            "OR": 1
+          },
+          "depth": 2,
+          "area_estimate": 2.0
+        }
+      }
+    },
+    "minimality": {
+      "feasible": true,
+      "min_degree": 1,
+      "min_terms": 2,
+      "representation": {
+        "(0,)": -1,
+        "(1,)": -1
+      },
+      "bias": 2,
+      "per_degree": {
+        "1": {
+          "feasible": true,
+          "n_terms": 2,
+          "max_abs_coeff": 1
+        },
+        "2": {
+          "feasible": true,
+          "n_terms": 1,
+          "max_abs_coeff": 2
+        }
+      },
+      "detail": "provably minimal: degree 1, 2 monomial(s)"
+    }
+  }
+]

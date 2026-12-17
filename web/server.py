@@ -19,9 +19,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, StreamingResponse
 
 import threading as _threading
+import uuid as _uuid
 from neural_circuits.core.live import list_problems, prepare, stream_events, train_job
 
 app = FastAPI(title="Neural Circuits")
+_JOBS: dict[str, dict] = {}
+_JOBS_LOCK = _threading.Lock()
 
 
 @app.get("/api/wide/add")
@@ -63,9 +66,24 @@ def post_train(payload: dict):
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@app.post("/api/prepare")
+def post_prepare(payload: dict):
+    try:
+        job = prepare(payload)
+    except (KeyError, ValueError, TypeError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    jid = _uuid.uuid4().hex
+    with _JOBS_LOCK:
+        if len(_JOBS) >= 16:
+            _JOBS.pop(next(iter(_JOBS)))
+        _JOBS[jid] = job
+    return {"job": jid}
+
+
 @app.get("/api/train_stream")
 async def train_stream(
     request: Request,
+    job_id: Optional[str] = Query(default=None, alias="job"),
     problem: Optional[str] = None,
     n: Optional[int] = None,
     bits: List[str] = Query(default=[]),
@@ -82,23 +100,30 @@ async def train_stream(
     desc: Optional[str] = None,
 ):
     """Server-sent live training: start/prog/out/done/error events as JSON."""
-    if problem:
-        payload: dict = {"problem": problem}
-    elif n:
-        payload = {"custom": {"n_inputs": n, "bitstrings": list(bits),
-                              "input_names": names.split(",") if names else None,
-                              "output_names": onames.split(",") if onames else None,
-                              "name": name, "description": desc}}
+    if job_id:
+        with _JOBS_LOCK:
+            job = _JOBS.pop(job_id, None)
+        if job is None:
+            err_body = "data: " + _json.dumps({"t": "error", "message": "training job expired or unknown"}) + "\n\n"
+            return Response(content=err_body, media_type="text/event-stream")
     else:
-        err_body = "data: " + _json.dumps({"t": "error", "message": "pass ?problem=key or ?n=N&bits=..."}) + "\n\n"
-        return Response(content=err_body, media_type="text/event-stream")
-    payload.update({"degree": degree, "epochs": epochs, "l1": l1, "lr": lr, "seed": seed,
-                    "examples": examples, "queries": bool(queries)})
-    try:
-        job = prepare(payload)
-    except (KeyError, ValueError, TypeError) as e:
-        err_body = "data: " + _json.dumps({"t": "error", "message": str(e)}) + "\n\n"
-        return Response(content=err_body, media_type="text/event-stream")
+        if problem:
+            payload: dict = {"problem": problem}
+        elif n:
+            payload = {"custom": {"n_inputs": n, "bitstrings": list(bits),
+                                  "input_names": names.split(",") if names else None,
+                                  "output_names": onames.split(",") if onames else None,
+                                  "name": name, "description": desc}}
+        else:
+            err_body = "data: " + _json.dumps({"t": "error", "message": "pass ?problem=key or ?n=N&bits=..."}) + "\n\n"
+            return Response(content=err_body, media_type="text/event-stream")
+        payload.update({"degree": degree, "epochs": epochs, "l1": l1, "lr": lr, "seed": seed,
+                        "examples": examples, "queries": bool(queries)})
+        try:
+            job = prepare(payload)
+        except (KeyError, ValueError, TypeError) as e:
+            err_body = "data: " + _json.dumps({"t": "error", "message": str(e)}) + "\n\n"
+            return Response(content=err_body, media_type="text/event-stream")
 
     async def gen():
         cancel = _threading.Event()

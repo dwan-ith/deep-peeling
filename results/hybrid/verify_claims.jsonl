@@ -1,0 +1,24 @@
+{"name": "c17", "seed": 871, "n": 5, "rows": 6352, "distinct": 32, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 32, "control_exact": true}
+{"name": "b01_C", "seed": 871, "n": 7, "rows": 7197, "distinct": 128, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 128, "control_exact": true}
+{"name": "b02_C", "seed": 871, "n": 5, "rows": 6544, "distinct": 32, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 32, "control_exact": true}
+{"name": "b06_C", "seed": 871, "n": 11, "rows": 7363, "distinct": 1933, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 2048, "control_exact": true}
+{"name": "ctrl", "seed": 871, "n": 7, "rows": 7197, "distinct": 128, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 128, "control_exact": true}
+{"name": "dec", "seed": 871, "n": 8, "rows": 6469, "distinct": 256, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 256, "control_exact": true}
+{"name": "priority", "seed": 871, "n": 128, "rows": 18625, "distinct": 17443, "exact": true, "method": ["decision"], "control": "permutation then priority", "control_rows": 995, "control_exact": true}
+{"name": "bar", "seed": 871, "n": 135, "rows": 22749, "distinct": 22524, "exact": true, "method": ["routing"], "control": "permutation", "control_rows": 1024, "control_exact": true}
+{"name": "c17", "seed": 872, "n": 5, "rows": 6400, "distinct": 32, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 32, "control_exact": true}
+{"name": "b01_C", "seed": 872, "n": 7, "rows": 7197, "distinct": 128, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 128, "control_exact": true}
+{"name": "b02_C", "seed": 872, "n": 5, "rows": 6544, "distinct": 32, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 32, "control_exact": true}
+{"name": "b06_C", "seed": 872, "n": 11, "rows": 7363, "distinct": 1931, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 2048, "control_exact": true}
+{"name": "ctrl", "seed": 872, "n": 7, "rows": 7197, "distinct": 128, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 128, "control_exact": true}
+{"name": "dec", "seed": 872, "n": 8, "rows": 6469, "distinct": 256, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 256, "control_exact": true}
+{"name": "priority", "seed": 872, "n": 128, "rows": 18577, "distinct": 17411, "exact": true, "method": ["decision"], "control": "permutation then priority", "control_rows": 998, "control_exact": true}
+{"name": "bar", "seed": 872, "n": 135, "rows": 22749, "distinct": 22509, "exact": true, "method": ["routing"], "control": "permutation", "control_rows": 1024, "control_exact": true}
+{"name": "c17", "seed": 873, "n": 5, "rows": 6400, "distinct": 32, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 32, "control_exact": true}
+{"name": "b01_C", "seed": 873, "n": 7, "rows": 7197, "distinct": 128, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 128, "control_exact": true}
+{"name": "b02_C", "seed": 873, "n": 5, "rows": 6736, "distinct": 32, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 32, "control_exact": true}
+{"name": "b06_C", "seed": 873, "n": 11, "rows": 7363, "distinct": 1937, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 2048, "control_exact": true}
+{"name": "ctrl", "seed": 873, "n": 7, "rows": 6813, "distinct": 128, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 128, "control_exact": true}
+{"name": "dec", "seed": 873, "n": 8, "rows": 6469, "distinct": 256, "exact": true, "method": ["routing"], "control": "enumeration", "control_rows": 256, "control_exact": true}
+{"name": "priority", "seed": 873, "n": 128, "rows": 18625, "distinct": 17449, "exact": false, "method": ["decision"], "control": "permutation then priority", "control_rows": 1002, "control_exact": true}
+{"name": "bar", "seed": 873, "n": 135, "rows": 22749, "distinct": 22489, "exact": true, "method": ["routing"], "control": "permutation", "control_rows": 1024, "control_exact": true}

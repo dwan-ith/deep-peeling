@@ -5,7 +5,7 @@ let wordBits = 3;
 
 const $ = id => document.getElementById(id);
 const activeObj = () => (cur.n_outputs > 1 && cur.outputs) ? cur.outputs[outIdx] : cur.outputs[0];
-const MAX_INPUTS = 10;  // the server's limit (2^10 truth-table rows)
+const MAX_INPUTS = 16;  // the server's limit (2^16 truth-table rows)
 
 document.addEventListener('DOMContentLoaded', () => {
   bindControls();
@@ -73,7 +73,7 @@ function tableFromExpr(expr, W) {
 }
 
 function defineFromExpr() {
-  if (wideStudio.configure()) return false;
+  if (wideStudio.configure()) return true;
   const box = document.querySelector('.fx-hint'), msg = $('fb-msg'), inp = $('fb-expr');
   try {
     fn = tableFromExpr(inp.value, wordBits);
@@ -106,7 +106,6 @@ function bindControls() {
   function applyExpr() {
     clearTimeout(t);
     if (defineFromExpr()) train();
-    else if (!$('wide').classList.contains('hidden')) wideStudio.run();
   }
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') applyExpr(); });
   const setW = w => {
@@ -158,18 +157,48 @@ function streamURL() {
   return '/api/train_stream?' + q.toString();
 }
 
-function train() {
+async function train() {
+  if (fn && fn.isWide) return wideStudio.run();
   if (es) { es.close(); es = null; }
   stopPlayer();
   const btn = $('btn-train'), st = $('status');
-  let url;
-  try { url = streamURL(); }
-  catch (e) { st.className = 'status err'; st.textContent = e.message; return; }
+  if (!fn) { st.className = 'status err'; st.textContent = 'define a function first'; return; }
+
+  const s = $('s-seed').value.trim();
+  if (s !== '' && !/^-?\d+$/.test(s)) { st.className = 'status err'; st.textContent = 'seed must be an integer'; return; }
 
   btn.disabled = true;
   st.className = 'status training';
   st.textContent = 'connecting…';
   $('cdesc').textContent = 'peeling…';
+
+  let url;
+  try {
+    if (fn.nIn > 10) {
+      const payload = {
+        custom: {
+          n_inputs: fn.nIn, bitstrings: fn.bits,
+          input_names: fn.names, output_names: fn.onames,
+          name: fn.name, description: fn.desc,
+        },
+        examples: +$('s-examples').value,
+        queries: $('s-queries').checked,
+        seed: s === '' ? null : +s,
+      };
+      const res = await fetch('/api/prepare', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'failed to prepare job');
+      url = '/api/train_stream?job=' + encodeURIComponent(data.job);
+    } else {
+      url = streamURL();
+    }
+  } catch (e) {
+    st.className = 'status err'; st.textContent = e.message; btn.disabled = false; return;
+  }
+
   es = new EventSource(url);
   es.onmessage = onStream;
   es.onerror = () => {
@@ -333,6 +362,7 @@ function buildOutTabs() {
     b.textContent = o.name; b.className = i === outIdx ? 'on' : '';
     b.onclick = () => { outIdx = i; render(); };
     tabs.appendChild(b);
+    if (i === outIdx) requestAnimationFrame(() => b.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
   });
 }
 
@@ -368,11 +398,20 @@ function buildOuts() {
 
 function buildCmp() {
   const b = cur.baselines;
+  const rowsLbl = cur.n_inputs > 16 ? `2^${cur.n_inputs}` : (2 ** cur.n_inputs);
+  if (cur.isWide) {
+    $('cmp').innerHTML = `
+      <tr><td>z3 formal proof</td><td>${esc(cur.verify_mode)}</td></tr>
+      <tr><td>examples seen</td><td>${cur.deep.rows_given}</td></tr>
+      <tr class="hi"><td>sparse_count (ours)</td><td>${b.circuit}%</td></tr>
+      <tr><td class="dim" colspan="2">checked over all ${rowsLbl} rows</td></tr>`;
+    return;
+  }
   $('cmp').innerHTML = `
     <tr><td>linear perceptron (same rows)</td><td>${b.perceptron}%</td></tr>
     <tr><td>mlp 2-layer (same rows)</td><td>${b.mlp}%</td></tr>
     <tr class="hi"><td>deep peeling (ours)</td><td>${b.circuit}%</td></tr>
-    <tr><td class="dim" colspan="2">% of all ${2 ** cur.n_inputs} rows right</td></tr>`;
+    <tr><td class="dim" colspan="2">% of all ${rowsLbl} rows right</td></tr>`;
 }
 
 function updateFormula() {
@@ -383,8 +422,9 @@ function updateFormula() {
     updateDeepPanels();
     $('f-net').textContent = o.definition || 'unsolved — give the learner more examples';
     const nodes = deepClosure();
+    const rowsLbl = cur.n_inputs > 16 ? `2^${cur.n_inputs}` : (2 ** cur.n_inputs);
     $('f-sparse').textContent = o.verified
-      ? `exact on all ${2 ** cur.n_inputs} rows · ${nodes.length - 1} hidden signal${nodes.length === 2 ? '' : 's'} feed this output · polynomial has ${o.n_terms} terms`
+      ? `exact on all ${rowsLbl} rows · ${nodes.length - 1} hidden signal${nodes.length === 2 ? '' : 's'} feed this output · polynomial has ${o.n_terms} terms`
       : `not exact: ${o.accuracy}% of rows right`;
     return;
   }
@@ -394,12 +434,33 @@ function updateFormula() {
 
 function buildTT() {
   const el = $('tt');
+  if (cur.isWide) {
+    const rows = cur.sample_rows || [], [va, vb] = cur.vars || ['a', 'b'], W = cur.W;
+    if (!rows.length) { el.innerHTML = ''; return; }
+    let h = `<table><thead><tr><th>${va} (hex)</th><th>${vb} (hex)</th><th>${va}+${vb}</th><th>${cur.output_names[outIdx]}</th></tr></thead><tbody>`;
+    rows.forEach((r, i) => {
+      const bit = Number((BigInt(r.s) >> BigInt(outIdx)) & 1n);
+      h += `<tr id="wrow-${i}" class="given"><td>${esc(r.a)}</td><td>${esc(r.b)}</td><td>${esc(r.s)}</td><td class="ob">${bit}</td></tr>`;
+    });
+    el.classList.add('partial');
+    el.innerHTML = h + '</tbody></table>';
+    el.querySelectorAll('tr[id]').forEach(tr => tr.onclick = () => {
+      const r = rows[+tr.id.split('-')[1]], av = BigInt(r.a), bv = BigInt(r.b);
+      for (let k = 0; k < W; k++) {
+        sig[va + k] = Number((av >> BigInt(k)) & 1n);
+        sig[vb + k] = Number((bv >> BigInt(k)) & 1n);
+      }
+      evalAll(); draw();
+    });
+    return;
+  }
   const outs = cur.output_names;
   let h = `<table><thead><tr>${cur.input_names.map(n => `<th>${n}</th>`).join('')}${outs.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody>`;
   const given = new Set((cur.train_rows || []).map(r => r.join('')));
   el.classList.toggle('partial', !!cur.train_rows && cur.train_rows.length < cur.truth_table.length);
   const flipped = (fn && fn.flipped) || new Set();
-  cur.truth_table.forEach((r, i) => {
+  const shownRows = cur.truth_table.length > 512 ? cur.truth_table.slice(0, 512) : cur.truth_table;
+  shownRows.forEach((r, i) => {
     const key = cur.input_names.map(n => r.inputs[n] ?? 0).join('');
     h += `<tr id="row-${i}"${given.has(key) ? ' class="given"' : ''}>` + cur.input_names.map(n => `<td>${r.inputs[n] ?? 0}</td>`).join('');
     const vals = cur.n_outputs > 1 ? outs.map(n => r.outputs[n]) : [r.output];
@@ -583,7 +644,15 @@ function nodeById(id) {
   return cur._byId[id];
 }
 
-function nodeBit(id) { const nd = nodeById(id); return nd ? hexBit(nd.bits, rowIndex()) : 0; }
+function nodeBit(id) {
+  const nd = nodeById(id);
+  if (!nd) return 0;
+  if (nd.bits) return hexBit(nd.bits, rowIndex());
+  if (nd.sym === 'XOR') return nd.ins.reduce((a, s) => a ^ srcBit(s), 0);
+  if (nd.sym === 'AND') return nd.ins.every(s => srcBit(s) === 1) ? 1 : 0;
+  if (nd.sym === 'COUNT') return nd.ins.reduce((a, s) => a + srcBit(s), 0) >= 2 ? 1 : 0;
+  return 0;
+}
 
 function srcBit(src) { return 'input' in src ? (sig[cur.input_names[src.input]] ? 1 : 0) : nodeBit(src.node); }
 
@@ -938,16 +1007,35 @@ function drawDeep() {
                  ins: L.tries, depth: dmax + 1, ghost: true });
   }
   const root = nodes.length ? nodes[nodes.length - 1] : null;
-  const n = cur.input_names.length, cy = H / 2;
+  const totalIn = cur.input_names.length, cy = H / 2;
   const xIn = 44, xOut = W - 40, rOut = 17;
-  const spreadIn = Math.min(H * .7, n * 54);
-  const inY = cur.input_names.map((_, i) => cy - spreadIn / 2 + (i + .5) * (spreadIn / n));
-  const rIn = Math.max(9, Math.min(15, spreadIn / n / 2 - 5));
 
-  /* columns: hidden signals by depth; the output's own neuron last */
+  /* columns: hidden signals by depth; cap visible depth columns for wide circuits */
   const hidden = nodes.filter(nd => nd !== root);
   const depths = [...new Set(hidden.map(nd => nd.depth))].sort((a, b) => a - b);
-  const cols = depths.map(dp => hidden.filter(nd => nd.depth === dp));
+  let cols = depths.map(dp => hidden.filter(nd => nd.depth === dp));
+  const skippedCols = Math.max(0, cols.length - 7);
+  if (skippedCols > 0) cols = cols.slice(-7);
+
+  /* inputs: show all for small circuits, or active/windowed inputs for wide circuits */
+  const visNodes = [...cols.flat(), ...(root ? [root] : [])];
+  let shownIdx;
+  if (totalIn <= 16) {
+    shownIdx = cur.input_names.map((_, i) => i);
+  } else {
+    const refIn = new Set();
+    visNodes.forEach(nd => nd.ins.forEach(s => { if ('input' in s) refIn.add(s.input); }));
+    shownIdx = [...refIn].sort((a, b) => a - b).slice(0, 14);
+    if (!shownIdx.length) shownIdx = [0, 1, 2, 3];
+  }
+  const n = shownIdx.length;
+  const spreadIn = Math.min(H * .7, n * 54);
+  const inY = {};
+  shownIdx.forEach((origIdx, k) => {
+    inY[origIdx] = cy - spreadIn / 2 + (k + .5) * (spreadIn / n);
+  });
+  const rIn = Math.max(9, Math.min(15, spreadIn / n / 2 - 5));
+
   const xRoot = W - 150, rootW = 58;
   const xFirst = Math.max(xIn + rIn + 80, W * 0.22);
   const colGap = cols.length ? (xRoot - 40 - xFirst) / cols.length : 0;
@@ -976,11 +1064,12 @@ function drawDeep() {
   /* wires: each signal's inputs enter its left edge at evenly spaced heights */
   const usedIn = new Set();
   const edges = [];
-  nodes.forEach(nd => {
+  visNodes.forEach(nd => {
     const p = pos[nd.id]; if (!p) return;
     nd.ins.forEach((src, k) => {
       const sp = 'input' in src ? null : pos[src.node];
-      if (!('input' in src) && !sp) return;   // source not drawn (column cap)
+      if ('input' in src && !(src.input in inY)) return;
+      if (!('input' in src) && !sp) return;   // source not drawn (column cap or earlier stage)
       if ('input' in src) usedIn.add(src.input);
       const ty = p.y - p.h / 2 + (k + 1) * p.h / (nd.ins.length + 1);
       edges.push({ src, sp, p, ty, ghost: !!nd.ghost, k });
@@ -1007,9 +1096,20 @@ function drawDeep() {
     if (!e.sp) dot(x, e.vx, sy, 1.8);
   });
 
+  if (skippedCols > 0 && cols.length && cols[0].length) {
+    const firstNd = cols[0][0], fp = pos[firstNd.id];
+    if (fp) {
+      x.save(); x.font = '8.5px JetBrains Mono'; x.fillStyle = 'rgba(255,255,255,.5)';
+      x.textAlign = 'left'; x.textBaseline = 'middle';
+      x.fillText(`← ${skippedCols} earlier carry stage${skippedCols === 1 ? '' : 's'}`, fp.x, H - 16);
+      x.restore();
+    }
+  }
+
   /* inputs not used by this output: dashed, as before */
-  cur.input_names.forEach((nm, i) => {
+  shownIdx.forEach(i => {
     if (usedIn.has(i) || !root) return;
+    const nm = cur.input_names[i];
     const on = !!sig[nm];
     x.save(); x.beginPath(); x.setLineDash([3, 4]);
     x.moveTo(xIn + rIn - 1, inY[i]); x.lineTo(xFirst - 14, inY[i]);
@@ -1022,7 +1122,8 @@ function drawDeep() {
   });
 
   /* input nodes */
-  cur.input_names.forEach((nm, i) => {
+  shownIdx.forEach(i => {
+    const nm = cur.input_names[i];
     const on = !!sig[nm], y = inY[i];
     x.beginPath(); x.arc(xIn, y, rIn, 0, Math.PI * 2);
     if (on) { x.fillStyle = '#fff'; x.fill(); }
@@ -1032,6 +1133,10 @@ function drawDeep() {
     x.fillStyle = on ? '#2e3f9e' : 'rgba(255,255,255,.85)';
     x.fillText(truncate(x, nm, rIn * 2 - 6), xIn, y + .5);
   });
+  if (totalIn > shownIdx.length) {
+    x.font = '8.5px JetBrains Mono'; x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.45)';
+    x.fillText(`+${totalIn - shownIdx.length} more`, xIn, cy + spreadIn / 2 + 14);
+  }
 
   /* hidden signals */
   hidden.forEach(nd => {
@@ -1175,8 +1280,11 @@ function satExample(k) {
     for (let i = 1; i <= 4; i++) for (let j = i + 1; j <= 4; j++) cl.push([-i, -j]);
     return { name: 'exactly one of x1..x4', varNames: ['x1', 'x2', 'x3', 'x4'], clauses: cl };
   }
-  const g = generateRandom3Sat(5, 14);
-  return { name: 'random 3-sat · 5 variables · 14 clauses', varNames: g.varNames, clauses: g.clauses };
+  const nvEl = $('s-sat-vars');
+  const nv = Math.max(2, Math.min(16, Math.trunc(+(nvEl ? nvEl.value : 5)) || 5));
+  const nc = Math.max(4, Math.min(28, Math.round(nv * 2.8)));
+  const g = generateRandom3Sat(nv, nc);
+  return { name: `random 3-sat · ${nv} variables · ${nc} clauses`, varNames: g.varNames, clauses: g.clauses };
 }
 
 let sat = { name: '', varNames: [], clauses: [], x: [], res: null, live: null, hist: null };
@@ -1190,6 +1298,10 @@ function initSatSolver() {
     } catch (e) { satMsg(e.message, true); }
   };
   $('btn-sat-rand3').onclick = () => satLoad(satExample('random'));
+  if ($('s-sat-vars')) {
+    $('s-sat-vars').onchange = () => satLoad(satExample('random'));
+    $('s-sat-vars').onkeydown = e => { if (e.key === 'Enter') satLoad(satExample('random')); };
+  }
   document.querySelectorAll('.sat-try i').forEach(el => el.onclick = () => satLoad(satExample(el.dataset.k)));
   $('s-sat-examples').addEventListener('input', e => { $('v-sat-examples').textContent = e.target.value + '%'; });
   $('btn-sat-learn').onclick = () => satLearn();
@@ -1205,7 +1317,8 @@ function satLoad(f, learn = true) {
   if (satEs) { satEs.close(); satEs = null; }
   satStopPlayer();
   if (f.varNames.length > MAX_INPUTS) { satMsg(`${f.varNames.length} variables; the studio checks every assignment, so it takes at most ${MAX_INPUTS}`, true); return; }
-  if ((f.clauses.length + 1) << f.varNames.length > 15000) { satMsg('too many clauses for this many variables in the studio — use fewer', true); return; }
+  if ((f.clauses.length + 1) * (1 << f.varNames.length) > 1500000) { satMsg('too many clauses for this many variables — use fewer', true); return; }
+  if ($('s-sat-vars')) $('s-sat-vars').value = f.varNames.length;
   sat = { name: f.name, varNames: f.varNames, clauses: f.clauses, x: f.varNames.map(() => 0), res: null, live: null, hist: null };
   $('sat-cnf-input').value = f.clauses.map(c => '(' + c.map(l => (l < 0 ? '~' : '') + f.varNames[Math.abs(l) - 1]).join(' | ') + ')').join(' & ');
   $('sat-info').innerHTML = `<b>${esc(f.name)}</b>${f.varNames.length} variables · ${f.clauses.length} clauses · ${2 ** f.varNames.length} assignments`;
@@ -1239,23 +1352,53 @@ function satTable() {
   return [...cols.map(c => c.join('')), all.join('')];
 }
 
-function satLearn() {
+async function satLearn() {
   if (satEs) { satEs.close(); satEs = null; }
   satStopPlayer();
-  const q = new URLSearchParams();
-  q.set('examples', $('s-sat-examples').value);
-  q.set('queries', $('s-sat-queries').checked ? '1' : '0');
-  q.set('n', sat.varNames.length);
-  satTable().forEach(b => q.append('bits', b));
-  q.set('names', sat.varNames.join(','));
-  q.set('onames', [...sat.clauses.map((_, j) => 'C' + (j + 1)), 'sat'].join(','));
-  q.set('name', sat.name);
-  q.set('desc', `${sat.varNames.length} variables · ${sat.clauses.length} clauses`);
   sat.res = null; sat.live = null; sat.hist = { solved: [], rows: [] };
   $('btn-sat-learn').disabled = true;
   $('sat-status').className = 'status training';
   $('sat-status').textContent = 'connecting…';
-  satEs = new EventSource('/api/train_stream?' + q.toString());
+
+  const onames = [...sat.clauses.map((_, j) => 'C' + (j + 1)), 'sat'];
+  const desc = `${sat.varNames.length} variables · ${sat.clauses.length} clauses`;
+  const bits = satTable();
+  let url;
+  try {
+    if (sat.varNames.length > 8 || (sat.clauses.length + 1) * (1 << sat.varNames.length) > 8000) {
+      const payload = {
+        custom: {
+          n_inputs: sat.varNames.length, bitstrings: bits,
+          input_names: sat.varNames, output_names: onames,
+          name: sat.name, description: desc,
+        },
+        examples: +$('s-sat-examples').value,
+        queries: $('s-sat-queries').checked,
+      };
+      const res = await fetch('/api/prepare', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'failed to prepare SAT job');
+      url = '/api/train_stream?job=' + encodeURIComponent(data.job);
+    } else {
+      const q = new URLSearchParams();
+      q.set('examples', $('s-sat-examples').value);
+      q.set('queries', $('s-sat-queries').checked ? '1' : '0');
+      q.set('n', sat.varNames.length);
+      bits.forEach(b => q.append('bits', b));
+      q.set('names', sat.varNames.join(','));
+      q.set('onames', onames.join(','));
+      q.set('name', sat.name);
+      q.set('desc', desc);
+      url = '/api/train_stream?' + q.toString();
+    }
+  } catch (e) {
+    satMsg(e.message, true); $('btn-sat-learn').disabled = false; return;
+  }
+
+  satEs = new EventSource(url);
   satEs.onmessage = ev => {
     const m = JSON.parse(ev.data);
     if (m.t === 'start') {
@@ -1589,7 +1732,7 @@ function generateRandom3Sat(nVars = 4, nClauses = 8) {
   const clauses = [];
   for (let i = 0; i < nClauses; i++) {
     const vars = [];
-    while (vars.length < 3) {
+    while (vars.length < Math.min(3, nVars)) {
       const v = Math.floor(Math.random() * nVars) + 1;
       if (!vars.includes(v)) vars.push(v);
     }

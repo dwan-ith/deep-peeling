@@ -1,0 +1,52 @@
+{"suite": "iscas85", "circuit": "c1355", "inputs": 41, "outputs": 32, "queries": 748, "proven": 0, "abstained": 27, "unchecked": 5}
+{"suite": "iscas85", "circuit": "c17", "inputs": 5, "outputs": 2, "queries": 316, "proven": 2, "nontrivial": 2}
+{"suite": "iscas85", "circuit": "c1908", "inputs": 33, "outputs": 25, "queries": 653, "proven": 0, "abstained": 18, "unchecked": 7}
+{"suite": "iscas85", "circuit": "c2670", "inputs": 233, "outputs": 140, "queries": 3465, "proven": 116, "literal": 93, "nontrivial": 23, "abstained": 21, "unchecked": 3}
+{"suite": "iscas85", "circuit": "c3540", "inputs": 50, "outputs": 22, "queries": 1047, "proven": 3, "abstained": 19, "nontrivial": 3}
+{"suite": "iscas85", "circuit": "c432", "inputs": 36, "outputs": 7, "queries": 688, "proven": 0, "abstained": 7}
+{"suite": "iscas85", "circuit": "c499", "inputs": 41, "outputs": 32, "queries": 748, "proven": 0, "abstained": 27, "unchecked": 5}
+{"suite": "iscas85", "circuit": "c5315", "inputs": 178, "outputs": 123, "queries": 3389, "proven": 36, "literal": 27, "nontrivial": 9, "abstained": 84, "unchecked": 3}
+{"suite": "iscas85", "circuit": "c6288", "inputs": 32, "outputs": 32, "queries": 738, "proven": 4, "nontrivial": 4, "abstained": 28}
+{"suite": "iscas85", "circuit": "c7552", "inputs": 207, "outputs": 108, "queries": 2967, "proven": 57, "literal": 46, "nontrivial": 11, "abstained": 50, "unchecked": 1}
+{"suite": "iscas85", "circuit": "c880", "inputs": 60, "outputs": 26, "queries": 1011, "proven": 13, "nontrivial": 13, "abstained": 13}
+{"suite": "epfl", "circuit": "adder", "inputs": 256, "outputs": 129, "queries": 4348, "proven": 4, "nontrivial": 4, "abstained": 125}
+{"suite": "epfl", "circuit": "arbiter", "inputs": 256, "outputs": 129, "queries": 3824, "proven": 0, "abstained": 126, "unchecked": 3}
+{"suite": "epfl", "circuit": "bar", "inputs": 135, "outputs": 128, "queries": 1876, "proven": 0, "abstained": 128}
+{"suite": "epfl", "circuit": "cavlc", "inputs": 10, "outputs": 11, "queries": 564, "proven": 0, "abstained": 10, "refuted": 1}
+{"suite": "epfl", "circuit": "ctrl", "inputs": 7, "outputs": 26, "queries": 357, "proven": 14, "abstained": 12, "nontrivial": 13, "constant": 1}
+{"suite": "epfl", "circuit": "dec", "inputs": 8, "outputs": 256, "queries": 453, "proven": 12, "abstained": 244, "nontrivial": 12}
+{"suite": "epfl", "circuit": "div", "inputs": 128, "outputs": 128, "queries": 1810, "proven": 0, "abstained": 71, "unchecked": 57}
+{"suite": "epfl", "circuit": "hyp", "inputs": 256, "outputs": 128, "queries": 3328, "proven": 0, "abstained": 128}
+{"suite": "epfl", "circuit": "i2c", "inputs": 147, "outputs": 142, "queries": 2033, "proven": 33, "literal": 14, "constant": 1, "abstained": 89, "unchecked": 7, "nontrivial": 18, "refuted": 13}
+{"suite": "epfl", "circuit": "int2float", "inputs": 11, "outputs": 7, "queries": 490, "proven": 0, "abstained": 7}
+{"suite": "epfl", "circuit": "log2", "inputs": 32, "outputs": 32, "queries": 743, "proven": 0, "abstained": 32}
+{"suite": "epfl", "circuit": "max", "inputs": 512, "outputs": 130, "queries": 3534, "proven": 0, "abstained": 129, "unchecked": 1}
+{"suite": "epfl", "circuit": "mem_ctrl", "inputs": 1204, "outputs": 1231, "queries": 2937, "proven": 319, "literal": 272, "abstained": 639, "constant": 1, "unchecked": 261, "nontrivial": 46, "refuted": 12}
+{"suite": "epfl", "circuit": "multiplier", "inputs": 128, "outputs": 128, "queries": 1883, "proven": 4, "nontrivial": 4, "abstained": 124}
+{"suite": "epfl", "circuit": "priority", "inputs": 128, "outputs": 8, "queries": 1792, "proven": 0, "abstained": 4, "unchecked": 4}
+{"suite": "epfl", "circuit": "router", "inputs": 60, "outputs": 30, "queries": 976, "proven": 27, "unchecked": 2, "abstained": 1, "constant": 27}
+{"suite": "epfl", "circuit": "sin", "inputs": 24, "outputs": 25, "queries": 566, "proven": 0, "abstained": 23, "unchecked": 2}
+{"suite": "epfl", "circuit": "sqrt", "inputs": 128, "outputs": 64, "queries": 1909, "proven": 2, "abstained": 62, "nontrivial": 2}
+{"suite": "epfl", "circuit": "square", "inputs": 64, "outputs": 128, "queries": 1166, "proven": 9, "literal": 1, "constant": 1, "nontrivial": 7, "abstained": 118, "unchecked": 1}
+{"suite": "epfl", "circuit": "voter", "inputs": 1001, "outputs": 1, "queries": 3259, "proven": 0, "abstained": 1}
+{"suite": "itc99", "circuit": "b01_C", "inputs": 7, "outputs": 7, "queries": 340, "proven": 7, "literal": 2, "nontrivial": 5}
+{"suite": "itc99", "circuit": "b02_C", "inputs": 5, "outputs": 5, "queries": 316, "proven": 5, "literal": 1, "nontrivial": 4}
+{"suite": "itc99", "circuit": "b03_C", "inputs": 34, "outputs": 34, "queries": 1068, "proven": 18, "literal": 6, "abstained": 16, "nontrivial": 12}
+{"suite": "itc99", "circuit": "b04_C", "inputs": 77, "outputs": 74, "queries": 1294, "proven": 49, "literal": 8, "unchecked": 2, "abstained": 23, "nontrivial": 41}
+{"suite": "itc99", "circuit": "b05_C", "inputs": 35, "outputs": 70, "queries": 1057, "proven": 34, "nontrivial": 34, "abstained": 36}
+{"suite": "itc99", "circuit": "b06_C", "inputs": 11, "outputs": 15, "queries": 388, "proven": 15, "literal": 6, "nontrivial": 9}
+{"suite": "itc99", "circuit": "b07_C", "inputs": 50, "outputs": 57, "queries": 1270, "proven": 10, "literal": 8, "abstained": 39, "unchecked": 6, "nontrivial": 2, "refuted": 2}
+{"suite": "itc99", "circuit": "b08_C", "inputs": 30, "outputs": 25, "queries": 616, "proven": 11, "literal": 4, "abstained": 14, "nontrivial": 7}
+{"suite": "itc99", "circuit": "b09_C", "inputs": 29, "outputs": 29, "queries": 609, "proven": 17, "literal": 1, "abstained": 10, "unchecked": 2, "nontrivial": 16}
+{"suite": "itc99", "circuit": "b10_C", "inputs": 28, "outputs": 23, "queries": 820, "proven": 9, "literal": 6, "abstained": 14, "nontrivial": 3}
+{"suite": "itc99", "circuit": "b11_C", "inputs": 38, "outputs": 37, "queries": 714, "proven": 7, "literal": 6, "abstained": 30, "nontrivial": 1}
+{"suite": "itc99", "circuit": "b12_C", "inputs": 126, "outputs": 127, "queries": 2792, "proven": 17, "literal": 8, "abstained": 107, "nontrivial": 9, "unchecked": 3}
+{"suite": "itc99", "circuit": "b13_C", "inputs": 63, "outputs": 63, "queries": 1245, "proven": 33, "literal": 10, "abstained": 30, "nontrivial": 23}
+{"suite": "itc99", "circuit": "b14_C", "inputs": 277, "outputs": 299, "queries": 4326, "proven": 60, "literal": 55, "nontrivial": 5, "abstained": 204, "unchecked": 35}
+{"suite": "itc99", "circuit": "b15_C", "inputs": 485, "outputs": 519, "queries": 3751, "proven": 76, "literal": 70, "nontrivial": 6, "abstained": 335, "unchecked": 108}
+{"suite": "itc99", "circuit": "b17_C", "inputs": 1452, "outputs": 1512, "queries": 3716, "proven": 74, "literal": 67, "abstained": 1082, "unchecked": 323, "refuted": 33, "nontrivial": 7}
+{"suite": "itc99", "circuit": "b18_C", "inputs": 3357, "outputs": 3343, "queries": 256, "proven": 1, "literal": 1, "abstained": 2707, "unchecked": 618, "refuted": 17}
+{"suite": "itc99", "circuit": "b19_C", "inputs": 6666, "outputs": 6672, "queries": 256, "proven": 0, "abstained": 5354, "unchecked": 1200, "refuted": 118}
+{"suite": "itc99", "circuit": "b20_C", "inputs": 522, "outputs": 512, "queries": 3878, "proven": 6, "abstained": 505, "nontrivial": 4, "literal": 2, "unchecked": 1}
+{"suite": "itc99", "circuit": "b21_C", "inputs": 522, "outputs": 512, "queries": 3885, "proven": 6, "abstained": 506, "nontrivial": 4, "literal": 2}
+{"suite": "itc99", "circuit": "b22_C", "inputs": 767, "outputs": 757, "queries": 4348, "proven": 7, "abstained": 741, "nontrivial": 4, "literal": 3, "unchecked": 9}

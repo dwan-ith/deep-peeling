@@ -1,0 +1,2 @@
+[nn]   add 8 | MLP 15000 steps, outputs >= 99.9%: 5/9; signals >= 99%: neuron 0, ICA 0, probe 8 of 8
+[nn]   add 8 | no proposals: {'proven': 9, 'solved': 9, 'cex_rounds': 2, 'snapped': 0, 'wide': 8, 'seconds': 7.4}

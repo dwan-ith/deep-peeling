@@ -1,0 +1,29 @@
+[logicsr] 370 files to run
+[logicsr] 25/370 files, 28s
+[logicsr] 50/370 files, 37s
+[logicsr] 75/370 files, 109s
+[logicsr] 100/370 files, 193s
+[logicsr] 125/370 files, 258s
+[logicsr] 150/370 files, 266s
+[logicsr] 175/370 files, 274s
+[logicsr] 200/370 files, 343s
+[logicsr] 225/370 files, 438s
+[logicsr] 250/370 files, 490s
+[logicsr] 275/370 files, 494s
+[logicsr] 300/370 files, 498s
+[logicsr] 325/370 files, 503s
+[logicsr] 350/370 files, 507s
+# LogicSR-Core v1: does peeling hurt on ordinary (AND/OR/NOT) logic?
+
+Per output: random 50% of truth-table rows train, 50% test. Mean test accuracy (%).
+
+| suite | labels | outputs | peel_front | peel | tree | gboost | logistic | peel exact |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| AN | clean | 450 | 94.87 | 95.00 | 95.41 | 90.36 | 91.18 | 232/450 |
+| AN | noisy | 450 | 85.63 | 83.51 | 83.74 | 83.00 | 85.29 | 116/450 |
+| ANO | clean | 450 | 94.21 | 94.37 | 94.73 | 90.32 | 91.10 | 267/450 |
+| ANO | noisy | 450 | 85.69 | 82.96 | 83.44 | 83.09 | 85.37 | 121/450 |
+| BBM | clean | 139 | 98.92 | 99.01 | 99.10 | 94.18 | 98.03 | 130/139 |
+| BBM | noisy | 139 | 89.70 | 87.98 | 88.32 | 87.75 | 91.62 | 26/139 |
+| IWLS | clean | 478 | 84.59 | 85.86 | 82.08 | 81.28 | 79.56 | 205/478 |
+| ALL |  | 2556 | 89.53 | 88.87 | 88.45 | 86.15 | 87.33 | 1097/2556 |

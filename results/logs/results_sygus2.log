@@ -1,0 +1,24 @@
+{"family": "max", "m": 4, "method": "sygus", "n": 8, "outputs": 4, "proven": 0, "equivalence_queries": 8, "seconds": 600.1, "status": ["timeout", "timeout", "timeout", "timeout"], "formula_gates": []}
+{"family": "max", "m": 8, "method": "sygus", "skipped": "a smaller width already failed"}
+# Classical synthesis baselines
+
+Both get each output on its own, equivalence queries at every step (Z3 checks every candidate against the reference and returns a counterexample), 8 random starting examples, and a 10-minute budget per circuit split evenly over the outputs still to do.
+
+- **SyGuS**: cvc5 1.5, default settings, grammar NOT/AND/OR/XOR over the inputs (oracle-guided synthesis, Jha et al. 2010). cvc5's example-driven unification returns large formulas that overfit the examples, so the loop needs many counterexamples.
+- **Exact**: SAT-based exact synthesis with Z3: the fewest 2-input gates consistent with the examples, growing the gate count until one exists.
+- **Deep peeling**: frozen v4, 8,000 random examples (the whole truth table when there are at most 13 inputs), membership queries, no equivalence queries. Larger widths: `SCALING.md`.
+
+| circuit | SyGuS (cvc5) | exact synthesis (Z3) | deep peeling |
+|---|---|---|---|
+| add 2-bit | 2/3 (373 s, 12 eq. queries) | 3/3 (2 s, 14 eq. queries) | 3/3 (0 s) |
+| add 4-bit | not run (smaller width failed) | 2/5 (600 s, 59 eq. queries) | 5/5 (0 s) |
+| add 8-bit | not run (smaller width failed) | not run (smaller width failed) | 9/9 (0 s) |
+| add 16-bit | not run (smaller width failed) | not run (smaller width failed) | 17/17 (0 s) |
+| add 32-bit | not run (smaller width failed) | not run (smaller width failed) | 33/33 (1 s) |
+| sub 4-bit | 0/5 (600 s, 45 eq. queries) | 2/5 (601 s, 55 eq. queries) | 5/5 (0 s) |
+| sub 8-bit | not run (smaller width failed) | not run (smaller width failed) | 9/9 (1 s) |
+| mul 2-bit | 3/4 (208 s, 13 eq. queries) | 4/4 (0 s, 13 eq. queries) | 4/4 (20 s) |
+| mul 4-bit | not run (smaller width failed) | 2/8 (600 s, 106 eq. queries) | 8/8 (1 s) |
+| mul 6-bit | not run (smaller width failed) | not run (smaller width failed) | 12/12 (1 s) |
+| max 4-bit | 0/4 (600 s, 8 eq. queries) | 2/4 (328 s, 62 eq. queries) | 4/4 (0 s) |
+| max 8-bit | not run (smaller width failed) | not run (smaller width failed) | 8/8 (486 s) |

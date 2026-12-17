@@ -1,0 +1,25 @@
+{"expression": "a + b", "queries": 654, "seed": 0, "width": 8, "complete": false, "unsat": 11, "abstain": 5}
+{"expression": "a - b", "queries": 635, "seed": 0, "width": 8, "complete": false, "unsat": 4, "abstain": 12}
+{"expression": "a * b", "queries": 543, "seed": 0, "width": 8, "complete": false, "unsat": 4, "abstain": 12}
+{"expression": "a / b", "queries": 469, "seed": 0, "width": 8, "complete": false, "abstain": 8, "unsat": 8}
+{"expression": "a % b", "queries": 448, "seed": 0, "width": 8, "complete": false, "abstain": 8, "unsat": 8}
+{"expression": "a < b", "queries": 448, "seed": 0, "width": 8, "complete": false, "unsat": 15, "abstain": 1}
+{"expression": "a == b", "queries": 448, "seed": 0, "width": 8, "complete": false, "unsat": 15, "sat": 1}
+{"expression": "max(a,b)", "queries": 455, "seed": 0, "width": 8, "complete": false, "abstain": 5, "unsat": 11}
+{"expression": "min(a,b)", "queries": 455, "seed": 0, "width": 8, "complete": false, "abstain": 5, "unsat": 11}
+{"expression": "a ^ b", "queries": 448, "seed": 0, "width": 8, "complete": true, "unsat": 16}
+{"expression": "a & b", "queries": 448, "seed": 0, "width": 8, "complete": true, "unsat": 16}
+{"expression": "a | b", "queries": 448, "seed": 0, "width": 8, "complete": true, "unsat": 16}
+{"expression": "a << 2", "queries": 352, "seed": 0, "width": 8, "complete": true, "unsat": 16}
+{"expression": "a >> 1", "queries": 352, "seed": 0, "width": 8, "complete": true, "unsat": 16}
+{"expression": "s ? b : a", "queries": 544, "seed": 0, "width": 8, "complete": false, "sat": 8, "unsat": 8}
+{"expression": "maj(a,b,c)", "queries": 544, "seed": 0, "width": 8, "complete": false, "unsat": 15, "sat": 1}
+{"expression": "popcount(a)", "queries": 473, "seed": 0, "width": 8, "complete": false, "unsat": 14, "abstain": 2}
+{"expression": "popcount(a) >= 2", "queries": 352, "seed": 0, "width": 8, "complete": false, "unsat": 15, "abstain": 1}
+{"expression": "(a ^ b) + c", "queries": 545, "seed": 0, "width": 8, "complete": false, "abstain": 7, "unsat": 9}
+{"expression": "(a + b) ^ (c + d)", "queries": 741, "seed": 0, "width": 8, "complete": false, "unsat": 9, "abstain": 7}
+{"expression": "(a * b) + (c * d)", "queries": 741, "seed": 0, "width": 8, "complete": false, "abstain": 14, "unsat": 2}
+{"expression": "(a & b) | (c & d)", "queries": 640, "seed": 0, "width": 8, "complete": true, "unsat": 16}
+{"expression": "((a + b) * c) ^ d", "queries": 663, "seed": 0, "width": 8, "complete": false, "abstain": 14, "unsat": 2}
+{"expression": "(a + b) * (c + d)", "queries": 741, "seed": 0, "width": 8, "complete": false, "abstain": 14, "unsat": 2}
+{"expression": "popcount(a ^ b)", "queries": 448, "seed": 0, "width": 8, "complete": false, "abstain": 4, "unsat": 12}

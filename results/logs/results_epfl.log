@@ -1,0 +1,31 @@
+[epfl] adder deep: 129/129 proven  (42s)
+[epfl] adder single: None/None proven crashed: Documents\Neural Circuits\neural_circuits\hybrid\learner.py", line 242, in _lp_halfspace
+    Xs = csr_matrix(X.astype(np.float64))
+                    ~~~~~~~~^^^^^^^^^^^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 1.19 MiB for an array with shape (600, 260) and data type float64
+ (1792s)
+[epfl] bar deep: None/None proven crashed:      ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           dtype=dtype, casting=casting)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 70.0 MiB for an array with shape (8000, 9181) and data type uint8
+ (616s)
+[epfl] bar single: None/None proven crashed: core\shape_base.py", line 367, in hstack
+    return _nx.concatenate(arrs, 1, dtype=dtype, casting=casting)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 4.22 MiB for an array with shape (4041, 137) and data type int64
+ (22s)
+[epfl] div deep: None/None proven crashed: memo)
+                             ~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Program Files\Python313\Lib\copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "C:\Program Files\Python313\Lib\copy.py", line 197, in _deepcopy_list
+    append(deepcopy(a, memo))
+           ~~~~~~~~^^^^^^^^^
+MemoryError
+ (6s)
+[epfl] div single: None/None proven crashed: n importlib._bootstrap_external>", line 1533, in _get_spec
+  File "<frozen importlib._bootstrap_external>", line 1665, in find_spec
+  File "<frozen importlib._bootstrap_external>", line 166, in _path_isfile
+  File "<frozen importlib._bootstrap_external>", line 158, in _path_is_mode_type
+MemoryError
+ (6s)

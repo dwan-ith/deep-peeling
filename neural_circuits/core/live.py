@@ -30,7 +30,7 @@ from neural_circuits.neurons.polynomial import (
 )
 from neural_circuits.verification.z3_verifier import Z3_AVAILABLE
 
-MAX_INPUTS = 10  # 2^10 = 1024 truth-table rows; larger problems use the CEGIS driver
+MAX_INPUTS = 16  # 2^16 = 65536 truth-table rows; larger problems use the CEGIS driver
 MAX_ROWS = 1 << MAX_INPUTS
 # A polynomial unit over n inputs needs sum_k C(n, k) monomials, so the dense
 # monomial matrix is (2**n) x (2**n - 1).  Beyond 12 inputs that is tens of
@@ -195,9 +195,9 @@ def _snapshot(model, hist, oname, X, y_j) -> Dict[str, Any]:
     }
 
 
-def _truth_table(X, Y, names, onames, n_out) -> List[Dict[str, Any]]:
+def _truth_table(X, Y, names, onames, n_out, limit: int = 512) -> List[Dict[str, Any]]:
     tt = []
-    for i, row in enumerate(X.tolist()):
+    for i, row in enumerate(X[:limit].tolist()):
         inputs = dict(zip(names, [int(v) for v in row]))
         if n_out == 1:
             tt.append({"inputs": inputs, "output": int(Y[i].item())})

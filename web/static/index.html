@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Neural Circuit Studio</title>
+  <title>Deep Peeling</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link
@@ -40,7 +40,7 @@
 
   <header class="top">
     <div>
-      <h1>neural circuit studio</h1>
+      <h1>deep peeling</h1>
       <p>Define a function, learn its circuit and inspect the proof.</p>
     </div>
     <div class="top-right">
@@ -48,17 +48,72 @@
         <summary>how it works</summary>
         <div class="about-body">
           <h3>pick a function</h3>
-          <p>type it in the top bar as an expression over <b>words</b>: any single letter you use (a, b, c, s …) becomes an input word</p>
-          <p><b>bits per word</b> sets how wide each word is; a0 is the lowest bit of a. the result's bits are the outputs f0 (lowest), f1, …</p>
-          <p class="mono">a + b  ·  a * b  ·  a &lt; b  ·  s ? b : a<br>maj(a, b, c)  ·  popcount(a) &gt;= 2  ·  max(a, b)</p>
-          <p class="dim">General expressions use up to 10 total input bits. For two-word addition, select up to 128 bits per word. The wide learner knows the sum and carry rules, learns shuffled wiring from samples and uses Z3 to check the full result.</p>
-          <p>or click any output bit in the truth table to flip it and learn your own table</p>
+          <p>type any expression over <b>words</b> in the top bar: every single letter (<code>a</code>, <code>b</code>, <code>c</code>, <code>s</code> …) becomes an input word, and <b>bits per word</b> sets how many wires each letter has (<code>a0</code> = lowest bit, <code>f0</code> = lowest output).</p>
+          <p class="dim">General expressions support up to <b>16 total input bits</b> (2¹⁶ = 65,536 rows). Two-word addition (<code>a + b</code>) above 5 bits switches to the wide sampled learner + Z3 proof up to <b>128 bits per word</b> (256 inputs).</p>
+
+          <h3>supported operators &amp; functions</h3>
+          <div class="ops-grid">
+            <div class="op-card">
+              <b>arithmetic &amp; bitwise</b>
+              <code>+ &nbsp;− &nbsp;* &nbsp;/ &nbsp;%</code><br>
+              <code>&amp;</code> (and) · <code>|</code> (or) · <code>^</code> (xor) · <code>~</code> (not)
+            </div>
+            <div class="op-card">
+              <b>compare &amp; mux</b>
+              <code>&lt; &nbsp;&gt; &nbsp;&lt;= &nbsp;&gt;= &nbsp;== &nbsp;!= &nbsp;!</code><br>
+              <code>s ? b : a</code> (if s then b else a)
+            </div>
+            <div class="op-card">
+              <b>built-in functions</b>
+              <code>maj(a, b, …)</code> (majority bit)<br>
+              <code>popcount(a)</code> (count 1-bits)
+            </div>
+            <div class="op-card">
+              <b>bounds &amp; custom</b>
+              <code>max(a, b)</code> · <code>min(a, b)</code> · <code>abs(a)</code><br>
+              or click any output bit in the table to flip it
+            </div>
+          </div>
+
+          <h3>examples by word width (≤ 16 wires total)</h3>
+          <div class="ops-grid">
+            <div class="op-card">
+              <b>1 bit · up to 16 vars</b>
+              <code>a ^ b ^ c ^ d</code> (4-bit parity)<br>
+              <code>maj(a, b, c, d, e)</code> (5-voter)<br>
+              <code>s ? b : a</code> (2-to-1 mux)<br>
+              <code>(a &amp; b) | (c &amp; d)</code> (SOP logic)<br>
+              <code>a + b + c + d + e + f</code> (bit counter)
+            </div>
+            <div class="op-card">
+              <b>2–4 bit · up to 4–8 vars</b>
+              <code>a + b + c + d</code> (4-way add)<br>
+              <code>a * b</code> (multiplier)<br>
+              <code>s ? (a + b) : (a ^ b)</code> (mini ALU)<br>
+              <code>min(a, b)</code> · <code>max(a, b)</code><br>
+              <code>maj(a &gt; 1, b &gt; 1, c &gt; 1)</code>
+            </div>
+            <div class="op-card">
+              <b>5–8 bit · 2 vars (10–16 in)</b>
+              <code>a + b</code> (ripple-carry adder)<br>
+              <code>a * b</code> (multiplier, up to 8 bit)<br>
+              <code>a &lt; b</code> · <code>a == b</code> (comparators)<br>
+              <code>a - b</code> (two's complement)<br>
+              <code>popcount(a) &gt;= 3</code> (up to 16 bit!)
+            </div>
+            <div class="op-card">
+              <b>8, 16, 32, 64, 128 bit</b>
+              <code>a + b</code> (wide unsigned addition)<br>
+              learns shuffled pin &amp; carry wiring from ~128 random samples and proves all outputs with Z3
+            </div>
+          </div>
+
           <h3>how it learns</h3>
           <p><b>1.</b> the learner sees a random share of the rows (the slider), and may ask about inputs it picks (membership queries)</p>
           <p><b>2.</b> deep peeling: each output is fitted by one exact neuron over a pool of signals. on the canvas the dashed <b>?</b> neuron is that search — candidate wires flicker until one exact combination locks in</p>
           <p><b>3.</b> when nothing fits, algebraic rules add hidden signals (carries, selects, decision lists) and the pool grows a layer</p>
           <p><b>4.</b> the finished circuit is checked on every row — a proof at these sizes. perceptron &amp; mlp are trained on the same rows for comparison</p>
-          <p class="mono">y = neuron(inputs, h₁, h₂, …)<br>hᵢ = neuron(earlier signals)</p>
+          <p class="mono">y = neuron(inputs, h₁, h₂, …) &nbsp;·&nbsp; hᵢ = neuron(earlier signals)</p>
           <p class="dim">no llm anywhere in this loop.</p>
         </div>
       </details>
@@ -67,7 +122,7 @@
 
   <nav class="mode-nav">
     <button id="mode-atlas" class="mode-tab active" type="button" onclick="switchMode('atlas')">
-      Circuit studio
+      Circuit
     </button>
     <button id="mode-sat" class="mode-tab" type="button" onclick="switchMode('sat')">
       SAT formulas
@@ -231,6 +286,7 @@
           placeholder="(x1 | ~x2 | x3) & (~x1 | x2 | ~x4) & (x2 | x3 | x4)"></textarea>
         <div class="preset-row" style="margin-top:6px;">
           <button type="button" id="btn-sat-parse">load</button>
+          <label class="seed-row" style="margin:0;gap:5px;">vars <input id="s-sat-vars" type="number" min="2" max="16" value="5" style="width:52px;"></label>
           <button type="button" id="btn-sat-rand3">random 3-sat</button>
           <span id="sat-cnf-hint" class="hint">| = or · ~ = not · & between clauses</span>
         </div>

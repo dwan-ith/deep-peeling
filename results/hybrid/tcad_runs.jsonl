@@ -1,0 +1,8 @@
+{"w": 2, "masks": 1, "multiple": 0, "patterns": 2, "inputs": 16}
+{"w": 3, "masks": 3, "multiple": 0, "patterns": 6, "inputs": 64}
+{"w": 4, "masks": 8, "multiple": 0, "patterns": 16, "inputs": 256}
+{"w": 5, "masks": 19, "multiple": 1, "patterns": 40, "inputs": 1024}
+{"w": 6, "masks": 43, "multiple": 5, "patterns": 96, "inputs": 4096}
+{"w": 7, "masks": 94, "multiple": 18, "patterns": 224, "inputs": 16384}
+{"w": 8, "masks": 201, "multiple": 54, "patterns": 514, "inputs": 65536}
+{"w": 9, "masks": 423, "multiple": 146, "patterns": 1166, "inputs": 262144}

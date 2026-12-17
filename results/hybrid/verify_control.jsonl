@@ -1,0 +1,35 @@
+{"name": "adder", "n": 256, "method": "abstain", "rows": 513, "exact": false, "total": 129}
+{"name": "arbiter", "n": 256, "method": "abstain", "rows": 513, "exact": false, "total": 129}
+{"name": "bar", "n": 135, "method": "permutation", "rows": 1024, "exact": true, "total": 128, "states": ["unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat"]}
+{"name": "cavlc", "n": 10, "method": "full table", "rows": 1024, "exact": true, "total": 11}
+{"name": "ctrl", "n": 7, "method": "full table", "rows": 128, "exact": true, "total": 26}
+{"name": "dec", "n": 8, "method": "full table", "rows": 256, "exact": true, "total": 256}
+{"name": "i2c", "n": 147, "method": "abstain", "rows": 295, "exact": false, "total": 142}
+{"name": "int2float", "n": 11, "method": "full table", "rows": 2048, "exact": true, "total": 7}
+{"name": "priority", "n": 128, "method": "priority", "rows": 996, "exact": true, "total": 8, "states": ["unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat", "unsat"]}
+{"name": "router", "n": 60, "method": "abstain", "rows": 121, "exact": false, "total": 30}
+{"name": "sin", "n": 24, "method": "abstain", "rows": 49, "exact": false, "total": 25}
+{"name": "c1355", "n": 41, "method": "abstain", "rows": 83, "exact": false, "total": 32}
+{"name": "c17", "n": 5, "method": "full table", "rows": 32, "exact": true, "total": 2}
+{"name": "c1908", "n": 33, "method": "abstain", "rows": 67, "exact": false, "total": 25}
+{"name": "c2670", "n": 233, "method": "abstain", "rows": 467, "exact": false, "total": 140}
+{"name": "c3540", "n": 50, "method": "abstain", "rows": 101, "exact": false, "total": 22}
+{"name": "c432", "n": 36, "method": "abstain", "rows": 73, "exact": false, "total": 7}
+{"name": "c499", "n": 41, "method": "abstain", "rows": 83, "exact": false, "total": 32}
+{"name": "c5315", "n": 178, "method": "abstain", "rows": 357, "exact": false, "total": 123}
+{"name": "c6288", "n": 32, "method": "abstain", "rows": 65, "exact": false, "total": 32}
+{"name": "c7552", "n": 207, "method": "abstain", "rows": 415, "exact": false, "total": 108}
+{"name": "c880", "n": 60, "method": "abstain", "rows": 121, "exact": false, "total": 26}
+{"name": "b01_C", "n": 7, "method": "full table", "rows": 128, "exact": true, "total": 7}
+{"name": "b02_C", "n": 5, "method": "full table", "rows": 32, "exact": true, "total": 5}
+{"name": "b03_C", "n": 34, "method": "abstain", "rows": 69, "exact": false, "total": 34}
+{"name": "b04_C", "n": 77, "method": "abstain", "rows": 155, "exact": false, "total": 74}
+{"name": "b05_C", "n": 35, "method": "abstain", "rows": 71, "exact": false, "total": 70}
+{"name": "b06_C", "n": 11, "method": "full table", "rows": 2048, "exact": true, "total": 15}
+{"name": "b07_C", "n": 50, "method": "abstain", "rows": 101, "exact": false, "total": 57}
+{"name": "b08_C", "n": 30, "method": "abstain", "rows": 61, "exact": false, "total": 25}
+{"name": "b09_C", "n": 29, "method": "abstain", "rows": 59, "exact": false, "total": 29}
+{"name": "b10_C", "n": 28, "method": "abstain", "rows": 57, "exact": false, "total": 23}
+{"name": "b11_C", "n": 38, "method": "abstain", "rows": 77, "exact": false, "total": 37}
+{"name": "b12_C", "n": 126, "method": "abstain", "rows": 253, "exact": false, "total": 127}
+{"name": "b13_C", "n": 63, "method": "abstain", "rows": 127, "exact": false, "total": 63}

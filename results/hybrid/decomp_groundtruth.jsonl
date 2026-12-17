@@ -1,0 +1,4 @@
+{"circuit": "c880", "output": 18, "support": 36, "learner": "budget", "learner_root": null, "components": {"OR": 2, "AND": 1, "XOR": 1}, "edges": {"OR": 429, "AND": 612, "XOR": 629}, "pairs": 630, "unknown": 0, "seconds": 715.5}
+{"circuit": "c880", "output": 21, "support": 36, "learner": "budget", "learner_root": null, "components": {"OR": 1, "AND": 1, "XOR": 1}, "edges": {"OR": 623, "AND": 590, "XOR": 629}, "pairs": 630, "unknown": 0, "seconds": 838.0}
+{"circuit": "c880", "output": 19, "support": 35, "learner": "budget", "learner_root": null, "components": {"OR": 3, "AND": 1, "XOR": 1}, "edges": {"OR": 355, "AND": 579, "XOR": 594}, "pairs": 595, "unknown": 0, "seconds": 594.0}
+{"circuit": "c1908", "output": 0, "support": 32, "learner": "budget", "learner_root": null, "components": {"OR": 1, "AND": 1, "XOR": 1}, "edges": {"OR": 478, "AND": 478, "XOR": 476}, "pairs": 496, "unknown": 0, "seconds": 778.8}

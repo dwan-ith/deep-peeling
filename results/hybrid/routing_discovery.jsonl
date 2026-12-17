@@ -1,0 +1,18 @@
+{"case": "bar", "seed": 0, "n": 4096, "d": 135, "m": 128, "fit_s": 0.9193, "status": "unsat", "controls": 7, "gates": 896}
+{"case": "bar", "seed": 0, "n": 8192, "d": 135, "m": 128, "fit_s": 1.0225, "status": "unsat", "controls": 7, "gates": 896}
+{"case": "bar", "seed": 1, "n": 4096, "d": 135, "m": 128, "fit_s": 0.9593, "status": "unsat", "controls": 7, "gates": 896}
+{"case": "bar", "seed": 1, "n": 8192, "d": 135, "m": 128, "fit_s": 1.0052, "status": "unsat", "controls": 7, "gates": 896}
+{"case": "bar", "seed": 2, "n": 4096, "d": 135, "m": 128, "fit_s": 0.9334, "status": "unsat", "controls": 7, "gates": 896}
+{"case": "bar", "seed": 2, "n": 8192, "d": 135, "m": 128, "fit_s": 1.0348, "status": "unsat", "controls": 7, "gates": 896}
+{"case": "random", "seed": 0, "n": 4096, "d": 71, "m": 51, "fit_s": 0.1662, "status": "unsat", "controls": 5, "gates": 1484}
+{"case": "random", "seed": 1, "n": 4096, "d": 71, "m": 51, "fit_s": 0.1634, "status": "unsat", "controls": 5, "gates": 1497}
+{"case": "random", "seed": 2, "n": 4096, "d": 71, "m": 51, "fit_s": 0.1517, "status": "unsat", "controls": 5, "gates": 1503}
+{"case": "ctrl", "seed": 0, "n": 4096, "d": 7, "m": 26, "fit_s": 0.039, "status": "unsat", "controls": 6, "gates": 108}
+{"case": "ctrl", "seed": 1, "n": 4096, "d": 7, "m": 26, "fit_s": 0.0474, "status": "unsat", "controls": 6, "gates": 104}
+{"case": "ctrl", "seed": 2, "n": 4096, "d": 7, "m": 26, "fit_s": 0.0363, "status": "unsat", "controls": 6, "gates": 104}
+{"case": "int2float", "seed": 0, "n": 4096, "d": 11, "m": 7, "fit_s": 0.019, "status": "abstain"}
+{"case": "int2float", "seed": 1, "n": 4096, "d": 11, "m": 7, "fit_s": 0.0179, "status": "abstain"}
+{"case": "int2float", "seed": 2, "n": 4096, "d": 11, "m": 7, "fit_s": 0.0128, "status": "abstain"}
+{"case": "cavlc", "seed": 0, "n": 4096, "d": 10, "m": 11, "fit_s": 0.0103, "status": "abstain"}
+{"case": "cavlc", "seed": 1, "n": 4096, "d": 10, "m": 11, "fit_s": 0.01, "status": "abstain"}
+{"case": "cavlc", "seed": 2, "n": 4096, "d": 10, "m": 11, "fit_s": 0.009, "status": "abstain"}

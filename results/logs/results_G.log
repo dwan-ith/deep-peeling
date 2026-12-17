@@ -1,0 +1,17 @@
+[bench] 912 runs, 533 done or infeasible, 379 to go -> .\results\hybrid\G.jsonl
+[bench] 25 done, 61s
+[bench] 50 done, 74s
+[bench] 75 done, 92s
+[bench] 100 done, 118s
+[bench] 125 done, 145s
+[bench] 150 done, 163s
+[bench] 175 done, 197s
+[bench] 200 done, 247s
+[bench] 225 done, 283s
+[bench] 250 done, 348s
+[bench] 275 done, 498s
+[bench] 300 done, 712s
+[bench] 325 done, 825s
+[bench] 350 done, 1095s
+[bench] 375 done, 1916s
+[G] finished in 2137s

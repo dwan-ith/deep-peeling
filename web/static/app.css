@@ -381,10 +381,16 @@ footer {
 
 .stage-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 12px 18px;
   padding: 16px 18px 8px;
   align-items: flex-start
+}
+
+.stage-head>div:first-child {
+  flex: 1 1 260px;
+  min-width: 0
 }
 
 .cname {
@@ -403,10 +409,31 @@ footer {
 
 .out-tabs {
   display: flex;
-  gap: 6px
+  flex-wrap: nowrap;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .25) transparent
+}
+
+.out-tabs::-webkit-scrollbar,
+.inspect .inputs::-webkit-scrollbar,
+.inspect .outs::-webkit-scrollbar {
+  width: 5px;
+  height: 5px
+}
+
+.out-tabs::-webkit-scrollbar-thumb,
+.inspect .inputs::-webkit-scrollbar-thumb,
+.inspect .outs::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .25);
+  border-radius: 4px
 }
 
 .out-tabs button {
+  flex: 0 0 auto;
   background: transparent;
   border: 1px solid var(--line);
   color: var(--ink);
@@ -1264,10 +1291,46 @@ footer {
 }
 
 .about-body {
-  width: 360px;
+  width: 600px;
   max-width: calc(100vw - 40px);
-  max-height: 80vh;
+  max-height: 82vh;
   overflow: auto
+}
+
+.about-body .ops-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px
+}
+
+.about-body .op-card {
+  background: #eef0ff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  line-height: 1.5
+}
+
+.about-body .op-card b {
+  display: block;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: #4b5bb5;
+  margin-bottom: 3px
+}
+
+.about-body .op-card code {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #1f2d7a
+}
+
+@media(max-width:640px) {
+  .about-body .ops-grid {
+    grid-template-columns: 1fr
+  }
 }
 
 /* ── layout: function | circuit on top, inspection strip below ───────── */
@@ -1291,7 +1354,9 @@ footer {
 .inspect .inputs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  gap: 6px
+  gap: 6px;
+  max-height: 168px;
+  overflow-y: auto
 }
 
 .inspect .inp {
@@ -1301,7 +1366,9 @@ footer {
 .inspect .outs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  gap: 6px
+  gap: 6px;
+  max-height: 130px;
+  overflow-y: auto
 }
 
 .inspect .out {

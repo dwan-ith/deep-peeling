@@ -1,0 +1,200 @@
+{"index": 1, "name": "ex01", "category": "adder (2 MSBs)", "n": 32, "method": "tree", "gates": 77, "leaves": 64, "test_acc": 0.98375, "seconds": 3.1}
+{"index": 1, "name": "ex01", "category": "adder (2 MSBs)", "n": 32, "method": "peel", "gates_unbudgeted": 728, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 728, "test_acc": 0.9978125, "seconds": 0.2}
+{"index": 0, "name": "ex00", "category": "adder (2 MSBs)", "n": 32, "method": "tree", "gates": 1491, "leaves": 1024, "test_acc": 0.60921875, "seconds": 3.4}
+{"index": 0, "name": "ex00", "category": "adder (2 MSBs)", "n": 32, "method": "peel", "gates_unbudgeted": 1083, "branch": "exact circuit (xor-peel(S=[15, 31]))", "weight_shift": 0, "gates": 1083, "test_acc": 0.99875, "seconds": 0.4}
+{"index": 3, "name": "ex03", "category": "adder (2 MSBs)", "n": 64, "method": "tree", "gates": 81, "leaves": 64, "test_acc": 0.9825, "seconds": 3.3}
+{"index": 3, "name": "ex03", "category": "adder (2 MSBs)", "n": 64, "method": "peel", "gates_unbudgeted": 1820, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 1820, "test_acc": 0.9975, "seconds": 0.7}
+{"index": 2, "name": "ex02", "category": "adder (2 MSBs)", "n": 64, "method": "tree", "gates": 377, "leaves": 256, "test_acc": 0.54640625, "seconds": 3.4}
+{"index": 2, "name": "ex02", "category": "adder (2 MSBs)", "n": 64, "method": "peel", "gates_unbudgeted": 2187, "branch": "exact circuit (xor-peel(S=[31, 63]))", "weight_shift": 0, "gates": 2187, "test_acc": 0.9975, "seconds": 0.9}
+{"index": 5, "name": "ex05", "category": "adder (2 MSBs)", "n": 128, "method": "tree", "gates": 82, "leaves": 64, "test_acc": 0.98171875, "seconds": 0.6}
+{"index": 5, "name": "ex05", "category": "adder (2 MSBs)", "n": 128, "method": "peel", "gates_unbudgeted": 3135, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 3135, "test_acc": 0.995, "seconds": 2.2}
+{"index": 4, "name": "ex04", "category": "adder (2 MSBs)", "n": 128, "method": "tree", "gates": 3055, "leaves": 2048, "test_acc": 0.5034375, "seconds": 1.2}
+{"index": 4, "name": "ex04", "category": "adder (2 MSBs)", "n": 128, "method": "peel", "gates_unbudgeted": 3677, "branch": "exact circuit (xor-peel(S=[63, 127]))", "weight_shift": 0, "gates": 3677, "test_acc": 0.9940625, "seconds": 3.0}
+{"index": 6, "name": "ex06", "category": "adder (2 MSBs)", "n": 256, "method": "tree", "gates": 183, "leaves": 128, "test_acc": 0.498125, "seconds": 2.3}
+{"index": 6, "name": "ex06", "category": "adder (2 MSBs)", "n": 256, "method": "peel", "gates_unbudgeted": 5347, "branch": "exact circuit (xor-peel(S=[127, 255]))", "weight_shift": 4, "gates": 2579, "test_acc": 0.98890625, "seconds": 14.7}
+{"index": 10, "name": "ex10", "category": "divider / remainder MSB", "n": 32, "method": "tree", "gates": 364, "leaves": 256, "test_acc": 0.90671875, "seconds": 0.3}
+{"index": 10, "name": "ex10", "category": "divider / remainder MSB", "n": 32, "method": "peel", "branch": "no structure: tree", "leaves": 256, "gates": 364, "test_acc": 0.90671875, "seconds": 0.4}
+{"index": 7, "name": "ex07", "category": "adder (2 MSBs)", "n": 256, "method": "tree", "gates": 76, "leaves": 64, "test_acc": 0.984375, "seconds": 1.5}
+{"index": 7, "name": "ex07", "category": "adder (2 MSBs)", "n": 256, "method": "peel", "gates_unbudgeted": 6565, "branch": "exact circuit (threshold-only)", "weight_shift": 5, "gates": 3222, "test_acc": 0.9903125, "seconds": 15.9}
+{"index": 11, "name": "ex11", "category": "divider / remainder MSB", "n": 64, "method": "tree", "gates": 758, "leaves": 512, "test_acc": 0.8965625, "seconds": 0.5}
+{"index": 11, "name": "ex11", "category": "divider / remainder MSB", "n": 64, "method": "peel", "branch": "no structure: tree", "leaves": 512, "gates": 758, "test_acc": 0.8965625, "seconds": 1.1}
+{"index": 12, "name": "ex12", "category": "divider / remainder MSB", "n": 128, "method": "tree", "gates": 175, "leaves": 128, "test_acc": 0.88484375, "seconds": 1.1}
+{"index": 12, "name": "ex12", "category": "divider / remainder MSB", "n": 128, "method": "peel", "branch": "no structure: tree", "leaves": 128, "gates": 175, "test_acc": 0.88484375, "seconds": 2.4}
+{"index": 13, "name": "ex13", "category": "divider / remainder MSB", "n": 256, "method": "tree", "gates": 83, "leaves": 64, "test_acc": 0.8628125, "seconds": 2.2}
+{"index": 13, "name": "ex13", "category": "divider / remainder MSB", "n": 256, "method": "peel", "branch": "no structure: tree", "leaves": 64, "gates": 83, "test_acc": 0.8628125, "seconds": 5.0}
+{"index": 15, "name": "ex15", "category": "divider / remainder MSB", "n": 32, "method": "tree", "gates": 173, "leaves": 128, "test_acc": 0.9184375, "seconds": 0.2}
+{"index": 15, "name": "ex15", "category": "divider / remainder MSB", "n": 32, "method": "peel", "branch": "no structure: tree", "leaves": 128, "gates": 173, "test_acc": 0.9184375, "seconds": 0.5}
+{"index": 16, "name": "ex16", "category": "divider / remainder MSB", "n": 64, "method": "tree", "gates": 378, "leaves": 256, "test_acc": 0.9228125, "seconds": 0.3}
+{"index": 16, "name": "ex16", "category": "divider / remainder MSB", "n": 64, "method": "peel", "branch": "no structure: tree", "leaves": 256, "gates": 378, "test_acc": 0.9228125, "seconds": 1.2}
+{"index": 17, "name": "ex17", "category": "divider / remainder MSB", "n": 128, "method": "tree", "gates": 182, "leaves": 128, "test_acc": 0.925, "seconds": 0.7}
+{"index": 17, "name": "ex17", "category": "divider / remainder MSB", "n": 128, "method": "peel", "branch": "no structure: tree", "leaves": 128, "gates": 182, "test_acc": 0.925, "seconds": 3.8}
+{"index": 18, "name": "ex18", "category": "divider / remainder MSB", "n": 256, "method": "tree", "gates": 88, "leaves": 64, "test_acc": 0.91078125, "seconds": 2.0}
+{"index": 18, "name": "ex18", "category": "divider / remainder MSB", "n": 256, "method": "peel", "branch": "no structure: tree", "leaves": 64, "gates": 88, "test_acc": 0.91078125, "seconds": 9.7}
+{"index": 14, "name": "ex14", "category": "divider / remainder MSB", "n": 512, "method": "tree", "gates": 75, "leaves": 64, "test_acc": 0.85078125, "seconds": 4.3}
+{"index": 14, "name": "ex14", "category": "divider / remainder MSB", "n": 512, "method": "peel", "branch": "no structure: tree", "leaves": 64, "gates": 75, "test_acc": 0.85078125, "seconds": 21.0}
+{"index": 20, "name": "ex20", "category": "multiplier (MSB, middle bit)", "n": 16, "method": "tree", "gates": 2699, "leaves": 2048, "test_acc": 0.57640625, "seconds": 0.2}
+{"index": 20, "name": "ex20", "category": "multiplier (MSB, middle bit)", "n": 16, "method": "peel", "branch": "no structure: tree", "leaves": 2048, "gates": 2699, "test_acc": 0.57640625, "seconds": 0.3}
+{"index": 21, "name": "ex21", "category": "multiplier (MSB, middle bit)", "n": 16, "method": "tree", "gates": 471, "leaves": 512, "test_acc": 0.8071875, "seconds": 0.1}
+{"index": 21, "name": "ex21", "category": "multiplier (MSB, middle bit)", "n": 16, "method": "peel", "branch": "peeled 3 congruence(s) + tree", "leaves": 64, "gates": 101, "test_acc": 0.99921875, "seconds": 0.3}
+{"index": 22, "name": "ex22", "category": "multiplier (MSB, middle bit)", "n": 32, "method": "tree", "gates": 1479, "leaves": 1024, "test_acc": 0.50015625, "seconds": 0.3}
+{"index": 22, "name": "ex22", "category": "multiplier (MSB, middle bit)", "n": 32, "method": "peel", "branch": "no structure: tree", "leaves": 1024, "gates": 1479, "test_acc": 0.50015625, "seconds": 0.5}
+{"index": 23, "name": "ex23", "category": "multiplier (MSB, middle bit)", "n": 32, "method": "tree", "gates": 912, "leaves": 1024, "test_acc": 0.93390625, "seconds": 0.2}
+{"index": 23, "name": "ex23", "category": "multiplier (MSB, middle bit)", "n": 32, "method": "peel", "gates_unbudgeted": 3, "branch": "exact circuit (peel(polarity=1))", "weight_shift": 0, "gates": 3, "test_acc": 1.0, "seconds": 0.0}
+{"index": 24, "name": "ex24", "category": "multiplier (MSB, middle bit)", "n": 64, "method": "tree", "gates": 748, "leaves": 512, "test_acc": 0.5025, "seconds": 0.5}
+{"index": 24, "name": "ex24", "category": "multiplier (MSB, middle bit)", "n": 64, "method": "peel", "branch": "no structure: tree", "leaves": 512, "gates": 748, "test_acc": 0.5025, "seconds": 1.3}
+{"index": 25, "name": "ex25", "category": "multiplier (MSB, middle bit)", "n": 64, "method": "tree", "gates": 2954, "leaves": 2048, "test_acc": 0.62, "seconds": 0.5}
+{"index": 25, "name": "ex25", "category": "multiplier (MSB, middle bit)", "n": 64, "method": "peel", "gates_unbudgeted": 3, "branch": "exact circuit (peel(polarity=1))", "weight_shift": 0, "gates": 3, "test_acc": 1.0, "seconds": 0.1}
+{"index": 26, "name": "ex26", "category": "multiplier (MSB, middle bit)", "n": 128, "method": "tree", "gates": 760, "leaves": 512, "test_acc": 0.4946875, "seconds": 1.1}
+{"index": 26, "name": "ex26", "category": "multiplier (MSB, middle bit)", "n": 128, "method": "peel", "branch": "no structure: tree", "leaves": 512, "gates": 760, "test_acc": 0.4946875, "seconds": 3.8}
+{"index": 27, "name": "ex27", "category": "multiplier (MSB, middle bit)", "n": 128, "method": "tree", "gates": 1489, "leaves": 1024, "test_acc": 0.55359375, "seconds": 1.4}
+{"index": 27, "name": "ex27", "category": "multiplier (MSB, middle bit)", "n": 128, "method": "peel", "gates_unbudgeted": 3, "branch": "exact circuit (peel(polarity=1))", "weight_shift": 0, "gates": 3, "test_acc": 1.0, "seconds": 0.3}
+{"index": 28, "name": "ex28", "category": "multiplier (MSB, middle bit)", "n": 256, "method": "tree", "gates": 174, "leaves": 128, "test_acc": 0.49078125, "seconds": 2.9}
+{"index": 28, "name": "ex28", "category": "multiplier (MSB, middle bit)", "n": 256, "method": "peel", "branch": "no structure: tree", "leaves": 128, "gates": 174, "test_acc": 0.49078125, "seconds": 8.9}
+{"index": 29, "name": "ex29", "category": "multiplier (MSB, middle bit)", "n": 256, "method": "tree", "gates": 3059, "leaves": 2048, "test_acc": 0.518125, "seconds": 2.5}
+{"index": 29, "name": "ex29", "category": "multiplier (MSB, middle bit)", "n": 256, "method": "peel", "gates_unbudgeted": 3, "branch": "exact circuit (peel(polarity=1))", "weight_shift": 0, "gates": 3, "test_acc": 1.0, "seconds": 0.8}
+{"index": 30, "name": "ex30", "category": "comparator", "n": 20, "method": "tree", "gates": 183, "leaves": 128, "test_acc": 0.9896875, "seconds": 0.1}
+{"index": 30, "name": "ex30", "category": "comparator", "n": 20, "method": "peel", "gates_unbudgeted": 518, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 518, "test_acc": 0.99828125, "seconds": 0.1}
+{"index": 31, "name": "ex31", "category": "comparator", "n": 40, "method": "tree", "gates": 179, "leaves": 128, "test_acc": 0.98734375, "seconds": 0.2}
+{"index": 31, "name": "ex31", "category": "comparator", "n": 40, "method": "peel", "gates_unbudgeted": 767, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 767, "test_acc": 0.99875, "seconds": 0.4}
+{"index": 32, "name": "ex32", "category": "comparator", "n": 60, "method": "tree", "gates": 75, "leaves": 64, "test_acc": 0.981875, "seconds": 0.3}
+{"index": 32, "name": "ex32", "category": "comparator", "n": 60, "method": "peel", "gates_unbudgeted": 1435, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 1435, "test_acc": 0.99734375, "seconds": 0.5}
+{"index": 33, "name": "ex33", "category": "comparator", "n": 80, "method": "tree", "gates": 80, "leaves": 64, "test_acc": 0.9853125, "seconds": 0.4}
+{"index": 33, "name": "ex33", "category": "comparator", "n": 80, "method": "peel", "gates_unbudgeted": 1950, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 1950, "test_acc": 0.9975, "seconds": 0.8}
+{"index": 34, "name": "ex34", "category": "comparator", "n": 100, "method": "tree", "gates": 77, "leaves": 64, "test_acc": 0.9815625, "seconds": 0.4}
+{"index": 34, "name": "ex34", "category": "comparator", "n": 100, "method": "peel", "gates_unbudgeted": 2828, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 2828, "test_acc": 0.99515625, "seconds": 1.2}
+{"index": 35, "name": "ex35", "category": "comparator", "n": 120, "method": "tree", "gates": 79, "leaves": 64, "test_acc": 0.983125, "seconds": 0.5}
+{"index": 35, "name": "ex35", "category": "comparator", "n": 120, "method": "peel", "gates_unbudgeted": 2541, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 2541, "test_acc": 0.99375, "seconds": 2.2}
+{"index": 36, "name": "ex36", "category": "comparator", "n": 140, "method": "tree", "gates": 81, "leaves": 64, "test_acc": 0.981875, "seconds": 0.6}
+{"index": 36, "name": "ex36", "category": "comparator", "n": 140, "method": "peel", "gates_unbudgeted": 3402, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 3402, "test_acc": 0.99296875, "seconds": 3.6}
+{"index": 19, "name": "ex19", "category": "divider / remainder MSB", "n": 512, "method": "tree", "gates": 39, "leaves": 32, "test_acc": 0.89625, "seconds": 3.7}
+{"index": 19, "name": "ex19", "category": "divider / remainder MSB", "n": 512, "method": "peel", "branch": "no structure: tree", "leaves": 32, "gates": 39, "test_acc": 0.89625, "seconds": 39.3}
+{"index": 37, "name": "ex37", "category": "comparator", "n": 160, "method": "tree", "gates": 65, "leaves": 64, "test_acc": 0.98453125, "seconds": 0.7}
+{"index": 37, "name": "ex37", "category": "comparator", "n": 160, "method": "peel", "gates_unbudgeted": 4150, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 4150, "test_acc": 0.9928125, "seconds": 3.4}
+{"index": 9, "name": "ex09", "category": "adder (2 MSBs)", "n": 512, "method": "tree", "gates": 82, "leaves": 64, "test_acc": 0.98078125, "seconds": 3.7}
+{"index": 9, "name": "ex09", "category": "adder (2 MSBs)", "n": 512, "method": "peel", "gates_unbudgeted": 10913, "branch": "exact circuit (threshold-only)", "weight_shift": 7, "gates": 2769, "test_acc": 0.981875, "seconds": 86.2}
+{"index": 40, "name": "ex40", "category": "square root (LSB, middle bit)", "n": 16, "method": "tree", "gates": 1369, "leaves": 1024, "test_acc": 0.93734375, "seconds": 0.2}
+{"index": 40, "name": "ex40", "category": "square root (LSB, middle bit)", "n": 16, "method": "peel", "branch": "no structure: tree", "leaves": 1024, "gates": 1369, "test_acc": 0.93734375, "seconds": 0.3}
+{"index": 41, "name": "ex41", "category": "square root (LSB, middle bit)", "n": 10, "method": "tree", "gates": 201, "leaves": 256, "test_acc": 1.0, "seconds": 0.1}
+{"index": 41, "name": "ex41", "category": "square root (LSB, middle bit)", "n": 10, "method": "peel", "branch": "no structure: tree", "leaves": 256, "gates": 201, "test_acc": 1.0, "seconds": 0.2}
+{"index": 38, "name": "ex38", "category": "comparator", "n": 180, "method": "tree", "gates": 78, "leaves": 64, "test_acc": 0.984375, "seconds": 0.9}
+{"index": 38, "name": "ex38", "category": "comparator", "n": 180, "method": "peel", "gates_unbudgeted": 4812, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 4812, "test_acc": 0.99296875, "seconds": 6.0}
+{"index": 42, "name": "ex42", "category": "square root (LSB, middle bit)", "n": 32, "method": "tree", "gates": 4, "leaves": 8, "test_acc": 0.495, "seconds": 0.2}
+{"index": 42, "name": "ex42", "category": "square root (LSB, middle bit)", "n": 32, "method": "peel", "branch": "no structure: tree", "leaves": 8, "gates": 4, "test_acc": 0.495, "seconds": 0.5}
+{"index": 43, "name": "ex43", "category": "square root (LSB, middle bit)", "n": 18, "method": "tree", "gates": 1395, "leaves": 1024, "test_acc": 0.8503125, "seconds": 0.2}
+{"index": 43, "name": "ex43", "category": "square root (LSB, middle bit)", "n": 18, "method": "peel", "branch": "no structure: tree", "leaves": 1024, "gates": 1395, "test_acc": 0.8503125, "seconds": 0.4}
+{"index": 45, "name": "ex45", "category": "square root (LSB, middle bit)", "n": 34, "method": "tree", "gates": 364, "leaves": 256, "test_acc": 0.48765625, "seconds": 0.3}
+{"index": 45, "name": "ex45", "category": "square root (LSB, middle bit)", "n": 34, "method": "peel", "branch": "no structure: tree", "leaves": 256, "gates": 364, "test_acc": 0.48765625, "seconds": 0.6}
+{"index": 39, "name": "ex39", "category": "comparator", "n": 200, "method": "tree", "gates": 76, "leaves": 64, "test_acc": 0.980625, "seconds": 0.9}
+{"index": 39, "name": "ex39", "category": "comparator", "n": 200, "method": "peel", "gates_unbudgeted": 6119, "branch": "exact circuit (threshold-only)", "weight_shift": 2, "gates": 4919, "test_acc": 0.99125, "seconds": 7.0}
+{"index": 44, "name": "ex44", "category": "square root (LSB, middle bit)", "n": 64, "method": "tree", "gates": 3044, "leaves": 2048, "test_acc": 0.501875, "seconds": 0.6}
+{"index": 44, "name": "ex44", "category": "square root (LSB, middle bit)", "n": 64, "method": "peel", "branch": "no structure: tree", "leaves": 2048, "gates": 3044, "test_acc": 0.501875, "seconds": 1.3}
+{"index": 47, "name": "ex47", "category": "square root (LSB, middle bit)", "n": 66, "method": "tree", "gates": 18, "leaves": 16, "test_acc": 0.504375, "seconds": 0.4}
+{"index": 47, "name": "ex47", "category": "square root (LSB, middle bit)", "n": 66, "method": "peel", "branch": "no structure: tree", "leaves": 16, "gates": 18, "test_acc": 0.504375, "seconds": 1.2}
+{"index": 46, "name": "ex46", "category": "square root (LSB, middle bit)", "n": 128, "method": "tree", "gates": 177, "leaves": 128, "test_acc": 0.5065625, "seconds": 1.0}
+{"index": 46, "name": "ex46", "category": "square root (LSB, middle bit)", "n": 128, "method": "peel", "branch": "no structure: tree", "leaves": 128, "gates": 177, "test_acc": 0.5065625, "seconds": 2.8}
+{"index": 50, "name": "ex50", "category": "PicoJava outputs", "n": 19, "method": "tree", "gates": 673, "leaves": 512, "test_acc": 0.9690625, "seconds": 0.2}
+{"index": 50, "name": "ex50", "category": "PicoJava outputs", "n": 19, "method": "peel", "branch": "no structure: tree", "leaves": 512, "gates": 673, "test_acc": 0.9690625, "seconds": 0.2}
+{"index": 51, "name": "ex51", "category": "PicoJava outputs", "n": 44, "method": "tree", "gates": 711, "leaves": 512, "test_acc": 0.75609375, "seconds": 0.5}
+{"index": 51, "name": "ex51", "category": "PicoJava outputs", "n": 44, "method": "peel", "branch": "no structure: tree", "leaves": 512, "gates": 711, "test_acc": 0.75609375, "seconds": 0.9}
+{"index": 49, "name": "ex49", "category": "square root (LSB, middle bit)", "n": 130, "method": "tree", "gates": 757, "leaves": 512, "test_acc": 0.50140625, "seconds": 1.1}
+{"index": 49, "name": "ex49", "category": "square root (LSB, middle bit)", "n": 130, "method": "peel", "branch": "no structure: tree", "leaves": 512, "gates": 757, "test_acc": 0.50140625, "seconds": 3.1}
+{"index": 53, "name": "ex53", "category": "PicoJava outputs", "n": 45, "method": "tree", "gates": 361, "leaves": 256, "test_acc": 0.8603125, "seconds": 0.3}
+{"index": 53, "name": "ex53", "category": "PicoJava outputs", "n": 45, "method": "peel", "branch": "no structure: tree", "leaves": 256, "gates": 361, "test_acc": 0.8603125, "seconds": 0.4}
+{"index": 52, "name": "ex52", "category": "PicoJava outputs", "n": 59, "method": "tree", "gates": 63, "leaves": 64, "test_acc": 0.71875, "seconds": 0.5}
+{"index": 52, "name": "ex52", "category": "PicoJava outputs", "n": 59, "method": "peel", "branch": "no structure: tree", "leaves": 64, "gates": 63, "test_acc": 0.71875, "seconds": 0.9}
+{"index": 54, "name": "ex54", "category": "PicoJava outputs", "n": 48, "method": "tree", "gates": 39, "leaves": 32, "test_acc": 0.94265625, "seconds": 0.2}
+{"index": 54, "name": "ex54", "category": "PicoJava outputs", "n": 48, "method": "peel", "branch": "no structure: tree", "leaves": 32, "gates": 39, "test_acc": 0.94265625, "seconds": 0.3}
+{"index": 55, "name": "ex55", "category": "PicoJava outputs", "n": 42, "method": "tree", "gates": 7, "leaves": 8, "test_acc": 0.98484375, "seconds": 0.2}
+{"index": 55, "name": "ex55", "category": "PicoJava outputs", "n": 42, "method": "peel", "branch": "no structure: tree", "leaves": 8, "gates": 7, "test_acc": 0.98484375, "seconds": 0.7}
+{"index": 57, "name": "ex57", "category": "PicoJava outputs", "n": 24, "method": "tree", "gates": 37, "leaves": 32, "test_acc": 0.98765625, "seconds": 0.1}
+{"index": 57, "name": "ex57", "category": "PicoJava outputs", "n": 24, "method": "peel", "branch": "peeled 6 congruence(s) + tree", "leaves": 8, "gates": 6, "test_acc": 0.98296875, "seconds": 0.3}
+{"index": 56, "name": "ex56", "category": "PicoJava outputs", "n": 83, "method": "tree", "gates": 21, "leaves": 16, "test_acc": 0.97046875, "seconds": 0.2}
+{"index": 56, "name": "ex56", "category": "PicoJava outputs", "n": 83, "method": "peel", "branch": "peeled 9 congruence(s) + tree", "leaves": 8, "gates": 15, "test_acc": 0.96765625, "seconds": 1.4}
+{"index": 58, "name": "ex58", "category": "PicoJava outputs", "n": 80, "method": "tree", "gates": 39, "leaves": 32, "test_acc": 0.95953125, "seconds": 0.3}
+{"index": 58, "name": "ex58", "category": "PicoJava outputs", "n": 80, "method": "peel", "branch": "peeled 3 congruence(s) + tree", "leaves": 32, "gates": 40, "test_acc": 0.96, "seconds": 1.1}
+{"index": 60, "name": "ex60", "category": "MCNC i10 outputs", "n": 43, "method": "tree", "gates": 164, "leaves": 128, "test_acc": 0.96640625, "seconds": 0.2}
+{"index": 60, "name": "ex60", "category": "MCNC i10 outputs", "n": 43, "method": "peel", "branch": "no structure: tree", "leaves": 128, "gates": 164, "test_acc": 0.96640625, "seconds": 0.5}
+{"index": 61, "name": "ex61", "category": "MCNC i10 outputs", "n": 37, "method": "tree", "gates": 47, "leaves": 32, "test_acc": 0.99890625, "seconds": 0.1}
+{"index": 61, "name": "ex61", "category": "MCNC i10 outputs", "n": 37, "method": "peel", "branch": "peeled 3 congruence(s) + tree", "leaves": 16, "gates": 20, "test_acc": 0.99796875, "seconds": 0.5}
+{"index": 48, "name": "ex48", "category": "square root (LSB, middle bit)", "n": 256, "method": "tree", "gates": 2, "leaves": 4, "test_acc": 0.5046875, "seconds": 2.2}
+{"index": 48, "name": "ex48", "category": "square root (LSB, middle bit)", "n": 256, "method": "peel", "branch": "no structure: tree", "leaves": 4, "gates": 2, "test_acc": 0.5046875, "seconds": 8.7}
+{"index": 62, "name": "ex62", "category": "MCNC i10 outputs", "n": 52, "method": "tree", "gates": 86, "leaves": 64, "test_acc": 0.970625, "seconds": 0.3}
+{"index": 62, "name": "ex62", "category": "MCNC i10 outputs", "n": 52, "method": "peel", "branch": "no structure: tree", "leaves": 64, "gates": 86, "test_acc": 0.970625, "seconds": 0.8}
+{"index": 63, "name": "ex63", "category": "MCNC i10 outputs", "n": 38, "method": "tree", "gates": 84, "leaves": 64, "test_acc": 0.998125, "seconds": 0.2}
+{"index": 63, "name": "ex63", "category": "MCNC i10 outputs", "n": 38, "method": "peel", "branch": "no structure: tree", "leaves": 64, "gates": 84, "test_acc": 0.998125, "seconds": 0.6}
+{"index": 65, "name": "ex65", "category": "MCNC i10 outputs", "n": 19, "method": "tree", "gates": 92, "leaves": 64, "test_acc": 0.99703125, "seconds": 0.1}
+{"index": 65, "name": "ex65", "category": "MCNC i10 outputs", "n": 19, "method": "peel", "branch": "no structure: tree", "leaves": 64, "gates": 92, "test_acc": 0.99703125, "seconds": 0.1}
+{"index": 64, "name": "ex64", "category": "MCNC i10 outputs", "n": 47, "method": "tree", "gates": 11, "leaves": 16, "test_acc": 1.0, "seconds": 0.1}
+{"index": 64, "name": "ex64", "category": "MCNC i10 outputs", "n": 47, "method": "peel", "gates_unbudgeted": 86, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 86, "test_acc": 1.0, "seconds": 0.2}
+{"index": 67, "name": "ex67", "category": "MCNC i10 outputs", "n": 46, "method": "tree", "gates": 393, "leaves": 256, "test_acc": 0.9525, "seconds": 0.3}
+{"index": 67, "name": "ex67", "category": "MCNC i10 outputs", "n": 46, "method": "peel", "branch": "no structure: tree", "leaves": 256, "gates": 393, "test_acc": 0.9525, "seconds": 0.9}
+{"index": 66, "name": "ex66", "category": "MCNC i10 outputs", "n": 47, "method": "tree", "gates": 188, "leaves": 128, "test_acc": 0.9540625, "seconds": 0.3}
+{"index": 66, "name": "ex66", "category": "MCNC i10 outputs", "n": 47, "method": "peel", "branch": "no structure: tree", "leaves": 128, "gates": 188, "test_acc": 0.9540625, "seconds": 1.0}
+{"index": 69, "name": "ex69", "category": "MCNC i10 outputs", "n": 16, "method": "tree", "gates": 146, "leaves": 128, "test_acc": 0.99328125, "seconds": 0.1}
+{"index": 69, "name": "ex69", "category": "MCNC i10 outputs", "n": 16, "method": "peel", "branch": "no structure: tree", "leaves": 128, "gates": 146, "test_acc": 0.99328125, "seconds": 0.2}
+{"index": 8, "name": "ex08", "category": "adder (2 MSBs)", "n": 512, "method": "tree", "gates": 93, "leaves": 64, "test_acc": 0.50078125, "seconds": 5.4}
+{"index": 8, "name": "ex08", "category": "adder (2 MSBs)", "n": 512, "method": "peel", "gates_unbudgeted": 11206, "branch": "exact circuit (xor-peel(S=[255, 511]))", "weight_shift": 9, "gates": 1166, "test_acc": 0.98, "seconds": 102.7}
+{"index": 68, "name": "ex68", "category": "MCNC i10 outputs", "n": 33, "method": "tree", "gates": 39, "leaves": 32, "test_acc": 0.9815625, "seconds": 0.2}
+{"index": 68, "name": "ex68", "category": "MCNC i10 outputs", "n": 33, "method": "peel", "branch": "no structure: tree", "leaves": 32, "gates": 39, "test_acc": 0.9815625, "seconds": 0.3}
+{"index": 70, "name": "ex70", "category": "other MCNC + symmetric", "n": 23, "method": "tree", "gates": 15, "leaves": 16, "test_acc": 0.99328125, "seconds": 0.2}
+{"index": 70, "name": "ex70", "category": "other MCNC + symmetric", "n": 23, "method": "peel", "branch": "no structure: tree", "leaves": 16, "gates": 15, "test_acc": 0.99328125, "seconds": 0.4}
+{"index": 71, "name": "ex71", "category": "other MCNC + symmetric", "n": 23, "method": "tree", "gates": 16, "leaves": 16, "test_acc": 0.930625, "seconds": 0.1}
+{"index": 71, "name": "ex71", "category": "other MCNC + symmetric", "n": 23, "method": "peel", "branch": "no structure: tree", "leaves": 16, "gates": 16, "test_acc": 0.930625, "seconds": 0.4}
+{"index": 72, "name": "ex72", "category": "other MCNC + symmetric", "n": 35, "method": "tree", "gates": 50, "leaves": 32, "test_acc": 0.97390625, "seconds": 0.2}
+{"index": 72, "name": "ex72", "category": "other MCNC + symmetric", "n": 35, "method": "peel", "branch": "peeled 3 congruence(s) + tree", "leaves": 16, "gates": 18, "test_acc": 0.97015625, "seconds": 0.4}
+{"index": 74, "name": "ex74", "category": "other MCNC + symmetric", "n": 16, "method": "tree", "gates": 664, "leaves": 512, "test_acc": 0.4984375, "seconds": 0.2}
+{"index": 74, "name": "ex74", "category": "other MCNC + symmetric", "n": 16, "method": "peel", "gates_unbudgeted": 45, "branch": "exact circuit (peel(polarity=1))", "weight_shift": 0, "gates": 45, "test_acc": 1.0, "seconds": 0.0}
+{"index": 75, "name": "ex75", "category": "other MCNC + symmetric", "n": 16, "method": "tree", "gates": 1435, "leaves": 1024, "test_acc": 0.81546875, "seconds": 0.2}
+{"index": 75, "name": "ex75", "category": "other MCNC + symmetric", "n": 16, "method": "peel", "gates_unbudgeted": 107, "branch": "exact circuit (threshold-only)", "weight_shift": 0, "gates": 107, "test_acc": 1.0, "seconds": 0.0}
+{"index": 73, "name": "ex73", "category": "other MCNC + symmetric", "n": 16, "method": "tree", "gates": 1213, "leaves": 1024, "test_acc": 0.95421875, "seconds": 0.2}
+{"index": 73, "name": "ex73", "category": "other MCNC + symmetric", "n": 16, "method": "peel", "branch": "no structure: tree", "leaves": 1024, "gates": 1213, "test_acc": 0.95421875, "seconds": 0.4}
+{"index": 76, "name": "ex76", "category": "other MCNC + symmetric", "n": 16, "method": "tree", "gates": 694, "leaves": 512, "test_acc": 0.82625, "seconds": 0.2}
+{"index": 76, "name": "ex76", "category": "other MCNC + symmetric", "n": 16, "method": "peel", "branch": "no structure: tree", "leaves": 512, "gates": 694, "test_acc": 0.82625, "seconds": 0.4}
+{"index": 77, "name": "ex77", "category": "other MCNC + symmetric", "n": 16, "method": "tree", "gates": 782, "leaves": 512, "test_acc": 0.8259375, "seconds": 0.2}
+{"index": 77, "name": "ex77", "category": "other MCNC + symmetric", "n": 16, "method": "peel", "branch": "no structure: tree", "leaves": 512, "gates": 782, "test_acc": 0.8259375, "seconds": 0.4}
+{"index": 78, "name": "ex78", "category": "other MCNC + symmetric", "n": 16, "method": "tree", "gates": 0, "leaves": 4, "test_acc": 0.63578125, "seconds": 0.2}
+{"index": 78, "name": "ex78", "category": "other MCNC + symmetric", "n": 16, "method": "peel", "branch": "no structure: tree", "leaves": 4, "gates": 0, "test_acc": 0.63578125, "seconds": 0.4}
+{"index": 79, "name": "ex79", "category": "other MCNC + symmetric", "n": 16, "method": "tree", "gates": 782, "leaves": 512, "test_acc": 0.8259375, "seconds": 0.2}
+{"index": 79, "name": "ex79", "category": "other MCNC + symmetric", "n": 16, "method": "peel", "branch": "no structure: tree", "leaves": 512, "gates": 782, "test_acc": 0.8259375, "seconds": 0.4}
+{"index": 59, "name": "ex59", "category": "PicoJava outputs", "n": 394, "method": "tree", "gates": 79, "leaves": 64, "test_acc": 0.9584375, "seconds": 2.0}
+{"index": 59, "name": "ex59", "category": "PicoJava outputs", "n": 394, "method": "peel", "branch": "no structure: tree", "leaves": 64, "gates": 79, "test_acc": 0.9584375, "seconds": 8.4}
+{"index": 81, "name": "ex81", "category": "MNIST pair classification", "n": 196, "method": "tree", "gates": 186, "leaves": 128, "test_acc": 0.9153125, "seconds": 1.2}
+{"index": 81, "name": "ex81", "category": "MNIST pair classification", "n": 196, "method": "peel", "branch": "peeled 99 congruence(s) + tree", "leaves": 128, "gates": 269, "test_acc": 0.9146875, "seconds": 25.5}
+{"index": 80, "name": "ex80", "category": "MNIST pair classification", "n": 196, "method": "tree", "gates": 375, "leaves": 256, "test_acc": 0.896875, "seconds": 1.3}
+{"index": 80, "name": "ex80", "category": "MNIST pair classification", "n": 196, "method": "peel", "branch": "peeled 78 congruence(s) + tree", "leaves": 256, "gates": 414, "test_acc": 0.89625, "seconds": 28.5}
+{"index": 82, "name": "ex82", "category": "MNIST pair classification", "n": 196, "method": "tree", "gates": 193, "leaves": 128, "test_acc": 0.946875, "seconds": 1.1}
+{"index": 82, "name": "ex82", "category": "MNIST pair classification", "n": 196, "method": "peel", "branch": "peeled 102 congruence(s) + tree", "leaves": 128, "gates": 263, "test_acc": 0.94625, "seconds": 29.4}
+{"index": 83, "name": "ex83", "category": "MNIST pair classification", "n": 196, "method": "tree", "gates": 207, "leaves": 128, "test_acc": 0.969375, "seconds": 1.2}
+{"index": 83, "name": "ex83", "category": "MNIST pair classification", "n": 196, "method": "peel", "branch": "peeled 99 congruence(s) + tree", "leaves": 128, "gates": 297, "test_acc": 0.96796875, "seconds": 30.4}
+{"index": 84, "name": "ex84", "category": "MNIST pair classification", "n": 196, "method": "tree", "gates": 381, "leaves": 256, "test_acc": 0.9471875, "seconds": 1.1}
+{"index": 84, "name": "ex84", "category": "MNIST pair classification", "n": 196, "method": "peel", "branch": "peeled 81 congruence(s) + tree", "leaves": 256, "gates": 471, "test_acc": 0.94796875, "seconds": 22.1}
+{"index": 86, "name": "ex86", "category": "MNIST pair classification", "n": 196, "method": "tree", "gates": 101, "leaves": 64, "test_acc": 0.95859375, "seconds": 0.9}
+{"index": 86, "name": "ex86", "category": "MNIST pair classification", "n": 196, "method": "peel", "branch": "peeled 114 congruence(s) + tree", "leaves": 64, "gates": 168, "test_acc": 0.9590625, "seconds": 21.8}
+{"index": 85, "name": "ex85", "category": "MNIST pair classification", "n": 196, "method": "tree", "gates": 194, "leaves": 128, "test_acc": 0.95953125, "seconds": 1.2}
+{"index": 85, "name": "ex85", "category": "MNIST pair classification", "n": 196, "method": "peel", "branch": "peeled 132 congruence(s) + tree", "leaves": 128, "gates": 252, "test_acc": 0.95984375, "seconds": 24.6}
+{"index": 87, "name": "ex87", "category": "MNIST pair classification", "n": 196, "method": "tree", "gates": 403, "leaves": 256, "test_acc": 0.958125, "seconds": 0.8}
+{"index": 87, "name": "ex87", "category": "MNIST pair classification", "n": 196, "method": "peel", "branch": "peeled 114 congruence(s) + tree", "leaves": 256, "gates": 468, "test_acc": 0.95828125, "seconds": 27.4}
+{"index": 88, "name": "ex88", "category": "MNIST pair classification", "n": 196, "method": "tree", "gates": 188, "leaves": 128, "test_acc": 0.94296875, "seconds": 1.0}
+{"index": 88, "name": "ex88", "category": "MNIST pair classification", "n": 196, "method": "peel", "branch": "peeled 117 congruence(s) + tree", "leaves": 128, "gates": 288, "test_acc": 0.94296875, "seconds": 21.5}
+{"index": 89, "name": "ex89", "category": "MNIST pair classification", "n": 196, "method": "tree", "gates": 183, "leaves": 128, "test_acc": 0.951875, "seconds": 1.2}
+{"index": 89, "name": "ex89", "category": "MNIST pair classification", "n": 196, "method": "peel", "branch": "peeled 132 congruence(s) + tree", "leaves": 256, "gates": 433, "test_acc": 0.95796875, "seconds": 28.1}
+{"index": 92, "name": "ex92", "category": "CIFAR-10 pair classification", "n": 768, "method": "tree", "gates": 35, "leaves": 32, "test_acc": 0.67078125, "seconds": 10.0}
+{"index": 92, "name": "ex92", "category": "CIFAR-10 pair classification", "n": 768, "method": "peel", "branch": "no structure: tree", "leaves": 32, "gates": 35, "test_acc": 0.67078125, "seconds": 63.5}
+{"index": 90, "name": "ex90", "category": "CIFAR-10 pair classification", "n": 768, "method": "tree", "gates": 167, "leaves": 128, "test_acc": 0.576875, "seconds": 8.6}
+{"index": 90, "name": "ex90", "category": "CIFAR-10 pair classification", "n": 768, "method": "peel", "branch": "no structure: tree", "leaves": 128, "gates": 167, "test_acc": 0.576875, "seconds": 134.2}
+{"index": 91, "name": "ex91", "category": "CIFAR-10 pair classification", "n": 768, "method": "tree", "gates": 87, "leaves": 64, "test_acc": 0.6278125, "seconds": 8.2}
+{"index": 91, "name": "ex91", "category": "CIFAR-10 pair classification", "n": 768, "method": "peel", "branch": "no structure: tree", "leaves": 64, "gates": 87, "test_acc": 0.6278125, "seconds": 137.9}
+{"index": 93, "name": "ex93", "category": "CIFAR-10 pair classification", "n": 768, "method": "tree", "gates": 169, "leaves": 128, "test_acc": 0.735625, "seconds": 11.2}
+{"index": 93, "name": "ex93", "category": "CIFAR-10 pair classification", "n": 768, "method": "peel", "branch": "no structure: tree", "leaves": 128, "gates": 169, "test_acc": 0.735625, "seconds": 134.5}
+{"index": 95, "name": "ex95", "category": "CIFAR-10 pair classification", "n": 768, "method": "tree", "gates": 85, "leaves": 64, "test_acc": 0.78171875, "seconds": 8.6}
+{"index": 95, "name": "ex95", "category": "CIFAR-10 pair classification", "n": 768, "method": "peel", "branch": "no structure: tree", "leaves": 64, "gates": 85, "test_acc": 0.78171875, "seconds": 50.1}
+{"index": 96, "name": "ex96", "category": "CIFAR-10 pair classification", "n": 768, "method": "tree", "gates": 368, "leaves": 256, "test_acc": 0.6646875, "seconds": 8.8}
+{"index": 96, "name": "ex96", "category": "CIFAR-10 pair classification", "n": 768, "method": "peel", "branch": "no structure: tree", "leaves": 256, "gates": 368, "test_acc": 0.6646875, "seconds": 54.2}
+{"index": 94, "name": "ex94", "category": "CIFAR-10 pair classification", "n": 768, "method": "tree", "gates": 33, "leaves": 32, "test_acc": 0.59328125, "seconds": 8.3}
+{"index": 94, "name": "ex94", "category": "CIFAR-10 pair classification", "n": 768, "method": "peel", "branch": "no structure: tree", "leaves": 32, "gates": 33, "test_acc": 0.59328125, "seconds": 130.8}
+{"index": 97, "name": "ex97", "category": "CIFAR-10 pair classification", "n": 768, "method": "tree", "gates": 78, "leaves": 64, "test_acc": 0.65796875, "seconds": 11.5}
+{"index": 97, "name": "ex97", "category": "CIFAR-10 pair classification", "n": 768, "method": "peel", "branch": "no structure: tree", "leaves": 64, "gates": 78, "test_acc": 0.65796875, "seconds": 51.5}
+{"index": 98, "name": "ex98", "category": "CIFAR-10 pair classification", "n": 768, "method": "tree", "gates": 169, "leaves": 128, "test_acc": 0.6684375, "seconds": 10.5}
+{"index": 98, "name": "ex98", "category": "CIFAR-10 pair classification", "n": 768, "method": "peel", "branch": "no structure: tree", "leaves": 128, "gates": 169, "test_acc": 0.6684375, "seconds": 68.4}
+{"index": 99, "name": "ex99", "category": "CIFAR-10 pair classification", "n": 768, "method": "tree", "gates": 76, "leaves": 64, "test_acc": 0.6946875, "seconds": 10.1}
+{"index": 99, "name": "ex99", "category": "CIFAR-10 pair classification", "n": 768, "method": "peel", "branch": "no structure: tree", "leaves": 64, "gates": 76, "test_acc": 0.6946875, "seconds": 104.5}

@@ -1,0 +1,1 @@
+{"seed": 42, "n": 4096, "local": 129, "controls": 7, "gates": 1153, "fit_s": 17.1586, "blocks": [{"block": "adder", "fitted": 129, "outputs": 129, "status": "unsat"}, {"block": "bar", "fitted": 128, "outputs": 128, "status": "unsat"}]}

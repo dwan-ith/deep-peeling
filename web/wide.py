@@ -28,7 +28,11 @@ def _run(w, n, seed):
     m = fit(X,Y)
     result = dict(width=w,rows=n,seed=seed,method="sparse_count",fitted=m.solved,
                   fit_ms=round((time.perf_counter()-start)*1000,2),
-                  sufficient_rows_99=sufficient_rows(w),status="incomplete")
+                  sufficient_rows_99=sufficient_rows(w),status="incomplete",
+                  sample_rows=[
+                      dict(a=hex(int(a)), b=hex(int(b)), s=hex(int(s)))
+                      for a, b, s in zip(word(bits[:w])[:16], word(bits[w:])[:16], total[:16])
+                  ])
     if m.solved != w+1:
         return result
     start = time.perf_counter()

@@ -1,0 +1,18 @@
+{"output": 17, "arm": "baseline", "result": "budget", "queries": 179984, "eq": 3, "seconds": 10.0, "block": null, "events": []}
+{"output": 17, "arm": "interface", "result": "budget", "queries": 460856, "eq": 13, "seconds": 10.006, "block": [1, 3, 5, 6, 8, 30], "events": ["repair quotient", "repair quotient", "repair quotient", "split interface", "split interface", "split interface", "repair quotient", "split interface", "repair quotient", "repair quotient", "repair quotient", "repair quotient", "split interface"]}
+{"output": 18, "arm": "baseline", "result": "budget", "queries": 450121, "eq": 5, "seconds": 10.001, "block": null, "events": []}
+{"output": 18, "arm": "interface", "result": "budget", "queries": 499842, "eq": 8, "seconds": 5.412, "block": [2, 5, 6, 7, 13, 50], "events": ["split interface", "repair quotient", "split interface", "repair quotient", "repair quotient", "repair quotient", "repair quotient", "repair quotient"]}
+{"output": 19, "arm": "baseline", "result": "budget", "queries": 499603, "eq": 5, "seconds": 4.758, "block": null, "events": []}
+{"output": 19, "arm": "interface", "result": "budget", "queries": 499731, "eq": 5, "seconds": 8.698, "block": [1, 2, 3, 5, 6, 8], "events": ["split interface", "repair quotient", "repair quotient", "repair quotient", "repair quotient"]}
+{"output": 20, "arm": "baseline", "result": "budget", "queries": 499958, "eq": 5, "seconds": 6.919, "block": null, "events": []}
+{"output": 20, "arm": "interface", "result": "budget", "queries": 499994, "eq": 6, "seconds": 4.872, "block": [1, 2, 5, 6, 7, 9], "events": ["split interface", "split interface", "repair quotient", "repair quotient", "repair quotient", "repair quotient"]}
+{"output": 21, "arm": "baseline", "result": "budget", "queries": 499967, "eq": 7, "seconds": 6.563, "block": null, "events": []}
+{"output": 21, "arm": "interface", "result": "budget", "queries": 499970, "eq": 7, "seconds": 6.496, "block": [0, 2, 3, 4, 5, 6], "events": ["repair quotient", "repair quotient", "split interface", "repair quotient", "repair quotient", "repair quotient", "split interface"]}
+{"output": 22, "arm": "baseline", "result": "budget", "queries": 499762, "eq": 3, "seconds": 4.551, "block": null, "events": []}
+{"output": 22, "arm": "interface", "result": "budget", "queries": 499785, "eq": 4, "seconds": 4.999, "block": [0, 2, 3, 4, 6, 11], "events": ["repair quotient", "repair quotient", "repair quotient", "repair quotient"]}
+{"output": 23, "arm": "baseline", "result": "budget", "queries": 499972, "eq": 7, "seconds": 5.169, "block": null, "events": []}
+{"output": 23, "arm": "interface", "result": "budget", "queries": 499942, "eq": 5, "seconds": 9.545, "block": [2, 4, 5, 9, 24, 41], "events": ["repair quotient", "split interface", "repair quotient", "repair quotient", "repair quotient"]}
+{"output": 24, "arm": "baseline", "result": "budget", "queries": 350201, "eq": 6, "seconds": 10.001, "block": null, "events": []}
+{"output": 24, "arm": "interface", "result": "budget", "queries": 499987, "eq": 6, "seconds": 8.674, "block": [2, 4, 5, 6, 7, 11], "events": ["split interface", "repair quotient", "repair quotient", "repair quotient", "repair quotient", "repair quotient"]}
+{"output": 25, "arm": "baseline", "result": "budget", "queries": 403011, "eq": 6, "seconds": 10.001, "block": null, "events": []}
+{"output": 25, "arm": "interface", "result": "unknown", "queries": 352905, "eq": 8, "seconds": 9.786, "block": [1, 2, 4, 5, 10, 16], "events": ["split interface", "repair quotient", "repair quotient", "repair quotient", "split interface", "repair quotient", "repair quotient"]}

@@ -1,0 +1,180 @@
+{"file": "AN/in5_out5/and10/noise_0/4.truth", "suite": "AN", "noisy": false, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and10/noise_0/4.truth", "suite": "AN", "noisy": false, "n": 5, "output": 1, "method": "peel", "test_acc": 0.75, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and10/noise_0/5.truth", "suite": "AN", "noisy": false, "n": 5, "output": 2, "method": "peel_front", "test_acc": 0.75, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and10/noise_0/5.truth", "suite": "AN", "noisy": false, "n": 5, "output": 2, "method": "peel", "test_acc": 0.875, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and10/noise_0.05/3.truth", "suite": "AN", "noisy": true, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.4375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and10/noise_0.05/3.truth", "suite": "AN", "noisy": true, "n": 5, "output": 4, "method": "peel", "test_acc": 0.8125, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and10/noise_0.05/4.truth", "suite": "AN", "noisy": true, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.5625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and10/noise_0.05/4.truth", "suite": "AN", "noisy": true, "n": 5, "output": 1, "method": "peel", "test_acc": 0.6875, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and10/noise_0.05/7.truth", "suite": "AN", "noisy": true, "n": 5, "output": 3, "method": "peel_front", "test_acc": 0.3125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and10/noise_0.05/7.truth", "suite": "AN", "noisy": true, "n": 5, "output": 3, "method": "peel", "test_acc": 0.6875, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and10/noise_0.05/9.truth", "suite": "AN", "noisy": true, "n": 5, "output": 3, "method": "peel_front", "test_acc": 0.625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and10/noise_0.05/9.truth", "suite": "AN", "noisy": true, "n": 5, "output": 3, "method": "peel", "test_acc": 0.4375, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and10/noise_0.05/10.truth", "suite": "AN", "noisy": true, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.8125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and10/noise_0.05/10.truth", "suite": "AN", "noisy": true, "n": 5, "output": 1, "method": "peel", "test_acc": 0.8125, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and10/noise_0.05/10.truth", "suite": "AN", "noisy": true, "n": 5, "output": 2, "method": "peel_front", "test_acc": 0.6875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and10/noise_0.05/10.truth", "suite": "AN", "noisy": true, "n": 5, "output": 2, "method": "peel", "test_acc": 0.8125, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and20/noise_0/4.truth", "suite": "AN", "noisy": false, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.6875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and20/noise_0/4.truth", "suite": "AN", "noisy": false, "n": 5, "output": 1, "method": "peel", "test_acc": 0.625, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and20/noise_0/5.truth", "suite": "AN", "noisy": false, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and20/noise_0/5.truth", "suite": "AN", "noisy": false, "n": 5, "output": 4, "method": "peel", "test_acc": 0.25, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and20/noise_0/10.truth", "suite": "AN", "noisy": false, "n": 5, "output": 2, "method": "peel_front", "test_acc": 0.5, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and20/noise_0/10.truth", "suite": "AN", "noisy": false, "n": 5, "output": 2, "method": "peel", "test_acc": 0.625, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and20/noise_0.05/4.truth", "suite": "AN", "noisy": true, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.6875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and20/noise_0.05/4.truth", "suite": "AN", "noisy": true, "n": 5, "output": 1, "method": "peel", "test_acc": 0.75, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and20/noise_0.05/1.truth", "suite": "AN", "noisy": true, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.25, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and20/noise_0.05/1.truth", "suite": "AN", "noisy": true, "n": 5, "output": 0, "method": "peel", "test_acc": 0.8125, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and20/noise_0.05/5.truth", "suite": "AN", "noisy": true, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.4375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and20/noise_0.05/5.truth", "suite": "AN", "noisy": true, "n": 5, "output": 4, "method": "peel", "test_acc": 0.3125, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and20/noise_0.05/7.truth", "suite": "AN", "noisy": true, "n": 5, "output": 2, "method": "peel_front", "test_acc": 0.9375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and20/noise_0.05/7.truth", "suite": "AN", "noisy": true, "n": 5, "output": 2, "method": "peel", "test_acc": 0.875, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and20/noise_0.05/8.truth", "suite": "AN", "noisy": true, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and20/noise_0.05/8.truth", "suite": "AN", "noisy": true, "n": 5, "output": 4, "method": "peel", "test_acc": 0.6875, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and20/noise_0.05/10.truth", "suite": "AN", "noisy": true, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.8125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and20/noise_0.05/10.truth", "suite": "AN", "noisy": true, "n": 5, "output": 1, "method": "peel", "test_acc": 0.5625, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and20/noise_0.05/10.truth", "suite": "AN", "noisy": true, "n": 5, "output": 2, "method": "peel_front", "test_acc": 0.4375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and20/noise_0.05/10.truth", "suite": "AN", "noisy": true, "n": 5, "output": 2, "method": "peel", "test_acc": 0.6875, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0/1.truth", "suite": "AN", "noisy": false, "n": 5, "output": 2, "method": "peel_front", "test_acc": 0.8125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0/1.truth", "suite": "AN", "noisy": false, "n": 5, "output": 2, "method": "peel", "test_acc": 1.0, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0/5.truth", "suite": "AN", "noisy": false, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.75, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0/5.truth", "suite": "AN", "noisy": false, "n": 5, "output": 0, "method": "peel", "test_acc": 0.4375, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0/6.truth", "suite": "AN", "noisy": false, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.75, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0/6.truth", "suite": "AN", "noisy": false, "n": 5, "output": 1, "method": "peel", "test_acc": 0.875, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0.05/2.truth", "suite": "AN", "noisy": true, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.5625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0.05/2.truth", "suite": "AN", "noisy": true, "n": 5, "output": 4, "method": "peel", "test_acc": 1.0, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0.05/3.truth", "suite": "AN", "noisy": true, "n": 5, "output": 3, "method": "peel_front", "test_acc": 0.625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0.05/3.truth", "suite": "AN", "noisy": true, "n": 5, "output": 3, "method": "peel", "test_acc": 0.625, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0.05/1.truth", "suite": "AN", "noisy": true, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.6875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0.05/1.truth", "suite": "AN", "noisy": true, "n": 5, "output": 0, "method": "peel", "test_acc": 0.875, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0.05/1.truth", "suite": "AN", "noisy": true, "n": 5, "output": 2, "method": "peel_front", "test_acc": 0.75, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0.05/1.truth", "suite": "AN", "noisy": true, "n": 5, "output": 2, "method": "peel", "test_acc": 0.9375, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0.05/5.truth", "suite": "AN", "noisy": true, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.6875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0.05/5.truth", "suite": "AN", "noisy": true, "n": 5, "output": 0, "method": "peel", "test_acc": 0.5, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0.05/5.truth", "suite": "AN", "noisy": true, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0.05/5.truth", "suite": "AN", "noisy": true, "n": 5, "output": 1, "method": "peel", "test_acc": 0.75, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0.05/5.truth", "suite": "AN", "noisy": true, "n": 5, "output": 2, "method": "peel_front", "test_acc": 0.5625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0.05/5.truth", "suite": "AN", "noisy": true, "n": 5, "output": 2, "method": "peel", "test_acc": 0.625, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0.05/6.truth", "suite": "AN", "noisy": true, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.8125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0.05/6.truth", "suite": "AN", "noisy": true, "n": 5, "output": 4, "method": "peel", "test_acc": 0.75, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0.05/9.truth", "suite": "AN", "noisy": true, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.9375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0.05/9.truth", "suite": "AN", "noisy": true, "n": 5, "output": 1, "method": "peel", "test_acc": 1.0, "exact": false, "branch": null}
+{"file": "AN/in5_out5/and40/noise_0.05/9.truth", "suite": "AN", "noisy": true, "n": 5, "output": 3, "method": "peel_front", "test_acc": 0.9375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in5_out5/and40/noise_0.05/9.truth", "suite": "AN", "noisy": true, "n": 5, "output": 3, "method": "peel", "test_acc": 0.75, "exact": false, "branch": null}
+{"file": "AN/in10_out10/and160/noise_0/8.truth", "suite": "AN", "noisy": false, "n": 10, "output": 1, "method": "peel_front", "test_acc": 1.0, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "AN/in10_out10/and160/noise_0/8.truth", "suite": "AN", "noisy": false, "n": 10, "output": 1, "method": "peel", "test_acc": 1.0, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and10/noise_0/9.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and10/noise_0/9.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 0, "method": "peel", "test_acc": 0.75, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and10/noise_0.05/4.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.6875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and10/noise_0.05/4.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 4, "method": "peel", "test_acc": 0.6875, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and20/noise_0/1.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and20/noise_0/1.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 4, "method": "peel", "test_acc": 0.625, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and10/noise_0.05/9.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and10/noise_0.05/9.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 0, "method": "peel", "test_acc": 0.3125, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and20/noise_0/3.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.4375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and20/noise_0/3.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 0, "method": "peel", "test_acc": 0.5, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and20/noise_0/9.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.5625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and20/noise_0/9.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 4, "method": "peel", "test_acc": 0.875, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and20/noise_0/10.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.4375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and20/noise_0/10.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 4, "method": "peel", "test_acc": 0.625, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and20/noise_0.05/3.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.5, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and20/noise_0.05/3.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 0, "method": "peel", "test_acc": 0.5625, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and20/noise_0.05/1.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel_front", "test_acc": 0.875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and20/noise_0.05/1.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel", "test_acc": 0.75, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and20/noise_0.05/4.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel_front", "test_acc": 0.875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and20/noise_0.05/4.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel", "test_acc": 0.75, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and20/noise_0.05/5.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and20/noise_0.05/5.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 0, "method": "peel", "test_acc": 0.8125, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and20/noise_0.05/8.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 2, "method": "peel_front", "test_acc": 0.8125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and20/noise_0.05/8.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 2, "method": "peel", "test_acc": 0.625, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and20/noise_0.05/8.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel_front", "test_acc": 1.0, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and20/noise_0.05/8.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel", "test_acc": 0.4375, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and20/noise_0.05/10.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel_front", "test_acc": 0.75, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and20/noise_0.05/10.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel", "test_acc": 0.6875, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and20/noise_0.05/10.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and20/noise_0.05/10.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 4, "method": "peel", "test_acc": 0.5625, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0/5.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0/5.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 4, "method": "peel", "test_acc": 0.625, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0/4.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 3, "method": "peel_front", "test_acc": 0.875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0/4.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 3, "method": "peel", "test_acc": 0.875, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0.05/3.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel_front", "test_acc": 0.8125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0.05/3.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel", "test_acc": 0.8125, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0/8.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.5625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0/8.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 1, "method": "peel", "test_acc": 0.875, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0/8.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 2, "method": "peel_front", "test_acc": 0.8125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0/8.truth", "suite": "ANO", "noisy": false, "n": 5, "output": 2, "method": "peel", "test_acc": 0.9375, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0.05/2.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.8125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0.05/2.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 0, "method": "peel", "test_acc": 0.8125, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0.05/4.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel_front", "test_acc": 0.875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0.05/4.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel", "test_acc": 0.6875, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0.05/9.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.5625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0.05/9.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 1, "method": "peel", "test_acc": 0.6875, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0.05/5.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.8125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0.05/5.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 0, "method": "peel", "test_acc": 0.9375, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0.05/5.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 4, "method": "peel_front", "test_acc": 0.4375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0.05/5.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 4, "method": "peel", "test_acc": 0.5625, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0.05/8.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.5, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0.05/8.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 1, "method": "peel", "test_acc": 0.8125, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0.05/8.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 2, "method": "peel_front", "test_acc": 0.875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0.05/8.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 2, "method": "peel", "test_acc": 0.875, "exact": false, "branch": null}
+{"file": "ANO/in5_out5/and40/noise_0.05/10.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel_front", "test_acc": 0.25, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "ANO/in5_out5/and40/noise_0.05/10.truth", "suite": "ANO", "noisy": true, "n": 5, "output": 3, "method": "peel", "test_acc": 0.5625, "exact": false, "branch": null}
+{"file": "BBM/noise_05/in5_out5/109.truth", "suite": "BBM", "noisy": true, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "BBM/noise_05/in5_out5/109.truth", "suite": "BBM", "noisy": true, "n": 5, "output": 0, "method": "peel", "test_acc": 0.75, "exact": false, "branch": null}
+{"file": "BBM/noise_05/in5_out5/109.truth", "suite": "BBM", "noisy": true, "n": 5, "output": 3, "method": "peel_front", "test_acc": 0.75, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "BBM/noise_05/in5_out5/109.truth", "suite": "BBM", "noisy": true, "n": 5, "output": 3, "method": "peel", "test_acc": 0.6875, "exact": false, "branch": null}
+{"file": "BBM/noise_05/in6_out6/88.truth", "suite": "BBM", "noisy": true, "n": 6, "output": 3, "method": "peel_front", "test_acc": 0.71875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "BBM/noise_05/in6_out6/88.truth", "suite": "BBM", "noisy": true, "n": 6, "output": 3, "method": "peel", "test_acc": 0.9375, "exact": false, "branch": null}
+{"file": "BBM/noise_05/in7_out7/170.truth", "suite": "BBM", "noisy": true, "n": 7, "output": 4, "method": "peel_front", "test_acc": 0.875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "BBM/noise_05/in7_out7/170.truth", "suite": "BBM", "noisy": true, "n": 7, "output": 4, "method": "peel", "test_acc": 0.859375, "exact": false, "branch": null}
+{"file": "IWLS/in5_out8/1.truth", "suite": "IWLS", "noisy": false, "n": 5, "output": 0, "method": "peel_front", "test_acc": 0.6875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in5_out8/1.truth", "suite": "IWLS", "noisy": false, "n": 5, "output": 0, "method": "peel", "test_acc": 0.9375, "exact": false, "branch": null}
+{"file": "IWLS/in5_out8/1.truth", "suite": "IWLS", "noisy": false, "n": 5, "output": 1, "method": "peel_front", "test_acc": 0.5625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in5_out8/1.truth", "suite": "IWLS", "noisy": false, "n": 5, "output": 1, "method": "peel", "test_acc": 0.75, "exact": false, "branch": null}
+{"file": "IWLS/in5_out8/1.truth", "suite": "IWLS", "noisy": false, "n": 5, "output": 7, "method": "peel_front", "test_acc": 0.4375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in5_out8/1.truth", "suite": "IWLS", "noisy": false, "n": 5, "output": 7, "method": "peel", "test_acc": 0.75, "exact": false, "branch": null}
+{"file": "IWLS/in6_out4/1.truth", "suite": "IWLS", "noisy": false, "n": 6, "output": 2, "method": "peel_front", "test_acc": 0.59375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in6_out4/1.truth", "suite": "IWLS", "noisy": false, "n": 6, "output": 2, "method": "peel", "test_acc": 0.40625, "exact": false, "branch": null}
+{"file": "IWLS/in6_out5/1.truth", "suite": "IWLS", "noisy": false, "n": 6, "output": 2, "method": "peel_front", "test_acc": 0.53125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in6_out5/1.truth", "suite": "IWLS", "noisy": false, "n": 6, "output": 2, "method": "peel", "test_acc": 0.4375, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 1, "method": "peel_front", "test_acc": 0.6875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 1, "method": "peel", "test_acc": 0.90625, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 2, "method": "peel_front", "test_acc": 0.453125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 2, "method": "peel", "test_acc": 0.890625, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 3, "method": "peel_front", "test_acc": 0.515625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 3, "method": "peel", "test_acc": 1.0, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 4, "method": "peel_front", "test_acc": 0.546875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 4, "method": "peel", "test_acc": 0.625, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 5, "method": "peel_front", "test_acc": 0.671875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 5, "method": "peel", "test_acc": 1.0, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 6, "method": "peel_front", "test_acc": 0.453125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 6, "method": "peel", "test_acc": 0.9375, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 9, "method": "peel_front", "test_acc": 0.453125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/3.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 9, "method": "peel", "test_acc": 0.390625, "exact": false, "branch": null}
+{"file": "IWLS/in8_out2/3.truth", "suite": "IWLS", "noisy": false, "n": 8, "output": 0, "method": "peel_front", "test_acc": 0.5, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in8_out2/3.truth", "suite": "IWLS", "noisy": false, "n": 8, "output": 0, "method": "peel", "test_acc": 0.6875, "exact": false, "branch": null}
+{"file": "IWLS/in8_out2/3.truth", "suite": "IWLS", "noisy": false, "n": 8, "output": 1, "method": "peel_front", "test_acc": 0.7734375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in8_out2/3.truth", "suite": "IWLS", "noisy": false, "n": 8, "output": 1, "method": "peel", "test_acc": 0.578125, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 0, "method": "peel_front", "test_acc": 0.71875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 0, "method": "peel", "test_acc": 1.0, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 1, "method": "peel_front", "test_acc": 0.5, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 1, "method": "peel", "test_acc": 0.703125, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 5, "method": "peel_front", "test_acc": 0.484375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 5, "method": "peel", "test_acc": 0.671875, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 6, "method": "peel_front", "test_acc": 0.453125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 6, "method": "peel", "test_acc": 0.9375, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 7, "method": "peel_front", "test_acc": 0.71875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 7, "method": "peel", "test_acc": 0.984375, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 8, "method": "peel_front", "test_acc": 0.46875, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 8, "method": "peel", "test_acc": 0.78125, "exact": false, "branch": null}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 9, "method": "peel_front", "test_acc": 0.359375, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in7_out10/4.truth", "suite": "IWLS", "noisy": false, "n": 7, "output": 9, "method": "peel", "test_acc": 1.0, "exact": false, "branch": null}
+{"file": "IWLS/in10_out4/1.truth", "suite": "IWLS", "noisy": false, "n": 10, "output": 0, "method": "peel_front", "test_acc": 1.0, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in10_out4/1.truth", "suite": "IWLS", "noisy": false, "n": 10, "output": 0, "method": "peel", "test_acc": 0.84765625, "exact": false, "branch": null}
+{"file": "IWLS/in10_out4/1.truth", "suite": "IWLS", "noisy": false, "n": 10, "output": 1, "method": "peel_front", "test_acc": 0.916015625, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in10_out4/1.truth", "suite": "IWLS", "noisy": false, "n": 10, "output": 1, "method": "peel", "test_acc": 0.81640625, "exact": false, "branch": null}
+{"file": "IWLS/in10_out5/6.truth", "suite": "IWLS", "noisy": false, "n": 10, "output": 1, "method": "peel_front", "test_acc": 1.0, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in10_out5/6.truth", "suite": "IWLS", "noisy": false, "n": 10, "output": 1, "method": "peel", "test_acc": 0.935546875, "exact": false, "branch": null}
+{"file": "IWLS/in10_out5/6.truth", "suite": "IWLS", "noisy": false, "n": 10, "output": 3, "method": "peel_front", "test_acc": 1.0, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in10_out5/6.truth", "suite": "IWLS", "noisy": false, "n": 10, "output": 3, "method": "peel", "test_acc": 0.935546875, "exact": false, "branch": null}
+{"file": "IWLS/in10_out5/6.truth", "suite": "IWLS", "noisy": false, "n": 10, "output": 4, "method": "peel_front", "test_acc": 0.8828125, "exact": false, "branch": "no structure: gradient boosting"}
+{"file": "IWLS/in10_out5/6.truth", "suite": "IWLS", "noisy": false, "n": 10, "output": 4, "method": "peel", "test_acc": 0.9375, "exact": false, "branch": null}

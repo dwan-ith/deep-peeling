@@ -1,0 +1,40 @@
+{"family": "add", "m": 8, "variant": "signed", "n": 16, "outputs": 9, "proven": 9, "learned_ands": 81, "hidden_signals": 39, "fit_seconds": 0.5, "rtl_yosys_ands": 79}
+{"family": "add", "m": 32, "variant": "signed", "n": 64, "outputs": 33, "proven": 33, "learned_ands": 345, "hidden_signals": 159, "fit_seconds": 0.9, "rtl_yosys_ands": 361}
+{"family": "add", "m": 128, "variant": "signed", "n": 256, "outputs": 129, "proven": 129, "learned_ands": 1401, "hidden_signals": 639, "fit_seconds": 45.7, "rtl_yosys_ands": 1507}
+{"family": "sub", "m": 8, "variant": "signed", "n": 16, "outputs": 9, "proven": 9, "learned_ands": 94, "hidden_signals": 39, "fit_seconds": 0.8, "rtl_yosys_ands": 80}
+{"family": "mul", "m": 4, "variant": "signed", "n": 8, "outputs": 8, "proven": 8, "learned_ands": 166, "hidden_signals": 85, "fit_seconds": 7.3, "rtl_yosys_ands": 117}
+{"family": "mul", "m": 6, "variant": "signed", "n": 12, "outputs": 12, "proven": 12, "learned_ands": 489, "hidden_signals": 198, "fit_seconds": 3.4, "rtl_yosys_ands": 312}
+{"family": "mul", "m": 8, "variant": "signed", "n": 16, "outputs": 16, "proven": 16, "learned_ands": 1080, "hidden_signals": 283, "fit_seconds": 9.8, "rtl_yosys_ands": 607}
+{"family": "comparator", "m": 8, "variant": "signed", "n": 16, "outputs": 2, "proven": 2, "learned_ands": 222, "hidden_signals": 135, "fit_seconds": 109.5, "rtl_yosys_ands": 55}
+{"family": "max", "m": 8, "variant": "signed", "n": 16, "outputs": 8, "proven": 8, "learned_ands": 530, "hidden_signals": 158, "fit_seconds": 481.1, "rtl_yosys_ands": 79}
+{"family": "popcount", "m": 16, "variant": "signed", "n": 16, "outputs": 5, "proven": 5, "learned_ands": 288, "hidden_signals": 5, "fit_seconds": 0.6, "rtl_yosys_ands": 118}
+{"family": "priority", "m": 16, "variant": "signed", "n": 16, "outputs": 5, "proven": 5, "learned_ands": 213, "hidden_signals": 138, "fit_seconds": 543.4, "rtl_yosys_ands": null}
+# Size of the learned circuits
+
+AND gates in an and-inverter graph (inverters free). *Learned*: the proven deep-peeling circuit, compiled directly (no optimisation pass). *RTL (yosys)*: the behavioural description synthesised by yosys without ABC. *Original cone*: AND gates of the ISCAS-85 netlist that feed the same outputs. One seed, 8,000 examples.
+
+*v5 (signed counts)*: the same learner with `signed_counts=True`, a post-held-out change (counts with one member inverted, and parity sets shortened before carries are proposed).
+
+## Synthetic circuits
+
+| circuit | proven | hidden signals | learned ANDs | RTL (yosys) ANDs | ratio | v5 learned ANDs | v5 ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| add 8-bit | 9/9 | 16 | 81 | 79 | 1.03 | 81 | 1.03 |
+| add 32-bit | 33/33 | 64 | 345 | 361 | 0.96 | 345 | 0.96 |
+| add 128-bit | 129/129 | 256 | 1401 | 1507 | 0.93 | 1401 | 0.93 |
+| sub 8-bit | 9/9 | 31 | 565 | 80 | 7.06 | 94 | 1.18 |
+| mul 4-bit | 8/8 | 46 | 166 | 117 | 1.42 | 166 | 1.42 |
+| mul 6-bit | 12/12 | 97 | 489 | 312 | 1.57 | 489 | 1.57 |
+| mul 8-bit | 16/16 | 168 | 1080 | 607 | 1.78 | 1080 | 1.78 |
+| comparator 8-bit | 2/2 | 135 | 219 | 55 | 3.98 | 222 | 4.04 |
+| max 8-bit | 8/8 | 158 | 530 | 79 | 6.71 | 530 | 6.71 |
+| popcount 16-bit | 5/5 | 5 | 288 | 118 | 2.44 | 288 | 2.44 |
+| priority 16-bit | 5/5 | 138 | 209 | — | — | 213 | — |
+
+## ISCAS-85 (proven outputs only)
+
+| circuit | proven | learned ANDs | original cone ANDs | ratio |
+|---|---:|---:|---:|---:|
+| c880 | 17/26 | 263 | 90 | 2.92 |
+| c2670 | 105/140 | 174 | 547 | 0.32 |
+| c7552 | 57/108 | 111 | 31 | 3.58 |

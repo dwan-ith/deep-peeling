@@ -1,0 +1,43 @@
+[v2:core] add 8 N=2000 seed=0 mem=True order=None full: 9/9 proven, eq-cex 0, mq 0, 0s 
+[v2:core] add 8 N=2000 seed=1 mem=True order=None full: 9/9 proven, eq-cex 0, mq 0, 0s 
+[v2:core] add 8 N=2000 seed=2 mem=True order=None full: 9/9 proven, eq-cex 0, mq 0, 0s 
+[v2:core] add 32 N=4000 seed=0 mem=True order=None full: 33/33 proven, eq-cex 0, mq 0, 1s 
+[v2:core] add 32 N=4000 seed=1 mem=True order=None full: 33/33 proven, eq-cex 0, mq 0, 1s 
+[v2:core] add 32 N=4000 seed=2 mem=True order=None full: 33/33 proven, eq-cex 0, mq 0, 1s 
+[v2:core] add 128 N=8000 seed=0 mem=True order=None full: 129/129 proven, eq-cex 0, mq 0, 14s 
+[v2:core] add 128 N=8000 seed=1 mem=True order=None full: 129/129 proven, eq-cex 0, mq 0, 14s 
+[v2:core] add 128 N=8000 seed=2 mem=True order=None full: 129/129 proven, eq-cex 0, mq 0, 53s 
+[v2:core] sub 8 N=4000 seed=0 mem=True order=None full: 9/9 proven, eq-cex 0, mq 1, 11s 
+[v2:core] sub 8 N=4000 seed=1 mem=True order=None full: 9/9 proven, eq-cex 0, mq 88, 7s 
+[v2:core] sub 8 N=4000 seed=2 mem=True order=None full: 9/9 proven, eq-cex 0, mq 75, 17s 
+[v2:core] mul 4 N=2000 seed=0 mem=True order=None full: 8/8 proven, eq-cex 0, mq 0, 0s 
+[v2:core] mul 4 N=2000 seed=1 mem=True order=None full: 8/8 proven, eq-cex 0, mq 0, 1s 
+[v2:core] mul 4 N=2000 seed=2 mem=True order=None full: 8/8 proven, eq-cex 0, mq 0, 0s 
+[v2:core] mul 6 N=4000 seed=0 mem=True order=None full: 12/12 proven, eq-cex 0, mq 1, 1s 
+[v2:core] mul 6 N=4000 seed=1 mem=True order=None full: 12/12 proven, eq-cex 0, mq 87, 21s 
+[v2:core] mul 6 N=4000 seed=2 mem=True order=None full: 12/12 proven, eq-cex 0, mq 1, 1s 
+[v2:core] mul 8 N=8000 seed=0 mem=True order=None full: 16/16 proven, eq-cex 0, mq 1258, 857s 
+[v2:core] mul 8 N=8000 seed=1 mem=True order=None full: 16/16 proven, eq-cex 0, mq 1020, 997s 
+[v2:core] mul 8 N=8000 seed=2 mem=True order=None full: 16/16 proven, eq-cex 0, mq 437, 517s 
+[v2:core] max 4 N=2000 seed=0 mem=True order=None full: 4/4 proven, eq-cex 0, mq 0, 2s 
+[v2:core] max 4 N=2000 seed=1 mem=True order=None full: 4/4 proven, eq-cex 0, mq 0, 1s 
+[v2:core] max 4 N=2000 seed=2 mem=True order=None full: 4/4 proven, eq-cex 0, mq 0, 1s 
+[v2:core] max 8 N=4000 seed=0 mem=True order=None full: None/None proven, eq-cex None, mq None, 648s MemoryError: std::bad_alloc
+[v2:core] max 8 N=4000 seed=1 mem=True order=None full: None/None proven, eq-cex None, mq None, 613s MemoryError: Unable to allocate 2.35 MiB for an array with shape (1899, 162) and data type float64
+[v2:core] max 8 N=4000 seed=2 mem=True order=None full: None/None proven, eq-cex None, mq None, 20s MemoryError: std::bad_alloc
+[v2:core] hamming 4 N=2000 seed=0 mem=True order=None full: 4/4 proven, eq-cex 0, mq 0, 0s 
+[v2:core] hamming 4 N=2000 seed=1 mem=True order=None full: 4/4 proven, eq-cex 0, mq 0, 0s 
+[v2:core] hamming 4 N=2000 seed=2 mem=True order=None full: 4/4 proven, eq-cex 0, mq 0, 0s 
+[v2:core] decoder 4 N=2000 seed=0 mem=True order=None full: 16/16 proven, eq-cex 0, mq 0, 2s 
+[v2:core] decoder 4 N=2000 seed=1 mem=True order=None full: 16/16 proven, eq-cex 0, mq 0, 2s 
+[v2:core] decoder 4 N=2000 seed=2 mem=True order=None full: 16/16 proven, eq-cex 0, mq 0, 2s 
+[v2:core] vote 5 N=4000 seed=0 mem=True order=None full: 6/6 proven, eq-cex 0, mq 0, 1s 
+[v2:core] vote 5 N=4000 seed=1 mem=True order=None full: 6/6 proven, eq-cex 0, mq 0, 1s 
+[v2:core] vote 5 N=4000 seed=2 mem=True order=None full: None/None proven, eq-cex None, mq None, 1s MemoryError: std::bad_alloc
+[v2:core] popcount 16 N=4000 seed=0 mem=True order=None full: 5/5 proven, eq-cex 0, mq 1, 0s 
+[v2:core] popcount 16 N=4000 seed=1 mem=True order=None full: 5/5 proven, eq-cex 0, mq 1, 0s 
+[v2:core] popcount 16 N=4000 seed=2 mem=True order=None full: 5/5 proven, eq-cex 0, mq 1, 0s 
+[v2:core] comparator 8 N=4000 seed=0 mem=True order=None full: None/None proven, eq-cex None, mq None, 1s MemoryError: Unable to allocate 2.14 MiB for an array with shape (2045, 137) and data type int64
+[v2:core] comparator 8 N=4000 seed=1 mem=True order=None full: None/None proven, eq-cex None, mq None, 0s MemoryError: Unable to allocate 500. KiB for an array with shape (4000, 16) and data type int64
+[v2:core] comparator 8 N=4000 seed=2 mem=True order=None full: None/None proven, eq-cex None, mq None, 0s MemoryError: Unable to allocate 283. KiB for an array with shape (2012, 18) and data type int64
+[v2:core] priority 16 N=4000 seed=0 mem=True order=None full: None/None proven, eq-cex None, mq None, 0s MemoryError: Unable to allocate 382. KiB for an array with shape (2718, 18) and data type int64

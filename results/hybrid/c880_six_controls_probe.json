@@ -1,0 +1,730 @@
+{
+  "purpose": "seen-reference diagnosis, not a learning result",
+  "circuit": "c880",
+  "seed": 0,
+  "bases": 256,
+  "fixed": {
+    "49": 0,
+    "50": 0,
+    "51": 0,
+    "52": 0,
+    "53": 0,
+    "54": 0
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "name": "388",
+      "simplified_support": [
+        5,
+        7,
+        15
+      ],
+      "expression": "(and x5 x15 x7)",
+      "influence": {
+        "15": 0.23046875,
+        "5": 0.2265625,
+        "7": 0.21875
+      }
+    },
+    {
+      "index": 1,
+      "name": "389",
+      "simplified_support": [
+        5,
+        6,
+        16
+      ],
+      "expression": "(and x5 x6 x16)",
+      "influence": {
+        "6": 0.28515625,
+        "5": 0.265625,
+        "16": 0.1953125
+      }
+    },
+    {
+      "index": 2,
+      "name": "390",
+      "simplified_support": [
+        5,
+        6,
+        7
+      ],
+      "expression": "(and x5 x6 x7)",
+      "influence": {
+        "6": 0.23046875,
+        "5": 0.23046875,
+        "7": 0.1953125
+      }
+    },
+    {
+      "index": 3,
+      "name": "391",
+      "simplified_support": [
+        17,
+        18
+      ],
+      "expression": "(and x17 x18)",
+      "influence": {
+        "18": 0.5078125,
+        "17": 0.46484375
+      }
+    },
+    {
+      "index": 4,
+      "name": "418",
+      "simplified_support": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "expression": "(and x0 x1 x2 x3)",
+      "influence": {
+        "0": 0.16015625,
+        "1": 0.13671875,
+        "2": 0.13671875,
+        "3": 0.1171875
+      }
+    },
+    {
+      "index": 5,
+      "name": "419",
+      "simplified_support": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "expression": null,
+      "influence": {
+        "0": 0.140625,
+        "4": 0.12109375,
+        "2": 0.1171875,
+        "3": 0.09765625,
+        "7": 0.02734375,
+        "6": 0.0234375,
+        "5": 0.01953125
+      }
+    },
+    {
+      "index": 6,
+      "name": "420",
+      "simplified_support": [
+        10,
+        15,
+        16
+      ],
+      "expression": "(not (and x10 x15 x16))",
+      "influence": {
+        "15": 0.26171875,
+        "10": 0.24609375,
+        "16": 0.2265625
+      }
+    },
+    {
+      "index": 7,
+      "name": "421",
+      "simplified_support": [
+        6,
+        10,
+        16
+      ],
+      "expression": "(not (and x10 x6 x16))",
+      "influence": {
+        "10": 0.265625,
+        "6": 0.26171875,
+        "16": 0.234375
+      }
+    },
+    {
+      "index": 8,
+      "name": "422",
+      "simplified_support": [
+        6,
+        7,
+        10
+      ],
+      "expression": "(not (and x10 x6 x7))",
+      "influence": {
+        "7": 0.234375,
+        "10": 0.23046875,
+        "6": 0.203125
+      }
+    },
+    {
+      "index": 9,
+      "name": "423",
+      "simplified_support": [
+        19,
+        20,
+        22
+      ],
+      "expression": "(and x22 (not (and (not x19) (not x20))))",
+      "influence": {
+        "22": 0.7578125,
+        "20": 0.23828125,
+        "19": 0.2265625
+      }
+    },
+    {
+      "index": 10,
+      "name": "446",
+      "simplified_support": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "expression": null,
+      "influence": {
+        "7": 0.02734375,
+        "6": 0.0234375,
+        "0": 0.01953125,
+        "2": 0.01953125,
+        "5": 0.01953125,
+        "3": 0.01953125,
+        "4": 0.015625
+      }
+    },
+    {
+      "index": 11,
+      "name": "447",
+      "simplified_support": [
+        0,
+        4,
+        8
+      ],
+      "expression": "(and x0 x4 x8)",
+      "influence": {
+        "0": 0.24609375,
+        "8": 0.23828125,
+        "4": 0.22265625
+      }
+    },
+    {
+      "index": 12,
+      "name": "448",
+      "simplified_support": [
+        0,
+        1,
+        2,
+        5,
+        9,
+        11
+      ],
+      "expression": null,
+      "influence": {
+        "5": 0.0390625,
+        "0": 0.02734375,
+        "2": 0.01953125,
+        "9": 0.01953125,
+        "11": 0.015625,
+        "1": 0.0078125
+      }
+    },
+    {
+      "index": 13,
+      "name": "449",
+      "simplified_support": [
+        0,
+        1,
+        2,
+        9,
+        10,
+        11,
+        14
+      ],
+      "expression": null,
+      "influence": {
+        "0": 0.03515625,
+        "9": 0.03515625,
+        "11": 0.02734375,
+        "2": 0.02734375,
+        "14": 0.02734375,
+        "10": 0.0234375,
+        "1": 0.01953125
+      }
+    },
+    {
+      "index": 14,
+      "name": "450",
+      "simplified_support": [
+        19,
+        20,
+        21
+      ],
+      "expression": "(and x21 (not (and (not x19) (not x20))))",
+      "influence": {
+        "21": 0.7578125,
+        "19": 0.265625,
+        "20": 0.26171875
+      }
+    },
+    {
+      "index": 15,
+      "name": "767",
+      "simplified_support": [
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "expression": null,
+      "influence": {
+        "24": 1.0,
+        "25": 1.0,
+        "26": 1.0,
+        "27": 1.0,
+        "28": 1.0,
+        "29": 1.0,
+        "30": 1.0,
+        "31": 1.0,
+        "23": 1.0,
+        "32": 1.0
+      }
+    },
+    {
+      "index": 16,
+      "name": "768",
+      "simplified_support": [
+        31,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "expression": null,
+      "influence": {
+        "31": 1.0,
+        "41": 1.0,
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0,
+        "45": 1.0,
+        "46": 1.0,
+        "48": 1.0,
+        "40": 1.0,
+        "47": 1.0
+      }
+    },
+    {
+      "index": 17,
+      "name": "850",
+      "simplified_support": [
+        0,
+        1,
+        2,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        47
+      ],
+      "expression": null,
+      "influence": {
+        "0": 0.0078125,
+        "47": 0.0078125,
+        "12": 0.00390625,
+        "2": 0.00390625,
+        "10": 0.00390625
+      }
+    },
+    {
+      "index": 18,
+      "name": "863",
+      "simplified_support": [
+        0,
+        1,
+        2,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        44
+      ],
+      "expression": null,
+      "influence": {
+        "2": 0.0078125,
+        "10": 0.0078125,
+        "44": 0.0078125,
+        "1": 0.00390625,
+        "12": 0.00390625,
+        "11": 0.00390625,
+        "9": 0.00390625,
+        "0": 0.00390625,
+        "13": 0.00390625,
+        "7": 0.00390625
+      }
+    },
+    {
+      "index": 19,
+      "name": "864",
+      "simplified_support": [
+        0,
+        1,
+        2,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        45
+      ],
+      "expression": null,
+      "influence": {
+        "45": 0.0078125,
+        "0": 0.00390625,
+        "10": 0.00390625,
+        "12": 0.00390625,
+        "11": 0.00390625
+      }
+    },
+    {
+      "index": 20,
+      "name": "865",
+      "simplified_support": [
+        0,
+        1,
+        2,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        46
+      ],
+      "expression": null,
+      "influence": {
+        "0": 0.01171875,
+        "11": 0.0078125,
+        "12": 0.0078125,
+        "46": 0.0078125,
+        "9": 0.00390625,
+        "10": 0.00390625,
+        "2": 0.00390625,
+        "1": 0.00390625,
+        "13": 0.00390625,
+        "7": 0.00390625
+      }
+    },
+    {
+      "index": 21,
+      "name": "866",
+      "simplified_support": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        15,
+        16,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        57,
+        59
+      ],
+      "expression": null,
+      "influence": {
+        "33": 0.4453125,
+        "40": 0.25390625,
+        "1": 0.2109375,
+        "8": 0.1953125,
+        "41": 0.12890625,
+        "42": 0.0859375,
+        "3": 0.08203125,
+        "0": 0.06640625,
+        "34": 0.04296875,
+        "43": 0.03515625,
+        "9": 0.02734375,
+        "44": 0.02734375,
+        "45": 0.0234375,
+        "10": 0.0234375,
+        "7": 0.0234375,
+        "4": 0.0234375,
+        "46": 0.01953125,
+        "35": 0.015625,
+        "36": 0.015625,
+        "15": 0.01171875,
+        "37": 0.01171875,
+        "28": 0.0078125,
+        "27": 0.0078125,
+        "39": 0.00390625,
+        "29": 0.00390625,
+        "16": 0.00390625,
+        "59": 0.00390625,
+        "5": 0.00390625,
+        "23": 0.00390625,
+        "24": 0.00390625,
+        "26": 0.00390625
+      }
+    },
+    {
+      "index": 22,
+      "name": "874",
+      "simplified_support": [
+        0,
+        1,
+        2,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        43
+      ],
+      "expression": null,
+      "influence": {
+        "43": 0.0078125,
+        "0": 0.00390625,
+        "10": 0.00390625,
+        "2": 0.00390625,
+        "12": 0.00390625,
+        "11": 0.00390625
+      }
+    },
+    {
+      "index": 23,
+      "name": "878",
+      "simplified_support": [
+        0,
+        1,
+        2,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        40
+      ],
+      "expression": null,
+      "influence": {
+        "0": 0.0078125,
+        "11": 0.0078125,
+        "10": 0.0078125,
+        "40": 0.0078125,
+        "12": 0.00390625,
+        "9": 0.00390625,
+        "2": 0.00390625,
+        "1": 0.00390625,
+        "13": 0.00390625,
+        "7": 0.00390625
+      }
+    },
+    {
+      "index": 24,
+      "name": "879",
+      "simplified_support": [
+        0,
+        1,
+        2,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        41
+      ],
+      "expression": null,
+      "influence": {
+        "41": 0.0078125,
+        "0": 0.00390625
+      }
+    },
+    {
+      "index": 25,
+      "name": "880",
+      "simplified_support": [
+        0,
+        1,
+        2,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        42
+      ],
+      "expression": null,
+      "influence": {
+        "2": 0.0078125,
+        "42": 0.0078125,
+        "1": 0.00390625,
+        "0": 0.00390625,
+        "12": 0.00390625,
+        "11": 0.00390625,
+        "10": 0.00390625,
+        "7": 0.00390625,
+        "13": 0.00390625,
+        "9": 0.00390625
+      }
+    }
+  ],
+  "cofactor_probe": {
+    "status": {
+      "0": "proven",
+      "1": "proven",
+      "2": "proven",
+      "3": "proven",
+      "4": "proven",
+      "5": "unsolved",
+      "6": "proven",
+      "7": "proven",
+      "8": "proven",
+      "9": "unsolved",
+      "10": "proven",
+      "11": "proven",
+      "12": "proven",
+      "13": "proven",
+      "14": "unsolved",
+      "15": "unsolved",
+      "16": "unsolved",
+      "17": "proven",
+      "18": "proven",
+      "19": "proven",
+      "20": "proven",
+      "21": "unsolved",
+      "22": "proven",
+      "23": "proven",
+      "24": "proven",
+      "25": "proven"
+    },
+    "queries": 6964,
+    "log": [
+      {
+        "path": [],
+        "msg": "witness conjunction: y1, 3 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y2, 3 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y3, 2 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y4, 4 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y6, 3 literals, target 0"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y7, 3 literals, target 0"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y8, 3 literals, target 0"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y10, 7 literals, target 0"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y11, 3 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y12, 6 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y13, 7 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y17, 10 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y18, 10 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y19, 10 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y20, 10 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y22, 10 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y23, 10 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y24, 10 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "witness conjunction: y25, 10 literals, target 1"
+      },
+      {
+        "path": [],
+        "msg": "solved 20/26"
+      }
+    ],
+    "training_examples": 4000,
+    "note": "Known controls fixed using seen reference; not black-box control discovery; no timing claim"
+  }
+}

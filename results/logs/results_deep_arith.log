@@ -1,0 +1,24 @@
+[deep] add m=8: 9/9 proven, 0 cex, 0s 
+[deep] add m=32: 33/33 proven, 0 cex, 85s 
+[deep] add m=64: 63/65 proven, 0 cex, 2006s 
+[deep] mul m=4: 8/8 proven, 0 cex, 3s 
+[deep] mul m=6: 12/12 proven, 10 cex, 25s 
+[deep] mul m=8: 9/16 proven, 120 cex, 3800s 
+[deep] sub m=8: 9/9 proven, 0 cex, 0s 
+[deep] max m=4: 4/4 proven, 0 cex, 0s 
+[deep] max m=8: 6/8 proven, 120 cex, 291s 
+# Deep peeling on multi-output circuits
+
+Random training examples; certification by Z3 (or exhaustive simulation for small inputs) with counterexample rounds. Rules identical for every task.
+
+| family | width | inputs | outputs | train N | solved | **proven** | counterexamples | depth | seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| add | 8 | 16 | 9 | 2,000 | 9/9 | 9/9 | 0 | 8 | 0.2 |
+| add | 32 | 64 | 33 | 4,000 | 33/33 | 33/33 | 0 | 32 | 84.6 |
+| add | 64 | 128 | 65 | 6,000 | 65/65 | 63/65 | 0 | 64 | 2005.2 |
+| mul | 4 | 8 | 8 | 2,000 | 8/8 | 8/8 | 0 | 8 | 2.9 |
+| mul | 6 | 12 | 12 | 4,000 | 12/12 | 12/12 | 10 | 12 | 24.8 |
+| mul | 8 | 16 | 16 | 8,000 | 16/16 | 9/16 | 120 | 16 | 3800.1 |
+| sub | 8 | 16 | 9 | 4,000 | 9/9 | 9/9 | 0 | 9 | 0.3 |
+| max | 4 | 8 | 4 | 2,000 | 4/4 | 4/4 | 0 | 4 | 0.2 |
+| max | 8 | 16 | 8 | 4,000 | 8/8 | 6/8 | 120 | 4 | 291.3 |

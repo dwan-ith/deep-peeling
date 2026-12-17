@@ -1,0 +1,31 @@
+[deep] hamming m=4: 4/4 proven, 0 cex, 0s 
+[deep] decoder m=4: 16/16 proven, 0 cex, 3s 
+[deep] vote m=5: 6/6 proven, 0 cex, 0s 
+[deep] popcount m=16: 5/5 proven, 0 cex, 0s 
+[deep] comparator m=8: 2/2 proven, 31 cex, 2s 
+[deep] priority m=16: 4/5 proven, 65 cex, 16s 
+[deep] shifter m=8: 0/8 proven, 0 cex, 6s 
+[deep] shifter m=16: 0/16 proven, 0 cex, 82s 
+# Deep peeling on multi-output circuits
+
+Random training examples; certification by Z3 (or exhaustive simulation for small inputs) with counterexample rounds. Rules identical for every task.
+
+| family | width | inputs | outputs | train N | solved | **proven** | counterexamples | depth | seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| add | 8 | 16 | 9 | 2,000 | 9/9 | 9/9 | 0 | 8 | 0.2 |
+| add | 32 | 64 | 33 | 4,000 | 33/33 | 33/33 | 0 | 32 | 84.6 |
+| add | 64 | 128 | 65 | 6,000 | 65/65 | 63/65 | 0 | 64 | 2005.2 |
+| mul | 4 | 8 | 8 | 2,000 | 8/8 | 8/8 | 0 | 8 | 2.9 |
+| mul | 6 | 12 | 12 | 4,000 | 12/12 | 12/12 | 10 | 12 | 24.8 |
+| mul | 8 | 16 | 16 | 8,000 | 16/16 | 9/16 | 120 | 16 | 3800.1 |
+| sub | 8 | 16 | 9 | 4,000 | 9/9 | 9/9 | 0 | 9 | 0.3 |
+| max | 4 | 8 | 4 | 2,000 | 4/4 | 4/4 | 0 | 4 | 0.2 |
+| max | 8 | 16 | 8 | 4,000 | 8/8 | 6/8 | 120 | 4 | 291.3 |
+| hamming | 4 | 11 | 4 | 2,000 | 4/4 | 4/4 | 0 | 1 | 0.0 |
+| decoder | 4 | 4 | 16 | 2,000 | 16/16 | 16/16 | 0 | 4 | 2.7 |
+| vote | 5 | 15 | 6 | 4,000 | 6/6 | 6/6 | 0 | 2 | 0.3 |
+| popcount | 16 | 16 | 5 | 4,000 | 5/5 | 5/5 | 0 | 1 | 0.0 |
+| comparator | 8 | 16 | 2 | 4,000 | 2/2 | 2/2 | 31 | 2 | 2.2 |
+| priority | 16 | 16 | 5 | 4,000 | 5/5 | 4/5 | 65 | 2 | 16.0 |
+| shifter | 8 | 11 | 8 | 4,000 | 0/8 | 0/8 | 0 | 0 | 5.8 |
+| shifter | 16 | 20 | 16 | 8,000 | 0/16 | 0/16 | 0 | 0 | 81.5 |

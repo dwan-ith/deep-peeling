@@ -1,0 +1,102 @@
+[epfl] adder deep: 129/129 proven  (30s)
+[epfl] bar single: 0/128 proven  (199s)
+[epfl] adder single: None/None proven timeout (30 min) (1820s)
+[epfl] bar deep: None/None proven timeout (30 min) (1830s)
+[epfl] div single: 0/128 proven  (350s)
+[epfl] hyp single: 0/128 proven  (550s)
+[epfl] div deep: None/None proven timeout (30 min) (1810s)
+[epfl] hyp deep: None/None proven timeout (30 min) (1830s)
+[epfl] log2 single: 0/32 proven  (31s)
+[epfl] max single: 0/130 proven  (67s)
+[resources] waiting: 2.0 GB free, need 4.0 GB
+[epfl] log2 deep: None/None proven timeout (30 min) (1810s)
+[resources] waiting: 3.8 GB free, need 4.0 GB
+[epfl] max deep: None/None proven timeout (30 min) (1810s)
+[epfl] multiplier single: 1/128 proven  (1014s)
+[epfl] sin single: 0/25 proven  (11s)
+[epfl] multiplier deep: None/None proven timeout (30 min) (2080s)
+[epfl] sqrt single: 2/64 proven  (92s)
+[epfl] sin deep: 0/25 proven  (815s)
+[epfl] square single: 4/128 proven  (171s)
+[epfl] sqrt deep: None/None proven timeout (30 min) (1810s)
+[resources] waiting: 2.4 GB free, need 4.0 GB
+[epfl] square deep: None/None proven timeout (30 min) (1810s)
+[epfl] arbiter deep: None/None proven timeout (30 min) (1810s)
+[epfl] cavlc single: 0/11 proven  (14s)
+[epfl] ctrl deep: 26/26 proven  (20s)
+[epfl] ctrl single: 26/26 proven  (19s)
+[epfl] dec deep: 256/256 proven  (661s)
+[resources] waiting: 3.1 GB free, need 4.0 GB
+[epfl] arbiter single: None/None proven timeout (30 min) (1886s)
+[resources] waiting: 3.5 GB free, need 4.0 GB
+[epfl] dec single: 256/256 proven  (523s)
+[resources] waiting: 3.9 GB free, need 4.0 GB
+[epfl] cavlc deep: None/None proven timeout (30 min) (1825s)
+[resources] waiting: 3.9 GB free, need 4.0 GB
+[epfl] int2float deep: 7/7 proven  (1255s)
+[epfl] int2float single: 2/7 proven  (13s)
+[epfl] i2c deep: None/None proven timeout (30 min) (1900s)
+[resources] waiting: 3.4 GB free, need 4.0 GB
+[epfl] i2c single: None/None proven timeout (30 min) (1840s)
+[resources] waiting: 1.7 GB free, need 4.0 GB
+[epfl] priority deep: None/None proven timeout (30 min) (2140s)
+[epfl] mem_ctrl single: None/None proven timeout (30 min) (2333s)
+[epfl] mem_ctrl deep: None/None proven timeout (30 min) (2693s)
+[epfl] router single: 27/30 proven  (15s)
+[resources] waiting: 0.3 GB free, need 4.0 GB
+[epfl] router deep: None/None proven crashed: ers\USER\Documents\Neural Circuits\neural_circuits\hybrid\zp.py", line 75, in rref_mod_p
+    M = (A.astype(np.int64) & 1).astype(np.uint8)
+         ~~~~~~~~~~~~~~~~~~~^~~
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 28.4 MiB for an array with shape (1994, 1867) and data type int64
+ (200s)
+[resources] waiting: 0.4 GB free, need 4.0 GB
+[epfl] priority single: None/None proven crashed: A.indices, A.data, lhs, rhs,
+                         lb, ub, integrality.astype(np.uint8), options)
+  File "~\AppData\Roaming\Python\Python313\site-packages\scipy\optimize\_highspy\_highs_wrapper.py", line 206, in _highs_wrapper
+    run_status = highs.run()
+MemoryError: std::bad_alloc
+ (250s)
+[epfl] voter deep: None/None proven crashed: umpy\_core\shape_base.py", line 467, in stack
+    return _nx.concatenate(expanded_arrays, axis=axis, out=out,
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           dtype=dtype, casting=casting)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+MemoryError
+ (215s)
+[epfl] voter single: 0/1 proven  (40s)
+# Unseen real circuits: EPFL combinational benchmarks
+
+Method frozen before the run. 8,000 random examples + membership queries (the learner runs the circuit on inputs it chooses). The circuit file is used once, for the final proof (Z3 per output, 60 s limit; exhaustive for <= 20 inputs). No counterexample rounds. 30-minute limit per circuit.
+
+| circuit | suite | inputs | outputs | gates | **deep: proven** | deep: refuted | deep: proof timeouts | deep: exact on 20k test | single layer: proven | membership queries | seconds |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| adder | arithmetic | 256 | 129 | 1,020 | **129/129** | 0 | 0 | 129/129 | timeout (30 min) | 0 | 25.9 |
+| bar | — | | | | timeout (30 min) | | | | | | |
+| div | — | | | | timeout (30 min) | | | | | | |
+| hyp | — | | | | timeout (30 min) | | | | | | |
+| log2 | — | | | | timeout (30 min) | | | | | | |
+| max | — | | | | timeout (30 min) | | | | | | |
+| multiplier | — | | | | timeout (30 min) | | | | | | |
+| sin | arithmetic | 24 | 25 | 5,416 | **0/25** | 2 | 0 | 1/25 | 0/25 | 4000 | 814.2 |
+| sqrt | — | | | | timeout (30 min) | | | | | | |
+| square | — | | | | timeout (30 min) | | | | | | |
+| arbiter | — | | | | timeout (30 min) | | | | | | |
+| cavlc | — | | | | timeout (30 min) | | | | | | |
+| ctrl | control | 7 | 26 | 174 | **26/26** | 0 | 0 | 26/26 | 26/26 | 0 | 18.3 |
+| dec | control | 8 | 256 | 304 | **256/256** | 0 | 0 | 256/256 | 256/256 | 0 | 657.9 |
+| i2c | — | | | | timeout (30 min) | | | | | | |
+| int2float | control | 11 | 7 | 260 | **7/7** | 0 | 0 | 7/7 | 2/7 | 5 | 1193.4 |
+| mem_ctrl | — | | | | timeout (30 min) | | | | | | |
+| priority | — | | | | timeout (30 min) | | | | | | |
+| router | — | | | | crashed: ers\USER\Documents\Neural Circuits\neural_circuits\hybrid\zp.py", line 75, in rref_mod_p
+    M = (A.astype(np.int64) & 1).astype(np.uint8)
+         ~~~~~~~~~~~~~~~~~~~^~~
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 28.4 MiB for an array with shape (1994, 1867) and data type int64
+ | | | | | | |
+| voter | — | | | | crashed: umpy\_core\shape_base.py", line 467, in stack
+    return _nx.concatenate(expanded_arrays, axis=axis, out=out,
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           dtype=dtype, casting=casting)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+MemoryError
+ | | | | | | |

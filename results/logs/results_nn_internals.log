@@ -1,0 +1,7 @@
+[nn]   add 8 | MLP trained in 36s, outputs >= 99.9%: 5/9, hidden signals recovered >= 99.9%: 0/8
+[nn]   add 8 | no proposals: {'proven': 9, 'solved': 9, 'cex_rounds': 0, 'snapped': 0, 'seconds': 3.5}
+[nn]   add 8 | network neurons: {'error': 'MemoryError: std::bad_alloc', 'seconds': 7307.4}
+[nn]   add 8 | algebra (count rule): {'proven': 9, 'solved': 9, 'cex_rounds': 0, 'snapped': 0, 'seconds': 2.7}
+[nn]   add 8 | true signals (upper bound): {'proven': 9, 'solved': 9, 'cex_rounds': 0, 'snapped': 8, 'seconds': 3.8}
+[nn] add 8: recovered 0/8, proven via network None/9
+[nn]   add 16 | MLP trained in 289s, outputs >= 99.9%: 1/17, hidden signals recovered >= 99.9%: 0/16
