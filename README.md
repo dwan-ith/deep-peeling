@@ -1,4 +1,4 @@
-# Neural Circuits
+# Deep Peeling
 
 Learn Boolean circuits from input–output examples, inspect the gates and check equivalence with Z3. The project includes an interactive studio, a Python library and reproducible experiments on arithmetic, routing and control logic.
 
